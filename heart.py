@@ -96,6 +96,18 @@ def heart_sdf(x: float, y: float) -> float:
     return (x2 + y2 - 1.0) ** 3 - x2 * (y ** 3)
 
 
+def heart_radius(wx: float, wy: float) -> float:
+    lo, hi = 0.02, 3.6
+    hy = wy + 0.08
+    for _ in range(10):
+        mid = (lo + hi) * 0.5
+        if heart_sdf(wx / mid, hy / mid) <= 0.0:
+            hi = mid
+        else:
+            lo = mid
+    return (lo + hi) * 0.5
+
+
 def rasterize_lines(lines: list[str], cols: int, rows: int, scale: int = 1) -> set[tuple[int, int]]:
     pts: set[tuple[int, int]] = set()
     total_h = len(lines) * 6 * scale - scale
@@ -146,6 +158,17 @@ def run() -> None:
 
             beat = heartbeat(t)
             beat_scale = 1.0 + 0.055 * beat
+            period = 60.0 / 72.0
+            t_peak = 0.14 * period
+            base_beat = int((t - t_peak) // period)
+            waves = []
+            if scene_name in ("love", "finale") or (scene_name == "form" and scene_u > 0.5):
+                gate = 1.0 if scene_name != "form" else smooth((scene_u - 0.5) * 2.0)
+                for k in range(3):
+                    age = (t - t_peak) - (base_beat - k) * period
+                    if 0.0 <= age <= 2.4:
+                        waves.append((0.30 + age * 1.18, math.exp(-age * 1.08) * gate))
+
             phrase_pts = rasterize_lines(["I LOVE", "YOU"], cols, canvas_h, scale=1 if cols < 70 else 2)
             anniv_pts = rasterize_lines(["FELIZ", "4 MESES"], cols, canvas_h, scale=1)
 
@@ -166,37 +189,47 @@ def run() -> None:
                                 grid_ch[r][c] = ch
                                 grid_col[r][c] = pal(clamp(0.35 + 0.65 * p))
                     else:
-                        x = wx / beat_scale
-                        y = wy / beat_scale + 0.08
-                        f = heart_sdf(x, y)
-                        if f <= 0.0:
+                        s = heart_radius(wx, wy) / beat_scale
+                        pulse = sum(math.exp(-((s - rw) / 0.075) ** 2) * amp for rw, amp in waves)
+                        if s <= 1.0:
+                            x = wx / beat_scale
+                            y = wy / beat_scale + 0.08
+                            f = heart_sdf(x, y)
                             depth = clamp(-f * 1.4)
-                            lum = clamp(0.25 + 0.55 * depth + 0.2 * beat)
+                            lum = clamp(0.18 + 0.42 * depth + 0.14 * beat + 0.30 * pulse, 0.0, 0.84)
                             if scene_name == "form":
                                 lum *= smooth(scene_u * 1.6)
                             ri = min(len(RAMP) - 1, max(1, int(lum * (len(RAMP) - 1))))
                             grid_ch[r][c] = RAMP[ri]
-                            grid_col[r][c] = pal(lum)
+                            grid_col[r][c] = pal(lum * 0.82)
+                        elif s > 1.02 and pulse > 0.06:
+                            w_lum = clamp(pulse * 0.9, 0.0, 0.9)
+                            w_chars = "·:~+*♥"
+                            grid_ch[r][c] = w_chars[min(len(w_chars) - 1, int(w_lum * len(w_chars)))]
+                            grid_col[r][c] = pal(clamp(0.28 + pulse * 0.72))
 
             if scene_name in ("love", "finale"):
                 reveal = 1.0 if scene_name == "finale" else smooth(scene_u * 1.25)
                 shown_langs = max(1, int(reveal * len(LANGUAGES)))
                 for li in range(shown_langs):
-                    rr = 2 + (li * 2) % max(4, canvas_h - 4)
+                    blink = (0.5 + 0.5 * math.sin(t * (1.05 + (li % 5) * 0.17) + li * 1.9)) ** 2.2
+                    if blink <= 0.14:
+                        continue
+                    rr = 2 + (li * 3) % max(4, canvas_h - 4)
                     phrase = LANGUAGES[li]
-                    cc_start = max(2, (cols - len(phrase)) // 2 + ((li % 3) - 1) * 10)
+                    cc_start = max(2, (cols - len(phrase)) // 2 + ((li % 3) - 1) * 14)
                     for k, ch in enumerate(phrase):
                         cc = cc_start + k
                         if 0 <= cc < cols and grid_ch[rr][cc] != " ":
                             grid_ch[rr][cc] = ch
-                            grid_col[rr][cc] = (255, 224, 240)
+                            grid_col[rr][cc] = pal(clamp(0.65 + 0.35 * blink))
 
                 overlay_pts = anniv_pts if (scene_name == "finale" and scene_u > 0.2) else phrase_pts
                 if scene_name == "finale" or scene_u > 0.28:
                     for c, r in overlay_pts:
                         if 0 <= r < canvas_h and 0 <= c < cols:
                             grid_ch[r][c] = "@"
-                            grid_col[r][c] = (255, 244, 249)
+                            grid_col[r][c] = (255, 255, 255)
 
                 if scene_name == "finale":
                     for i in range(14):

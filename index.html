@@ -36,7 +36,7 @@
       width: 100%;
       height: 100dvh;
       overflow: hidden;
-      background: radial-gradient(circle at 50% 42%, #190518 0%, #0a030f 45%, #06020a 100%);
+      background: radial-gradient(circle at 50% 44%, #190518 0%, #0a030f 48%, #06020a 100%);
       color: var(--white-rose);
       font-family: var(--mono);
       user-select: none;
@@ -100,6 +100,44 @@
       50% { opacity: 0.45; transform: scale(0.8); }
     }
 
+    /* Music unlock prompt shown only when browser blocks initial autoplay */
+    .music-unlock {
+      display: none;
+      position: fixed;
+      top: max(54px, calc(env(safe-area-inset-top) + 42px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 14;
+      appearance: none;
+      border: 1px solid rgba(255, 142, 194, 0.48);
+      background: rgba(28, 7, 30, 0.78);
+      color: #fff4f9;
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      padding: 7px 15px;
+      border-radius: 999px;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 4px 20px rgba(255, 46, 136, 0.28);
+      white-space: nowrap;
+      animation: float-pill 2.4s ease-in-out infinite;
+      transition: opacity 0.4s ease;
+    }
+
+    .music-unlock.show {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    @keyframes float-pill {
+      0%, 100% { transform: translate(-50%, 0); }
+      50% { transform: translate(-50%, -3px); }
+    }
+
     /* Tribute banner during finale */
     .tribute-banner {
       position: fixed;
@@ -157,7 +195,22 @@
       color: rgba(255, 198, 226, 0.72);
       text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
       transition: bottom 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-      max-width: calc(100vw - 180px);
+      max-width: calc(100vw - 210px);
+    }
+
+    @media (max-width: 520px) {
+      .hud {
+        max-width: calc(100vw - 196px);
+        font-size: 9.5px;
+      }
+      .tribute-banner {
+        bottom: calc(max(88px, env(safe-area-inset-bottom) + 76px));
+      }
+      .pill-btn {
+        font-size: 10px;
+        height: 27px;
+        padding: 0 8px;
+      }
     }
 
     body.drawer-open .hud {
@@ -357,6 +410,8 @@
       <span id="timer-text">t 00.00s</span>
     </div>
 
+    <button id="music-unlock" class="music-unlock" type="button">♪ Toque para ativar a música ♥</button>
+
     <div id="tribute-banner" class="tribute-banner" aria-hidden="true">
       <div class="tribute-title">Feliz 4 meses ♥</div>
       <div class="tribute-sub">Eu te amo em todos os idiomas · 07.12.2026</div>
@@ -369,7 +424,7 @@
 
     <div class="controls">
       <button id="btn-replay" class="pill-btn" type="button" title="Reiniciar do início">↻</button>
-      <button id="btn-audio" class="pill-btn" type="button" title="Som ambiente">♪</button>
+      <button id="btn-audio" class="pill-btn" type="button" title="Música de fundo">♪ Música</button>
       <button id="btn-code" class="pill-btn" type="button" title="Ver código heart.py">&lt;/&gt; heart.py</button>
     </div>
 
@@ -398,6 +453,7 @@
       const timerText = document.getElementById("timer-text");
       const hudMetrics = document.getElementById("hud-metrics");
       const tributeBanner = document.getElementById("tribute-banner");
+      const musicUnlockBtn = document.getElementById("music-unlock");
       const btnReplay = document.getElementById("btn-replay");
       const btnAudio = document.getElementById("btn-audio");
       const btnCode = document.getElementById("btn-code");
@@ -441,14 +497,15 @@
       const SCENES = [
         { name: "phrase", dur: 3.4, start: 0.0, lines: [11, 17] },
         { name: "form", dur: 3.6, start: 3.4, lines: [19, 25] },
-        { name: "love", dur: 11.8, start: 7.0, lines: [27, 33] },
-        { name: "finale", dur: 8.0, start: 18.8, lines: [35, 42] }
+        { name: "love", dur: 11.8, start: 7.0, lines: [27, 34] },
+        { name: "finale", dur: 8.0, start: 18.8, lines: [36, 43] }
       ];
       const TOTAL_DUR = 26.8;
 
       const DENSITY_RAMP = " ·:;+*%#@";
       const CIPHER_CHARS = "@#$%&*+=~:;?";
       const RAIN_CHARS = "·:+*.~";
+      const WAVE_CHARS = "·:~+*♥";
 
       // Palette stops: deep wine -> crimson -> electric rose -> sakura -> white-rose
       const PALETTE = [
@@ -475,6 +532,12 @@
         return "rgb(255,244,249)";
       }
 
+      const PAL_LUT = Array.from({ length: 64 }, (_, i) => pal(i / 63));
+      const palFast = (u) => {
+        const idx = Math.max(0, Math.min(63, ((u <= 0 ? 0 : u >= 1 ? 1 : u) * 63) | 0));
+        return PAL_LUT[idx];
+      };
+
       const clamp = (v, lo = 0, hi = 1) => (v < lo ? lo : v > hi ? hi : v);
       const smooth = (x) => {
         const t = clamp(x, 0, 1);
@@ -491,9 +554,12 @@
       }
 
       // 72 BPM realistic lub-dub double pulse
+      const BPM = 72;
+      const BEAT_PERIOD = 60 / BPM;
+      const BEAT_PEAK_OFFSET = 0.14 * BEAT_PERIOD;
+
       function heartbeat(t) {
-        const period = 60 / 72;
-        const p = (t % period) / period;
+        const p = (t % BEAT_PERIOD) / BEAT_PERIOD;
         const lub = Math.exp(-Math.pow((p - 0.14) / 0.065, 2));
         const dub = 0.65 * Math.exp(-Math.pow((p - 0.30) / 0.075, 2));
         return clamp(lub + dub, 0, 1);
@@ -511,11 +577,11 @@
       let cssW = 0;
       let cssH = 0;
       let dpr = 1;
-      let fontSize = 12;
-      let cellW = 8;
-      let cellH = 16;
-      let cols = 80;
-      let rows = 48;
+      let fontSize = 7;
+      let cellW = 4.5;
+      let cellH = 8.5;
+      let cols = 140;
+      let rows = 80;
       let scale = 200;
       let centerX = 0;
       let centerY = 0;
@@ -524,138 +590,195 @@
       let cellWx = new Float32Array(0);
       let cellWy = new Float32Array(0);
       let cellRnd = new Float32Array(0);
+      let cellHeartRadius = new Float32Array(0);
       let phraseMask = new Float32Array(0);
       let corePhraseMask = new Float32Array(0);
       let coreAnnivMask = new Float32Array(0);
+      let corePhraseHalo = new Float32Array(0);
+      let coreAnnivHalo = new Float32Array(0);
+
       let rainCols = [];
       let particles = [];
-      let loveRows = [];
+      let lovePhrases = [];
       let risingHearts = [];
       let touchHearts = [];
 
-      // Sample crisp text onto grid using offscreen canvas
-      function sampleTextMask(lines, targetBox = { wFrac: 0.78, hFrac: 0.42, yOffsetPx: 0, maxColsFrac: 0.85 }) {
+      function measureTrackedWidth(octx, text, tracking) {
+        if (!text.length) return 0;
+        let w = 0;
+        for (let i = 0; i < text.length; i++) {
+          w += octx.measureText(text[i]).width;
+          if (i < text.length - 1) w += tracking;
+        }
+        return w;
+      }
+
+      function drawTrackedLine(octx, text, cx, cy, tracking) {
+        const totalW = measureTrackedWidth(octx, text, tracking);
+        let x = cx - totalW / 2;
+        octx.textAlign = "left";
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i];
+          octx.fillText(ch, x, cy);
+          x += octx.measureText(ch).width + tracking;
+        }
+      }
+
+      // Sample crisp geometric tracked text strictly within each cell's pixel bounds
+      function sampleTextMask(lines, targetBox) {
         const off = document.createElement("canvas");
-        off.width = Math.max(120, Math.round(cssW));
-        off.height = Math.max(120, Math.round(cssH));
+        off.width = Math.max(160, Math.round(cssW));
+        off.height = Math.max(160, Math.round(cssH));
         const octx = off.getContext("2d");
         octx.fillStyle = "#000";
         octx.fillRect(0, 0, off.width, off.height);
 
         const maxW = cssW * targetBox.wFrac;
         const maxH = cssH * targetBox.hFrac;
-        let testSize = Math.min(maxH / (lines.length * 1.15), 200);
-
-        octx.textAlign = "center";
-        octx.textBaseline = "middle";
-        const fontFamily = '"Arial Black", "Segoe UI", system-ui, sans-serif';
+        const lineGap = targetBox.lineGap || 1.22;
+        let testSize = Math.min(maxH / (lines.length * lineGap), 220);
+        const fontFamily = '"Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
 
         while (testSize > 12) {
-          octx.font = `900 ${testSize}px ${fontFamily}`;
+          octx.font = `700 ${testSize}px ${fontFamily}`;
+          const tracking = testSize * 0.07;
           let widest = 0;
           for (const line of lines) {
-            widest = Math.max(widest, octx.measureText(line).width);
+            widest = Math.max(widest, measureTrackedWidth(octx, line, tracking));
           }
           if (widest <= maxW) break;
           testSize -= 2;
         }
 
-        octx.font = `900 ${testSize}px ${fontFamily}`;
+        octx.font = `700 ${testSize}px ${fontFamily}`;
+        octx.textBaseline = "middle";
         octx.fillStyle = "#fff";
-        const lineH = testSize * 1.12;
+        const tracking = testSize * 0.07;
+        const lineH = testSize * lineGap;
         const baseCy = centerY + targetBox.yOffsetPx - ((lines.length - 1) * lineH) / 2;
         lines.forEach((line, idx) => {
-          octx.fillText(line, centerX, baseCy + idx * lineH);
+          drawTrackedLine(octx, line, centerX, baseCy + idx * lineH, tracking);
         });
 
         const imgData = octx.getImageData(0, 0, off.width, off.height).data;
         const mask = new Float32Array(cols * rows);
 
         for (let r = 0; r < rows; r++) {
-          const py = Math.min(off.height - 1, Math.max(0, Math.round((r + 0.5) * cellH)));
+          const y0 = r * cellH;
           for (let c = 0; c < cols; c++) {
-            const px = Math.min(off.width - 1, Math.max(0, Math.round((c + 0.5) * cellW)));
-            // Average 3x3 tiny neighborhood for smoother ASCII edges
+            const x0 = c * cellW;
             let acc = 0;
-            let cnt = 0;
-            for (let dy = -1; dy <= 1; dy++) {
-              const sy = Math.min(off.height - 1, Math.max(0, py + dy * 2));
-              for (let dx = -1; dx <= 1; dx++) {
-                const sx = Math.min(off.width - 1, Math.max(0, px + dx * 2));
-                acc += imgData[(sy * off.width + sx) * 4];
-                cnt++;
+            for (let sy = 0; sy < 3; sy++) {
+              const py = Math.min(off.height - 1, Math.max(0, Math.floor(y0 + ((sy + 0.5) / 3) * cellH)));
+              const rowOff = py * off.width;
+              for (let sx = 0; sx < 3; sx++) {
+                const px = Math.min(off.width - 1, Math.max(0, Math.floor(x0 + ((sx + 0.5) / 3) * cellW)));
+                acc += imgData[(rowOff + px) * 4];
               }
             }
-            mask[r * cols + c] = acc / (cnt * 255);
+            mask[r * cols + c] = acc / (9 * 255);
           }
         }
         return mask;
       }
 
-      function buildLoveRows() {
-        loveRows = [];
-        // Scan grid rows inside the resting heart (wy in [-0.95, 0.92])
-        let langIdx = 0;
-        let wordCount = 0;
+      // Precompute smooth 3-cell Euclidean cushion halo around core text masks
+      function computeHalo(mask, cCount, rCount) {
+        const halo = new Float32Array(cCount * rCount);
+        const R = 3;
+        for (let r = 0; r < rCount; r++) {
+          for (let c = 0; c < cCount; c++) {
+            if (mask[r * cCount + c] <= 0.25) continue;
+            for (let dr = -R; dr <= R; dr++) {
+              const rr = r + dr;
+              if (rr < 0 || rr >= rCount) continue;
+              for (let dc = -R; dc <= R; dc++) {
+                const cc = c + dc;
+                if (cc < 0 || cc >= cCount) continue;
+                const dist = Math.hypot(dc, dr);
+                if (dist > 3.2) continue;
+                const v = Math.max(0, 1 - dist / 3.2);
+                const nIdx = rr * cCount + cc;
+                if (v > halo[nIdx]) halo[nIdx] = v;
+              }
+            }
+          }
+        }
+        return halo;
+      }
+
+      // Spaced-out multilingual phrases with slow independent blinking phases
+      function buildLovePhrases() {
+        lovePhrases = [];
+        const rowStep = Math.max(3, Math.round(rows / 25));
         const eligibleRows = [];
 
-        for (let r = 0; r < rows; r++) {
+        for (let r = 0; r < rows; r += rowStep) {
           const wy = cellWy[r * cols];
-          if (wy > 0.92 || wy < -0.92) continue;
-          // Find contiguous span strictly inside heart f < -0.05
+          if (wy > 0.90 || wy < -0.90) continue;
           let startC = -1;
           let endC = -1;
           for (let c = 0; c < cols; c++) {
             const wx = cellWx[r * cols + c];
-            const f = heartF(wx, wy + 0.08);
-            if (f < -0.05) {
+            if (heartF(wx, wy + 0.08) < -0.07) {
               if (startC === -1) startC = c;
               endC = c;
             }
           }
-          if (startC !== -1 && endC - startC >= 12) {
+          if (startC !== -1 && endC - startC >= 14) {
             eligibleRows.push({ r, startC, endC });
           }
         }
 
-        // Pack phrases across eligible rows
+        let langIdx = 0;
+        let wordCount = 0;
         let order = 0;
+
         for (let i = 0; i < eligibleRows.length; i++) {
           const { r, startC, endC } = eligibleRows[i];
           const span = endC - startC + 1;
-          let cursor = startC + 1 + ((i % 3) * 2) % Math.max(1, Math.floor(span / 4));
-          if (cursor > endC - 10) cursor = startC + 1;
-
-          const rowChars = new Map();
+          const rowOffset = Math.floor(hash2(i, 31) * Math.min(10, Math.max(1, Math.floor(span * 0.2))));
+          let cursor = startC + 2 + rowOffset;
           let safety = 0;
-          while (cursor < endC - 2 && safety < 8) {
+
+          while (cursor < endC - 6 && safety < 6) {
             const phrase = LANGUAGES[langIdx % LANGUAGES.length];
-            const li = langIdx % LANGUAGES.length;
-            if (cursor + phrase.length <= endC - 1) {
-              for (let k = 0; k < phrase.length; k++) {
-                rowChars.set(cursor + k, {
-                  ch: phrase[k],
-                  langIdx: li,
-                  order: order
-                });
-              }
+            if (cursor + phrase.length <= endC - 2) {
+              lovePhrases.push({
+                r,
+                startCol: cursor,
+                text: phrase,
+                order,
+                blinkSpeed: 1.05 + hash2(order, 73) * 0.85,
+                blinkPhase: hash2(order, 137) * Math.PI * 2
+              });
               wordCount += phrase.split(" ").length;
               order++;
-              cursor += phrase.length + 3;
+              const gap = 12 + Math.floor(hash2(i * 19 + safety, 47) * 7);
+              cursor += phrase.length + gap;
               langIdx++;
-            } else if (cursor === startC + 1) {
-              // Fit truncated or shorter phrase
-              break;
             } else {
+              // If first phrase on narrow row didn't fit with offset, try from startC + 2
+              if (safety === 0 && startC + 2 + phrase.length <= endC - 2) {
+                cursor = startC + 2;
+                lovePhrases.push({
+                  r,
+                  startCol: cursor,
+                  text: phrase,
+                  order,
+                  blinkSpeed: 1.05 + hash2(order, 73) * 0.85,
+                  blinkPhase: hash2(order, 137) * Math.PI * 2
+                });
+                wordCount += phrase.split(" ").length;
+                order++;
+                langIdx++;
+              }
               break;
             }
             safety++;
           }
-          if (rowChars.size > 0) {
-            loveRows.push({ r, chars: rowChars });
-          }
         }
-        return { totalItems: order, totalWords: wordCount };
+        return { totalItems: Math.max(1, order), totalWords: wordCount };
       }
 
       let loveMeta = { totalItems: 30, totalWords: 57 };
@@ -668,31 +791,25 @@
           for (let c = 0; c < cols; c++) {
             const idx = r * cols + c;
             if (phraseMask[idx] > 0.28) {
-              sources.push({ c, r, wx: cellWx[idx], wy: cellWy[idx] });
+              sources.push({ wx: cellWx[idx], wy: cellWy[idx] });
             }
-            const f = heartF(cellWx[idx], cellWy[idx] + 0.08);
-            if (f <= 0.01) {
-              targets.push({ c, r, wx: cellWx[idx], wy: cellWy[idx], f });
+            if (cellHeartRadius[idx] <= 1.01) {
+              targets.push({ wx: cellWx[idx], wy: cellWy[idx] });
             }
           }
         }
 
-        const count = Math.min(820, Math.max(sources.length, targets.length));
+        const count = Math.min(1250, Math.max(sources.length, Math.min(targets.length, 1100)));
         particles = [];
         if (sources.length === 0 || targets.length === 0) return;
 
         for (let i = 0; i < count; i++) {
           const s = sources[Math.floor((i * sources.length) / count)];
-          // Scramble target assignment nicely so explosion feels organic
           const tIdx = Math.floor(((i * 97 + 13) % targets.length));
           const t = targets[tIdx];
           const angle = hash2(i, 17) * Math.PI * 2;
           const swirl = (hash2(i, 53) - 0.5) * 1.45;
           particles.push({
-            sc: s.c,
-            sr: s.r,
-            tc: t.c,
-            tr: t.r,
             swx: s.wx,
             swy: s.wy,
             twx: t.wx,
@@ -707,10 +824,10 @@
 
       function initRisingHearts() {
         risingHearts = [];
-        for (let i = 0; i < 24; i++) {
+        for (let i = 0; i < 28; i++) {
           risingHearts.push({
-            wx: (hash2(i, 7) - 0.5) * 2.5,
-            wy: -1.35 + hash2(i, 23) * 2.6,
+            wx: (hash2(i, 7) - 0.5) * 2.7,
+            wy: -1.4 + hash2(i, 23) * 2.8,
             speed: 0.24 + hash2(i, 41) * 0.34,
             wobble: hash2(i, 61) * Math.PI * 2,
             kind: i % 4 === 0 ? "big" : "mini"
@@ -727,27 +844,40 @@
         canvas.height = Math.round(cssH * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        // Glow buffer at 1/3 resolution
-        glowCanvas.width = Math.max(120, Math.round(cssW / 3));
-        glowCanvas.height = Math.max(120, Math.round(cssH / 3));
+        glowCanvas.width = Math.max(140, Math.round(cssW / 3));
+        glowCanvas.height = Math.max(140, Math.round(cssH / 3));
 
-        // Dynamic responsive font size ensuring rich grid density on mobile & desktop
+        // High-density ASCII grid: smaller font, 3x-4x more characters
         const vmin = Math.min(cssW, cssH);
-        fontSize = Math.max(8.5, Math.min(14, vmin * 0.0175));
-        ctx.font = `600 ${fontSize}px ${getComputedStyle(document.documentElement).getPropertyValue("--mono")}`;
-        cellW = Math.max(5.5, ctx.measureText("M").width * 1.04);
-        cellH = fontSize * 1.28;
+        fontSize = Math.max(5.6, Math.min(8.4, vmin * 0.0095));
+        const monoFont = getComputedStyle(document.documentElement).getPropertyValue("--mono");
+        ctx.font = `600 ${fontSize}px ${monoFont}`;
+        const rawCellW = Math.max(3.4, ctx.measureText("M").width * 0.98);
+        const rawCellH = fontSize * 1.16;
 
-        cols = Math.max(52, Math.floor(cssW / cellW));
-        rows = Math.max(36, Math.floor(cssH / cellH));
+        cols = Math.max(84, Math.min(260, Math.floor(cssW / rawCellW)));
+        rows = Math.max(60, Math.min(130, Math.floor(cssH / rawCellH)));
+
+        const cellBudget = 26000;
+        if (cols * rows > cellBudget) {
+          const factor = Math.sqrt(cellBudget / (cols * rows));
+          cols = Math.max(84, Math.floor(cols * factor));
+          rows = Math.max(60, Math.floor(rows * factor));
+        }
+
+        cellW = cssW / cols;
+        cellH = cssH / rows;
+        fontSize = Math.min(fontSize, cellH * 0.88);
 
         scale = Math.min(cssW * 0.40, cssH * 0.335);
         centerX = cssW * 0.5;
         centerY = cssH * 0.465;
 
-        cellWx = new Float32Array(cols * rows);
-        cellWy = new Float32Array(cols * rows);
-        cellRnd = new Float32Array(cols * rows);
+        const total = cols * rows;
+        cellWx = new Float32Array(total);
+        cellWy = new Float32Array(total);
+        cellRnd = new Float32Array(total);
+        cellHeartRadius = new Float32Array(total);
 
         for (let r = 0; r < rows; r++) {
           const py = (r + 0.5) * cellH;
@@ -755,48 +885,68 @@
           for (let c = 0; c < cols; c++) {
             const idx = r * cols + c;
             const px = (c + 0.5) * cellW;
-            cellWx[idx] = (px - centerX) / scale;
+            const wx = (px - centerX) / scale;
+            cellWx[idx] = wx;
             cellWy[idx] = wy;
             cellRnd[idx] = hash2(c, r);
+
+            // Binary search exact concentric heart radius s in [0.02, 3.6]
+            let lo = 0.02;
+            let hi = 3.6;
+            const hy = wy + 0.08;
+            for (let it = 0; it < 11; it++) {
+              const mid = (lo + hi) * 0.5;
+              if (heartF(wx / mid, hy / mid) <= 0) {
+                hi = mid;
+              } else {
+                lo = mid;
+              }
+            }
+            cellHeartRadius[idx] = (lo + hi) * 0.5;
           }
         }
 
-        // Precompute masks in isotropic coordinates
+        // Precompute crisp masks & halos in isotropic coordinates
         phraseMask = sampleTextMask(["I love", "you"], {
           wFrac: Math.min(0.84, (scale * 2.15) / cssW),
           hFrac: Math.min(0.42, (scale * 1.15) / cssH),
+          lineGap: 1.2,
           yOffsetPx: 0
         });
 
         corePhraseMask = sampleTextMask(["I love", "you"], {
-          wFrac: Math.min(0.56, (scale * 1.18) / cssW),
-          hFrac: Math.min(0.28, (scale * 0.66) / cssH),
-          yOffsetPx: scale * 0.04
+          wFrac: Math.min(0.66, (scale * 1.42) / cssW),
+          hFrac: Math.min(0.34, (scale * 0.78) / cssH),
+          lineGap: 1.24,
+          yOffsetPx: -scale * 0.04
         });
 
         coreAnnivMask = sampleTextMask(["Feliz", "4 meses"], {
-          wFrac: Math.min(0.60, (scale * 1.32) / cssW),
-          hFrac: Math.min(0.28, (scale * 0.66) / cssH),
-          yOffsetPx: scale * 0.04
+          wFrac: Math.min(0.66, (scale * 1.42) / cssW),
+          hFrac: Math.min(0.34, (scale * 0.78) / cssH),
+          lineGap: 1.24,
+          yOffsetPx: -scale * 0.04
         });
 
-        // Matrix background rain columns
+        corePhraseHalo = computeHalo(corePhraseMask, cols, rows);
+        coreAnnivHalo = computeHalo(coreAnnivMask, cols, rows);
+
         rainCols = [];
         for (let c = 0; c < cols; c++) {
           rainCols.push({
-            active: hash2(c, 5) < 0.42,
-            speed: 3 + hash2(c, 13) * 6.5,
+            active: hash2(c, 5) < 0.36,
+            speed: 4 + hash2(c, 13) * 8,
             offset: hash2(c, 29) * rows,
-            len: 5 + Math.floor(hash2(c, 37) * 10)
+            len: 6 + Math.floor(hash2(c, 37) * 14)
           });
         }
 
-        loveMeta = buildLoveRows();
+        loveMeta = buildLovePhrases();
         initParticles();
         initRisingHearts();
       }
 
-      // Live Python Source Drawer (reflects exact scenes & lines)
+      // Live Python Source Drawer (reflects exact scenes & features)
       const PY_SOURCE = [
         { ln: 1, html: `<span class="cm"># heart.py — 4 meses com você ♥</span>` },
         { ln: 2, html: `<span class="kw">import</span> <span class="tx">math, numpy</span> <span class="kw">as</span> <span class="tx">np</span>` },
@@ -810,36 +960,37 @@
         { ln: 10, html: `` },
         { ln: 11, html: `<span class="kw">def</span> <span class="fn">phrase</span><span class="tx">(t, u):  </span><span class="cm"># the phrase decodes</span>` },
         { ln: 12, html: `<span class="tx">    lum = phrase_cells()[</span><span class="str">"lum"</span><span class="tx">]</span>` },
-        { ln: 13, html: `<span class="tx">    p = smooth(u * <span class="num">3.0</span> - C / <span class="num">90</span> * <span class="num">0.8</span> - RND * <span class="num">0.4</span>)</span>` },
+        { ln: 13, html: `<span class="tx">    p = smooth(u * <span class="num">3.0</span> - C / <span class="num">140</span> * <span class="num">0.8</span> - RND * <span class="num">0.4</span>)</span>` },
         { ln: 14, html: `<span class="tx">    flick = <span class="num">0.8</span> + <span class="num">0.2</span> * np.sin(t * <span class="num">9</span> + RND * <span class="num">40</span>)</span>` },
-        { ln: 15, html: `<span class="tx">    sweep = np.exp(-((C / <span class="num">90</span> * <span class="num">1.2</span> - (t * <span class="num">0.5</span>) % <span class="num">1.6</span> + <span class="num">0.2</span>) / <span class="num">0.07</span>) ** <span class="num">2</span>)</span>` },
+        { ln: 15, html: `<span class="tx">    sweep = np.exp(-((C / <span class="num">140</span> * <span class="num">1.2</span> - (t * <span class="num">0.5</span>) % <span class="num">1.6</span> + <span class="num">0.2</span>) / <span class="num">0.07</span>) ** <span class="num">2</span>)</span>` },
         { ln: 16, html: `<span class="tx">    glow = np.clip(lum * (p * flick + <span class="num">0.5</span> * sweep * p), <span class="num">0</span>, <span class="num">1</span>)</span>` },
-        { ln: 17, html: `<span class="tx">    <span class="kw">return</span> Field(glow, pal(PALETTE, C / <span class="num">90</span> * <span class="num">0.8</span> + <span class="num">0.1</span> * t), calm=<span class="kw">True</span>)</span>` },
+        { ln: 17, html: `<span class="tx">    <span class="kw">return</span> Field(glow, pal(PALETTE, C / <span class="num">140</span> * <span class="num">0.8</span> + <span class="num">0.1</span> * t), calm=<span class="kw">True</span>)</span>` },
         { ln: 18, html: `` },
         { ln: 19, html: `<span class="kw">def</span> <span class="fn">form</span><span class="tx">(t, u):  </span><span class="cm"># the letters fly out into a heart</span>` },
         { ln: 20, html: `<span class="tx">    beat = heartbeat(t, bpm=<span class="num">72</span>)</span>` },
         { ln: 21, html: `<span class="tx">    k = ease_in_out_cubic(u)</span>` },
         { ln: 22, html: `<span class="tx">    pos = bezier_swirl(src_glyphs, heart_targets, k)</span>` },
-        { ln: 23, html: `<span class="tx">    field = shade_lobes(heart_sdf, scale=<span class="num">1.0</span> + <span class="num">0.055</span> * beat)</span>` },
-        { ln: 24, html: `<span class="tx">    <span class="kw">return</span> Particles(pos, field, flying=active_count)</span>` },
+        { ln: 23, html: `<span class="tx">    waves = pulse_waves(heart_sdf, t, bpm=<span class="num">72</span>)</span>` },
+        { ln: 24, html: `<span class="tx">    <span class="kw">return</span> Particles(pos, waves, flying=active_count)</span>` },
         { ln: 25, html: `` },
-        { ln: 26, html: `<span class="cm"># 30 languages flood the beating heart</span>` },
-        { ln: 27, html: `<span class="kw">def</span> <span class="fn">love</span><span class="tx">(t, u):  </span><span class="cm"># words flood the heart</span>` },
+        { ln: 26, html: `<span class="cm"># spaced slow-blinking languages + heartbeat ripples</span>` },
+        { ln: 27, html: `<span class="kw">def</span> <span class="fn">love</span><span class="tx">(t, u):  </span><span class="cm"># words blink gently inside the heart</span>` },
         { ln: 28, html: `<span class="tx">    beat = heartbeat(t, bpm=<span class="num">72</span>)</span>` },
-        { ln: 29, html: `<span class="tx">    n = int(smooth(u * <span class="num">1.25</span>) * <span class="num">30</span>)</span>` },
-        { ln: 30, html: `<span class="tx">    img = render_languages(LANGUAGES[:n], heart_sdf, beat)</span>` },
-        { ln: 31, html: `<span class="tx">    blit(img, core_phrase(</span><span class="str">"I love you"</span><span class="tx">), alpha=smooth((u - <span class="num">0.28</span>) * <span class="num">3.5</span>))</span>` },
-        { ln: 32, html: `<span class="tx">    <span class="kw">return</span> Pixels(np.clip(img, <span class="num">0</span>, <span class="num">1</span>), words=count(n), languages=n, bpm=<span class="num">72</span>)</span>` },
-        { ln: 33, html: `` },
-        { ln: 34, html: `<span class="cm"># glow wave, rising hearts &amp; 4-month celebration</span>` },
-        { ln: 35, html: `<span class="kw">def</span> <span class="fn">finale</span><span class="tx">(t, u):  </span><span class="cm"># glow wave and rising hearts</span>` },
-        { ln: 36, html: `<span class="tx">    wave = smooth(u * <span class="num">2.5</span>)</span>` },
-        { ln: 37, html: `<span class="tx">    hearts = spawn_rising_hearts(u, count=<span class="num">24</span>)</span>` },
-        { ln: 38, html: `<span class="tx">    title = crossfade(</span><span class="str">"I love you"</span><span class="tx">, </span><span class="str">"Feliz 4 meses"</span><span class="tx">, smooth(u * <span class="num">2.2</span>))</span>` },
-        { ln: 39, html: `<span class="tx">    <span class="kw">return</span> compose(t, <span class="num">1.0</span>, wave=wave, hearts=hearts, title=title)</span>` },
-        { ln: 40, html: `` },
-        { ln: 41, html: `<span class="tx">SCENES = [(phrase, <span class="num">3.4</span>), (form, <span class="num">3.6</span>), (love, <span class="num">11.8</span>), (finale, <span class="num">8.0</span>)]</span>` },
-        { ln: 42, html: `<span class="kw">if</span> <span class="tx">__name__ == </span><span class="str">"__main__"</span><span class="tx">: run(__file__, SCENES, NICK, PALETTE)</span>` }
+        { ln: 29, html: `<span class="tx">    waves = pulse_waves(heart_sdf, t, bpm=<span class="num">72</span>)</span>` },
+        { ln: 30, html: `<span class="tx">    langs = slow_blink(LANGUAGES, t, spaced=<span class="kw">True</span>)</span>` },
+        { ln: 31, html: `<span class="tx">    img = shade_heart(heart_sdf, beat, waves) + langs</span>` },
+        { ln: 32, html: `<span class="tx">    blit(img, core_phrase(</span><span class="str">"I love you"</span><span class="tx">, halo=<span class="num">3</span>), alpha=smooth((u - <span class="num">0.28</span>) * <span class="num">3.2</span>))</span>` },
+        { ln: 33, html: `<span class="tx">    <span class="kw">return</span> Pixels(np.clip(img, <span class="num">0</span>, <span class="num">1</span>), bpm=<span class="num">72</span>)</span>` },
+        { ln: 34, html: `` },
+        { ln: 35, html: `<span class="cm"># glow wave, rising hearts &amp; 4-month celebration</span>` },
+        { ln: 36, html: `<span class="kw">def</span> <span class="fn">finale</span><span class="tx">(t, u):  </span><span class="cm"># glow wave and rising hearts</span>` },
+        { ln: 37, html: `<span class="tx">    waves = pulse_waves(heart_sdf, t, bpm=<span class="num">72</span>)</span>` },
+        { ln: 38, html: `<span class="tx">    hearts = spawn_rising_hearts(u, count=<span class="num">28</span>)</span>` },
+        { ln: 39, html: `<span class="tx">    title = crossfade(</span><span class="str">"I love you"</span><span class="tx">, </span><span class="str">"Feliz 4 meses"</span><span class="tx">, smooth(u * <span class="num">2.2</span>))</span>` },
+        { ln: 40, html: `<span class="tx">    <span class="kw">return</span> compose(t, waves, hearts=hearts, title=title)</span>` },
+        { ln: 41, html: `` },
+        { ln: 42, html: `<span class="tx">SCENES = [(phrase, <span class="num">3.4</span>), (form, <span class="num">3.6</span>), (love, <span class="num">11.8</span>), (finale, <span class="num">8.0</span>)]</span>` },
+        { ln: 43, html: `<span class="kw">if</span> <span class="tx">__name__ == </span><span class="str">"__main__"</span><span class="tx">: run(__file__, SCENES, NICK, PALETTE)</span>` }
       ];
 
       function renderCodeDrawer() {
@@ -868,70 +1019,311 @@
         }
       }
 
-      // Optional Web Audio dreamy ambient pad (off by default)
+      // Romantic 72 BPM Web Audio Synthesizer (Rhodes pad + Reverb + Bell Melody + Soft Heartbeat Sub)
       let audioCtx = null;
-      let audioOn = false;
-      let audioGain = null;
-      let chordTimer = null;
+      let masterGain = null;
+      let dryGain = null;
+      let wetGain = null;
+      let schedulerTimer = null;
+      let audioEnabled = false;
+      let userMuted = false;
+      let nextBeatTime = 0;
+      let beatStep = 0;
 
-      function toggleAudio() {
-        if (!audioOn) {
-          const AC = window.AudioContext || window.webkitAudioContext;
-          if (!AC) return;
-          if (!audioCtx) {
-            audioCtx = new AC();
-            audioGain = audioCtx.createGain();
-            audioGain.gain.value = 0.0001;
-            const filter = audioCtx.createBiquadFilter();
-            filter.type = "lowpass";
-            filter.frequency.value = 950;
-            audioGain.connect(filter);
-            filter.connect(audioCtx.destination);
-            audioCtx._filter = filter;
+      // 4-bar chord progression (16 beats = 13.33s at 72 BPM)
+      const CHORD_BARS = [
+        { bass: 87.31, notes: [174.61, 220.0, 261.63, 329.63, 392.0] },  // Fmaj9
+        { bass: 82.41, notes: [164.81, 196.0, 246.94, 293.66, 392.0] },  // Em7
+        { bass: 73.42, notes: [146.83, 174.61, 220.0, 261.63, 329.63] }, // Dm9
+        { bass: 58.27, notes: [116.54, 146.83, 174.61, 220.0] },         // BbMaj7 (beats 12-13)
+        { bass: 65.41, notes: [130.81, 196.0, 233.08, 293.66, 349.23] }  // C9sus4 (beats 14-15)
+      ];
 
-            const chords = [
-              [174.61, 220.0, 261.63, 329.63], // Fmaj7
-              [164.81, 196.0, 246.94, 293.66], // Em7
-              [146.83, 174.61, 220.0, 261.63], // Dm7
-              [130.81, 164.81, 196.0, 246.94]  // Cmaj7
-            ];
-            let step = 0;
-            const playChord = () => {
-              if (!audioOn || !audioCtx) return;
-              const now = audioCtx.currentTime;
-              const notes = chords[step % chords.length];
-              step++;
-              notes.forEach((freq, i) => {
-                const osc = audioCtx.createOscillator();
-                const g = audioCtx.createGain();
-                osc.type = i % 2 === 0 ? "sine" : "triangle";
-                osc.frequency.value = freq;
-                g.gain.setValueAtTime(0.0001, now);
-                g.gain.linearRampToValueAtTime(0.025, now + 0.9);
-                g.gain.exponentialRampToValueAtTime(0.0001, now + 4.0);
-                osc.connect(g);
-                g.connect(audioGain);
-                osc.start(now);
-                osc.stop(now + 4.1);
-              });
-            };
-            playChord();
-            chordTimer = setInterval(playChord, 3800);
+      // 16-beat tender bell melody motif (freq or null for rest, subdivisions in half-beats)
+      const MELODY_STEPS = [
+        { offset: 0.0, freq: 440.0, dur: 1.5, vel: 0.9 },   // A4
+        { offset: 0.5, freq: 523.25, dur: 1.4, vel: 0.85 }, // C5
+        { offset: 1.0, freq: 659.25, dur: 1.8, vel: 1.0 },  // E5
+        { offset: 2.5, freq: 783.99, dur: 1.6, vel: 0.8 },  // G5
+        { offset: 4.0, freq: 698.46, dur: 1.5, vel: 0.9 },  // F5
+        { offset: 4.5, freq: 659.25, dur: 1.4, vel: 0.85 }, // E5
+        { offset: 5.5, freq: 587.33, dur: 1.8, vel: 0.9 },  // D5
+        { offset: 7.0, freq: 493.88, dur: 1.5, vel: 0.75 }, // B4
+        { offset: 8.0, freq: 523.25, dur: 1.6, vel: 0.9 },  // C5
+        { offset: 9.0, freq: 587.33, dur: 1.5, vel: 0.85 }, // D5
+        { offset: 10.0, freq: 659.25, dur: 2.0, vel: 0.95 },// E5
+        { offset: 12.0, freq: 440.0, dur: 1.4, vel: 0.85 }, // A4
+        { offset: 13.0, freq: 523.25, dur: 1.4, vel: 0.85 },// C5
+        { offset: 14.0, freq: 587.33, dur: 1.8, vel: 0.9 }, // D5
+        { offset: 15.0, freq: 392.0, dur: 1.8, vel: 0.8 }   // G4
+      ];
+
+      function buildImpulseResponse(ac, seconds = 2.1) {
+        const len = Math.floor(ac.sampleRate * seconds);
+        const buf = ac.createBuffer(2, len, ac.sampleRate);
+        for (let ch = 0; ch < 2; ch++) {
+          const data = buf.getChannelData(ch);
+          let lp = 0;
+          for (let i = 0; i < len; i++) {
+            const env = Math.pow(1 - i / len, 2.6);
+            const white = (Math.random() * 2 - 1) * env;
+            lp = lp * 0.72 + white * 0.28;
+            data[i] = lp;
           }
-          if (audioCtx.state === "suspended") audioCtx.resume();
-          audioOn = true;
-          audioGain.gain.cancelScheduledValues(audioCtx.currentTime);
-          audioGain.gain.linearRampToValueAtTime(0.65, audioCtx.currentTime + 0.6);
-          btnAudio.classList.add("active");
-        } else {
-          audioOn = false;
-          if (audioCtx && audioGain) {
-            audioGain.gain.cancelScheduledValues(audioCtx.currentTime);
-            audioGain.gain.linearRampToValueAtTime(0.0001, audioCtx.currentTime + 0.35);
+        }
+        return buf;
+      }
+
+      function playChordPad(ac, notes, bassFreq, when, durSec) {
+        // Warm sub-bass root
+        const bassOsc = ac.createOscillator();
+        const bassG = ac.createGain();
+        bassOsc.type = "sine";
+        bassOsc.frequency.setValueAtTime(bassFreq, when);
+        bassG.gain.setValueAtTime(0.0001, when);
+        bassG.gain.linearRampToValueAtTime(0.11, when + 0.16);
+        bassG.gain.exponentialRampToValueAtTime(0.0001, when + durSec + 0.25);
+        bassOsc.connect(bassG);
+        bassG.connect(dryGain);
+        bassOsc.start(when);
+        bassOsc.stop(when + durSec + 0.3);
+
+        // Dual detuned Rhodes pad voices per chord tone
+        notes.forEach((freq, idx) => {
+          const g = ac.createGain();
+          g.gain.setValueAtTime(0.0001, when);
+          g.gain.linearRampToValueAtTime(0.032, when + 0.18 + idx * 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, when + durSec + 0.35);
+
+          const oscA = ac.createOscillator();
+          oscA.type = "sine";
+          oscA.frequency.setValueAtTime(freq, when);
+
+          const oscB = ac.createOscillator();
+          oscB.type = "triangle";
+          oscB.frequency.setValueAtTime(freq, when);
+          oscB.detune.setValueAtTime(4, when);
+
+          const gB = ac.createGain();
+          gB.gain.value = 0.28;
+
+          oscA.connect(g);
+          oscB.connect(gB);
+          gB.connect(g);
+
+          g.connect(dryGain);
+          g.connect(wetGain);
+
+          oscA.start(when);
+          oscB.start(when);
+          oscA.stop(when + durSec + 0.4);
+          oscB.stop(when + durSec + 0.4);
+        });
+      }
+
+      function playBellNote(ac, freq, when, durSec, vel) {
+        const g = ac.createGain();
+        g.gain.setValueAtTime(0.0001, when);
+        g.gain.linearRampToValueAtTime(0.055 * vel, when + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0001, when + durSec);
+
+        const osc1 = ac.createOscillator();
+        osc1.type = "sine";
+        osc1.frequency.setValueAtTime(freq, when);
+
+        const osc2 = ac.createOscillator();
+        osc2.type = "sine";
+        osc2.frequency.setValueAtTime(freq * 2, when);
+
+        const g2 = ac.createGain();
+        g2.gain.setValueAtTime(0.18, when);
+        g2.gain.exponentialRampToValueAtTime(0.01, when + durSec * 0.45);
+
+        osc1.connect(g);
+        osc2.connect(g2);
+        g2.connect(g);
+
+        g.connect(dryGain);
+        g.connect(wetGain);
+
+        osc1.start(when);
+        osc2.start(when);
+        osc1.stop(when + durSec + 0.05);
+        osc2.stop(when + durSec + 0.05);
+      }
+
+      function playHeartbeatThump(ac, when) {
+        // Lub at +0.10s
+        const lub = ac.createOscillator();
+        const lubG = ac.createGain();
+        lub.type = "sine";
+        lub.frequency.setValueAtTime(62, when + 0.10);
+        lub.frequency.exponentialRampToValueAtTime(42, when + 0.24);
+        lubG.gain.setValueAtTime(0.0001, when + 0.10);
+        lubG.gain.linearRampToValueAtTime(0.095, when + 0.125);
+        lubG.gain.exponentialRampToValueAtTime(0.0001, when + 0.28);
+        lub.connect(lubG);
+        lubG.connect(dryGain);
+        lub.start(when + 0.10);
+        lub.stop(when + 0.30);
+
+        // Dub at +0.25s
+        const dub = ac.createOscillator();
+        const dubG = ac.createGain();
+        dub.type = "sine";
+        dub.frequency.setValueAtTime(54, when + 0.25);
+        dub.frequency.exponentialRampToValueAtTime(38, when + 0.38);
+        dubG.gain.setValueAtTime(0.0001, when + 0.25);
+        dubG.gain.linearRampToValueAtTime(0.062, when + 0.275);
+        dubG.gain.exponentialRampToValueAtTime(0.0001, when + 0.42);
+        dub.connect(dubG);
+        dubG.connect(dryGain);
+        dub.start(when + 0.25);
+        dub.stop(when + 0.44);
+      }
+
+      function scheduleBeat(stepIdx, when) {
+        const barBeat = stepIdx % 16;
+        // Chords on bar boundaries (0, 4, 8, 12, 14)
+        if (barBeat === 0) playChordPad(audioCtx, CHORD_BARS[0].notes, CHORD_BARS[0].bass, when, BEAT_PERIOD * 4);
+        else if (barBeat === 4) playChordPad(audioCtx, CHORD_BARS[1].notes, CHORD_BARS[1].bass, when, BEAT_PERIOD * 4);
+        else if (barBeat === 8) playChordPad(audioCtx, CHORD_BARS[2].notes, CHORD_BARS[2].bass, when, BEAT_PERIOD * 4);
+        else if (barBeat === 12) playChordPad(audioCtx, CHORD_BARS[3].notes, CHORD_BARS[3].bass, when, BEAT_PERIOD * 2);
+        else if (barBeat === 14) playChordPad(audioCtx, CHORD_BARS[4].notes, CHORD_BARS[4].bass, when, BEAT_PERIOD * 2);
+
+        // Heartbeat sub-pulse on every beat
+        playHeartbeatThump(audioCtx, when);
+
+        // Tender bell melody events falling inside [barBeat, barBeat + 1)
+        for (const m of MELODY_STEPS) {
+          if (m.offset >= barBeat && m.offset < barBeat + 1) {
+            const subOffset = (m.offset - barBeat) * BEAT_PERIOD;
+            playBellNote(audioCtx, m.freq, when + subOffset, m.dur * BEAT_PERIOD, m.vel);
           }
-          btnAudio.classList.remove("active");
         }
       }
+
+      function initAudioGraph() {
+        if (audioCtx) return true;
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return false;
+        audioCtx = new AC();
+        window.__heartAudioCtx = audioCtx;
+
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = 0.0001;
+
+        dryGain = audioCtx.createGain();
+        dryGain.gain.value = 0.85;
+
+        wetGain = audioCtx.createGain();
+        wetGain.gain.value = 0.45;
+
+        const lowpass = audioCtx.createBiquadFilter();
+        lowpass.type = "lowpass";
+        lowpass.frequency.value = 2400;
+
+        const convolver = audioCtx.createConvolver();
+        convolver.buffer = buildImpulseResponse(audioCtx, 2.1);
+
+        const compressor = audioCtx.createDynamicsCompressor();
+        compressor.threshold.value = -16;
+        compressor.ratio.value = 3;
+
+        dryGain.connect(lowpass);
+        wetGain.connect(convolver);
+        convolver.connect(lowpass);
+        lowpass.connect(masterGain);
+        masterGain.connect(compressor);
+        compressor.connect(audioCtx.destination);
+
+        nextBeatTime = audioCtx.currentTime + 0.06;
+        beatStep = 0;
+
+        schedulerTimer = setInterval(() => {
+          if (!audioCtx || audioCtx.state !== "running" || !audioEnabled) return;
+          while (nextBeatTime < audioCtx.currentTime + 0.35) {
+            scheduleBeat(beatStep, nextBeatTime);
+            nextBeatTime += BEAT_PERIOD;
+            beatStep++;
+          }
+        }, 120);
+
+        return true;
+      }
+
+      function setMusicActiveUI(on) {
+        btnAudio.classList.toggle("active", on);
+        if (on) {
+          musicUnlockBtn.classList.remove("show");
+        }
+      }
+
+      function startMusic() {
+        if (!initAudioGraph()) return;
+        audioEnabled = true;
+        userMuted = false;
+
+        const fadeIn = () => {
+          if (!audioCtx || !masterGain || !audioEnabled) return;
+          nextBeatTime = Math.max(nextBeatTime, audioCtx.currentTime + 0.04);
+          masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+          masterGain.gain.linearRampToValueAtTime(0.88, audioCtx.currentTime + 0.75);
+          setMusicActiveUI(true);
+        };
+
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume().then(fadeIn).catch(() => {});
+        } else {
+          fadeIn();
+        }
+      }
+
+      function pauseMusic() {
+        audioEnabled = false;
+        userMuted = true;
+        if (audioCtx && masterGain) {
+          masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+          masterGain.gain.linearRampToValueAtTime(0.0001, audioCtx.currentTime + 0.35);
+        }
+        setMusicActiveUI(false);
+      }
+
+      function toggleAudio() {
+        if (!audioEnabled || (audioCtx && audioCtx.state !== "running")) {
+          startMusic();
+        } else {
+          pauseMusic();
+        }
+      }
+
+      // Autoplay attempt + graceful one-tap unlock if blocked
+      function initAutoplay() {
+        startMusic();
+        setTimeout(() => {
+          if (userMuted) return;
+          if (!audioCtx || audioCtx.state !== "running") {
+            btnAudio.classList.remove("active");
+            musicUnlockBtn.classList.add("show");
+            const unlockOnce = () => {
+              if (!userMuted) {
+                startMusic();
+              }
+              window.removeEventListener("pointerdown", unlockOnce);
+              window.removeEventListener("keydown", unlockOnce);
+            };
+            window.addEventListener("pointerdown", unlockOnce, { once: true });
+            window.addEventListener("keydown", unlockOnce, { once: true });
+          } else {
+            setMusicActiveUI(true);
+          }
+        }, 180);
+      }
+
+      musicUnlockBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        startMusic();
+      });
 
       // Interactive pointer sparkle hearts
       function spawnTouchHearts(clientX, clientY, amount = 7) {
@@ -1036,10 +1428,10 @@
             const r = Math.floor(head - k);
             if (r >= 0 && r < rows) {
               const idx = r * cols + c;
-              const fade = (1 - k / rc.len) * 0.24 * rainAlphaBoost;
+              const fade = (1 - k / rc.len) * 0.20 * rainAlphaBoost;
               lumGrid[idx] = fade;
               charGrid[idx] = RAIN_CHARS[(c + r + Math.floor(t * 4)) % RAIN_CHARS.length];
-              colGrid[idx] = `rgba(181, 23, 88, ${(0.22 + fade * 1.4).toFixed(2)})`;
+              colGrid[idx] = "rgba(181,23,88,0.34)";
             }
           }
         }
@@ -1049,6 +1441,30 @@
         let glyphCount = 0;
         let hudHtml = "";
 
+        // Precompute active concentric heartbeat shockwave fronts (up to 3 recent beats)
+        const activeWaves = [];
+        const isFinale = activeScene.name === "finale";
+        const globalLoopFade = isFinale && u > 0.94 ? 1 - smooth((u - 0.94) / 0.06) : 1;
+        const formWaveGate =
+          activeScene.name === "form"
+            ? (u > 0.5 ? smooth((u - 0.5) * 2) : 0)
+            : activeScene.name === "phrase"
+            ? 0
+            : 1;
+
+        if (formWaveGate > 0) {
+          const baseBeatIdx = Math.floor((t - BEAT_PEAK_OFFSET) / BEAT_PERIOD);
+          for (let k = 0; k < 3; k++) {
+            const age = (t - BEAT_PEAK_OFFSET) - (baseBeatIdx - k) * BEAT_PERIOD;
+            if (age >= 0 && age <= 2.4) {
+              activeWaves.push({
+                rWave: 0.30 + age * 1.18,
+                amp: Math.exp(-age * 1.08) * formWaveGate * globalLoopFade
+              });
+            }
+          }
+        }
+
         // 2. Scene Choreography
         if (activeScene.name === "phrase") {
           let activeLetters = 0;
@@ -1056,7 +1472,6 @@
           let maskCount = 0;
 
           for (let r = 0; r < rows; r++) {
-            const nx = 0; // computed per col
             for (let c = 0; c < cols; c++) {
               const idx = r * cols + c;
               const baseLum = phraseMask[idx];
@@ -1081,12 +1496,11 @@
                   const ri = Math.min(DENSITY_RAMP.length - 1, Math.max(1, Math.floor(glow * (DENSITY_RAMP.length - 1))));
                   ch = DENSITY_RAMP[ri];
                 }
-                // Slight dissolve at very end of phrase scene to launch into form
                 const exitFade = u > 0.88 ? 1 - smooth((u - 0.88) / 0.12) * 0.25 : 1;
                 const finalGlow = glow * exitFade;
                 lumGrid[idx] = finalGlow;
                 charGrid[idx] = ch;
-                colGrid[idx] = pal(clamp(colNorm * 0.65 + 0.22 + finalGlow * 0.28, 0, 1));
+                colGrid[idx] = palFast(clamp(colNorm * 0.65 + 0.22 + finalGlow * 0.28, 0, 1));
               }
             }
           }
@@ -1094,36 +1508,43 @@
           const decodedRatio = maskCount > 0 ? clamp(pSum / maskCount, 0, 1) : 0;
           hudHtml = `<span>letters <b>${activeLetters}</b></span><span>decoded <b>${decodedRatio.toFixed(2)}</b></span><span>glyphs <b>${activeLetters}</b></span><span>scene <b>phrase</b></span>`;
         } else if (activeScene.name === "form") {
-          const easeU = easeInOutCubic(u);
           let flyingCount = 0;
 
-          // First paint subtle emerging heart contour as particles land
           if (u > 0.45) {
             const heartFade = smooth((u - 0.45) / 0.55);
-            for (let r = 0; r < rows; r++) {
-              for (let c = 0; c < cols; c++) {
-                const idx = r * cols + c;
-                const x = cellWx[idx] / beatScale;
-                const y = cellWy[idx] / beatScale + 0.08;
+            for (let i = 0; i < cols * rows; i++) {
+              const s = cellHeartRadius[i] / beatScale;
+              let pulseWave = 0;
+              for (let w = 0; w < activeWaves.length; w++) {
+                const d = s - activeWaves[w].rWave;
+                pulseWave += Math.exp(-(d * d) / (0.072 * 0.072)) * activeWaves[w].amp;
+              }
+
+              if (s <= 1.0) {
+                const x = cellWx[i] / beatScale;
+                const y = cellWy[i] / beatScale + 0.08;
                 const f = heartF(x, y);
-                if (f <= 0) {
-                  const depth = clamp(-f * 1.4, 0, 1);
-                  const lobeL = Math.exp(-((x + 0.42) ** 2 + (y - 0.48) ** 2) * 4.5);
-                  const lobeR = Math.exp(-((x - 0.42) ** 2 + (y - 0.48) ** 2) * 4.5);
-                  const spec = Math.max(lobeL, lobeR) * 0.48;
-                  const g = clamp((0.28 + 0.52 * depth + spec) * heartFade, 0, 1);
-                  if (g > lumGrid[idx]) {
-                    lumGrid[idx] = g;
-                    const ri = Math.min(DENSITY_RAMP.length - 1, Math.max(1, Math.floor(g * (DENSITY_RAMP.length - 1))));
-                    charGrid[idx] = DENSITY_RAMP[ri];
-                    colGrid[idx] = pal(g);
-                  }
+                const depth = clamp(-f * 1.4, 0, 1);
+                const lobeL = Math.exp(-((x + 0.42) ** 2 + (y - 0.48) ** 2) * 4.5);
+                const lobeR = Math.exp(-((x - 0.42) ** 2 + (y - 0.48) ** 2) * 4.5);
+                const spec = Math.max(lobeL, lobeR) * 0.44;
+                const g = clamp((0.24 + 0.44 * depth + spec + pulseWave * 0.32) * heartFade, 0, 1);
+                if (g > lumGrid[i]) {
+                  lumGrid[i] = g;
+                  const ri = Math.min(DENSITY_RAMP.length - 1, Math.max(1, Math.floor(g * (DENSITY_RAMP.length - 1))));
+                  charGrid[i] = DENSITY_RAMP[ri];
+                  colGrid[i] = palFast(g);
                 }
+              } else if (s > 1.02 && pulseWave > 0.055) {
+                const wLum = clamp(pulseWave * 0.92, 0, 0.92);
+                const wi = Math.min(WAVE_CHARS.length - 1, Math.floor(wLum * WAVE_CHARS.length));
+                lumGrid[i] = wLum;
+                charGrid[i] = WAVE_CHARS[wi];
+                colGrid[i] = palFast(clamp(0.28 + pulseWave * 0.72, 0, 1));
               }
             }
           }
 
-          // Fly particles along curved Bezier swirls
           for (let i = 0; i < particles.length; i++) {
             const pt = particles[i];
             const localU = clamp((u - pt.delay) / (1 - pt.delay), 0, 1);
@@ -1145,121 +1566,162 @@
               if (trailGlow >= lumGrid[idx]) {
                 lumGrid[idx] = trailGlow;
                 charGrid[idx] = localU < 0.72 ? CIPHER_CHARS[(i + Math.floor(t * 18)) % CIPHER_CHARS.length] : pt.ch;
-                colGrid[idx] = pal(clamp(0.45 + 0.55 * trailGlow, 0, 1));
+                colGrid[idx] = palFast(clamp(0.45 + 0.55 * trailGlow, 0, 1));
               }
             }
           }
 
           hudHtml = `<span>flying <b>${flyingCount}</b></span><span>beat <b>${beat.toFixed(2)}</b></span><span>glyphs <b>${particles.length}</b></span><span>scene <b>form</b></span>`;
         } else {
-          // Scene "love" and Scene "finale" share the beating 3D-lit ASCII heart + 30 languages
-          const isFinale = activeScene.name === "finale";
+          // Scene "love" and Scene "finale": 3D heart + concentric heartbeat waves + spaced slow-blinking languages + sharp core text
           const waveProgress = isFinale ? smooth(u * 2.5) : 0;
           const wavePos = -1.4 + waveProgress * 2.8;
-          const globalLoopFade = isFinale && u > 0.94 ? 1 - smooth((u - 0.94) / 0.06) : 1;
 
-          // Base 3D-shaded ASCII Heart (richer crimson/rose so center cutout pops)
-          for (let r = 0; r < rows; r++) {
-            for (let c = 0; c < cols; c++) {
-              const idx = r * cols + c;
-              const x = cellWx[idx] / beatScale;
-              const y = cellWy[idx] / beatScale + 0.08;
-              const f = heartF(x, y);
-              if (f <= 0) {
-                const depth = clamp(-f * 1.45, 0, 1);
-                const rim = Math.exp(-Math.pow(f * 11, 2)) * 0.36;
-                const lobeL = Math.exp(-((x + 0.42) ** 2 + (y - 0.48) ** 2) * 4.2);
-                const lobeR = Math.exp(-((x - 0.42) ** 2 + (y - 0.48) ** 2) * 4.2);
-                const spec = Math.max(lobeL, lobeR) * 0.34;
-
-                let waveBoost = 0;
-                if (isFinale && waveProgress > 0 && waveProgress < 1) {
-                  const diag = x * 0.75 + y * 0.65;
-                  waveBoost = Math.exp(-Math.pow((diag - wavePos) / 0.22, 2)) * 0.52;
-                }
-
-                const lum = clamp((0.18 + 0.30 * depth + rim + spec + waveBoost + beat * 0.10) * globalLoopFade, 0, 0.84);
-                lumGrid[idx] = lum;
-                const ri = Math.min(DENSITY_RAMP.length - 1, Math.max(1, Math.floor(lum * (DENSITY_RAMP.length - 1))));
-                charGrid[idx] = DENSITY_RAMP[ri];
-                colGrid[idx] = pal(lum * 0.82);
-              }
-            }
-          }
-
-          // Flood 30 languages inside the heart interior
-          const revealFrac = isFinale ? 1.0 : smooth(u * 1.25);
-          const visibleItems = Math.max(0, Math.round(revealFrac * loveMeta.totalItems));
-          const langsShown = isFinale ? 30 : Math.min(30, Math.round(revealFrac * 30));
-          const wordsShown = isFinale ? loveMeta.totalWords : Math.round(revealFrac * loveMeta.totalWords);
-
-          for (const lr of loveRows) {
-            for (const [colIdx, info] of lr.chars.entries()) {
-              if (info.order >= visibleItems) continue;
-              const idx = lr.r * cols + colIdx;
-              const x = cellWx[idx] / beatScale;
-              const y = cellWy[idx] / beatScale + 0.08;
-              if (heartF(x, y) < -0.025) {
-                const shimmer = 0.62 + 0.16 * Math.sin(t * 3.5 + info.order * 0.6);
-                const textLum = clamp(shimmer * globalLoopFade, 0, 1);
-                lumGrid[idx] = Math.max(lumGrid[idx], textLum);
-                charGrid[idx] = info.ch;
-                colGrid[idx] = pal(clamp(0.56 + 0.22 * textLum, 0, 0.84));
-              }
-            }
-          }
-
-          // Central incandescent block ASCII text inside the heart core with subtle dark halo
           const loveTextAlpha = isFinale
             ? 1 - smooth(u * 2.2)
             : smooth((u - 0.28) * 3.2);
           const annivTextAlpha = isFinale ? smooth((u - 0.18) * 2.4) : 0;
           const activeMaskAlpha = Math.max(loveTextAlpha, annivTextAlpha);
 
-          if (activeMaskAlpha > 0.02) {
-            for (let r = 0; r < rows; r++) {
-              for (let c = 0; c < cols; c++) {
-                const idx = r * cols + c;
-                const mLove = corePhraseMask[idx] * loveTextAlpha;
-                const mAnniv = coreAnnivMask[idx] * annivTextAlpha;
-                const m = Math.max(mLove, mAnniv);
+          // 2A. Base 3D-shaded heart + external expanding heartbeat pulse shockwaves
+          for (let i = 0; i < cols * rows; i++) {
+            const s = cellHeartRadius[i] / beatScale;
+            let pulseWave = 0;
+            for (let w = 0; w < activeWaves.length; w++) {
+              const d = s - activeWaves[w].rWave;
+              pulseWave += Math.exp(-(d * d) / (0.072 * 0.072)) * activeWaves[w].amp;
+            }
 
-                if (m > 0.22) {
-                  const g = clamp((0.76 + m * 0.24) * globalLoopFade, 0, 1);
-                  lumGrid[idx] = g;
-                  charGrid[idx] = m > 0.62 ? "@" : "#";
-                  colGrid[idx] = "#fff6fb";
+            if (s <= 1.0) {
+              const x = cellWx[i] / beatScale;
+              const y = cellWy[i] / beatScale + 0.08;
+              const f = heartF(x, y);
+              const depth = clamp(-f * 1.45, 0, 1);
+              const rim = Math.exp(-Math.pow(f * 11, 2)) * 0.34;
+              const lobeL = Math.exp(-((x + 0.42) ** 2 + (y - 0.48) ** 2) * 4.2);
+              const lobeR = Math.exp(-((x - 0.42) ** 2 + (y - 0.48) ** 2) * 4.2);
+              const spec = Math.max(lobeL, lobeR) * 0.30;
+
+              let waveBoost = 0;
+              if (isFinale && waveProgress > 0 && waveProgress < 1) {
+                const diag = x * 0.75 + y * 0.65;
+                waveBoost = Math.exp(-Math.pow((diag - wavePos) / 0.22, 2)) * 0.48;
+              }
+
+              const lum = clamp(
+                (0.15 + 0.25 * depth + rim + spec + waveBoost + beat * 0.08 + pulseWave * 0.34) * globalLoopFade,
+                0,
+                0.82
+              );
+              lumGrid[i] = lum;
+              const ri = Math.min(DENSITY_RAMP.length - 1, Math.max(1, Math.floor(lum * (DENSITY_RAMP.length - 1))));
+              charGrid[i] = DENSITY_RAMP[ri];
+              colGrid[i] = palFast(lum * 0.78);
+            } else if (s > 1.02 && pulseWave > 0.055) {
+              const wLum = clamp(pulseWave * 0.92, 0, 0.92);
+              if (wLum > lumGrid[i]) {
+                const wi = Math.min(WAVE_CHARS.length - 1, Math.floor(wLum * WAVE_CHARS.length));
+                lumGrid[i] = wLum;
+                charGrid[i] = WAVE_CHARS[wi];
+                colGrid[i] = palFast(clamp(0.28 + pulseWave * 0.72, 0, 1));
+              }
+            }
+          }
+
+          // 2B. Spaced-out, slowly blinking multilingual phrases inside the heart
+          const revealFrac = isFinale ? 1.0 : smooth(u * 1.25);
+          let activeWordsCount = 0;
+          const activeLangsSet = new Set();
+
+          for (let pIdx = 0; pIdx < lovePhrases.length; pIdx++) {
+            const info = lovePhrases[pIdx];
+            const appearAlpha = isFinale
+              ? 1
+              : smooth((revealFrac * loveMeta.totalItems - info.order) / 2.5);
+            if (appearAlpha <= 0.02) continue;
+
+            const rawWave = 0.5 + 0.5 * Math.sin(t * info.blinkSpeed + info.blinkPhase);
+            const blink = Math.pow(rawWave, 2.2) * appearAlpha;
+            if (blink <= 0.12) continue;
+
+            // Skip entire phrase if any of its characters overlap the active core-text halo cushion
+            let overlapsCore = false;
+            for (let k = 0; k < info.text.length; k++) {
+              const c = info.startCol + k;
+              if (c < 0 || c >= cols) continue;
+              const idx = info.r * cols + c;
+              const haloHere = Math.max(
+                corePhraseHalo[idx] * loveTextAlpha,
+                coreAnnivHalo[idx] * annivTextAlpha
+              );
+              if (haloHere > 0.14) {
+                overlapsCore = true;
+                break;
+              }
+            }
+            if (overlapsCore) continue;
+
+            activeLangsSet.add(info.text);
+            activeWordsCount += info.text.split(" ").length;
+
+            for (let k = 0; k < info.text.length; k++) {
+              const c = info.startCol + k;
+              if (c < 0 || c >= cols) continue;
+              const idx = info.r * cols + c;
+              if (cellHeartRadius[idx] / beatScale > 0.96) continue;
+
+              const ch = info.text[k];
+              if (ch === " ") continue;
+              const textLum = clamp((0.35 + 0.65 * blink) * globalLoopFade, 0, 1);
+              if (textLum >= lumGrid[idx] * 0.8) {
+                lumGrid[idx] = Math.max(lumGrid[idx], textLum);
+                charGrid[idx] = ch;
+                colGrid[idx] = palFast(clamp(0.65 + 0.35 * blink, 0, 1));
+              }
+            }
+          }
+
+          // 2C. Dim heart & languages cleanly under smooth dark velvet cushion, then stamp crisp core text
+          if (activeMaskAlpha > 0.02) {
+            for (let i = 0; i < cols * rows; i++) {
+              const haloVal = Math.max(
+                corePhraseHalo[i] * loveTextAlpha,
+                coreAnnivHalo[i] * annivTextAlpha
+              );
+              if (haloVal > 0 && lumGrid[i] > 0) {
+                const cushion = 1 - 0.85 * haloVal;
+                lumGrid[i] *= cushion;
+                if (lumGrid[i] < 0.04) {
+                  charGrid[i] = " ";
                 } else {
-                  // Subtle 1-cell dark halo around core letters so they stay crisp over multilingual rows
-                  let neighborMax = 0;
-                  for (let dr = -1; dr <= 1; dr++) {
-                    const rr = r + dr;
-                    if (rr < 0 || rr >= rows) continue;
-                    for (let dc = -1; dc <= 1; dc++) {
-                      const cc = c + dc;
-                      if (cc < 0 || cc >= cols) continue;
-                      const nIdx = rr * cols + cc;
-                      const nm = Math.max(corePhraseMask[nIdx] * loveTextAlpha, coreAnnivMask[nIdx] * annivTextAlpha);
-                      if (nm > neighborMax) neighborMax = nm;
-                    }
-                  }
-                  if (neighborMax > 0.28 && lumGrid[idx] > 0) {
-                    const dim = 1 - 0.72 * smooth((neighborMax - 0.28) / 0.45);
-                    lumGrid[idx] *= dim;
-                    colGrid[idx] = pal(lumGrid[idx] * 0.45);
-                  }
+                  colGrid[i] = palFast(lumGrid[i] * 0.42);
+                }
+              }
+
+              const mLove = corePhraseMask[i] * loveTextAlpha;
+              const mAnniv = coreAnnivMask[i] * annivTextAlpha;
+              const m = Math.max(mLove, mAnniv);
+
+              if (m > 0.28) {
+                const g = clamp((0.80 + m * 0.20) * globalLoopFade, 0, 1);
+                lumGrid[i] = g;
+                if (m > 0.58) {
+                  charGrid[i] = m > 0.78 ? "@" : "#";
+                  colGrid[i] = "#ffffff";
+                } else {
+                  charGrid[i] = m > 0.43 ? "*" : "+";
+                  colGrid[i] = "#ffd6eb";
                 }
               }
             }
           }
 
-          // Rising mini ASCII hearts during finale
+          // 2D. Rising mini ASCII hearts during finale
           if (isFinale) {
             const heartFade = smooth(u * 2.0) * globalLoopFade;
             for (const rh of risingHearts) {
               const wy = ((rh.wy + u * rh.speed * 3.6 + 1.4) % 2.8) - 1.4;
               const wx = rh.wx + Math.sin(t * 2.2 + rh.wobble) * 0.08;
-              // Keep rising hearts mostly framing the outer regions around the main heart
               if (heartF(wx, wy + 0.08) < 0.08) continue;
 
               const px = wx * scale + centerX;
@@ -1281,7 +1743,7 @@
                     const l = 0.88 * heartFade;
                     lumGrid[idx] = l;
                     charGrid[idx] = sym;
-                    colGrid[idx] = pal(0.86 * heartFade);
+                    colGrid[idx] = palFast(0.86 * heartFade);
                   }
                 }
               } else if (c >= 0 && c < cols && r >= 0 && r < rows) {
@@ -1289,10 +1751,13 @@
                 const l = 0.78 * heartFade;
                 lumGrid[idx] = l;
                 charGrid[idx] = "♥";
-                colGrid[idx] = pal(0.76 * heartFade);
+                colGrid[idx] = palFast(0.76 * heartFade);
               }
             }
           }
+
+          const langsShown = isFinale ? 30 : Math.min(30, Math.max(activeLangsSet.size, Math.round(revealFrac * 30)));
+          const wordsShown = isFinale ? loveMeta.totalWords : Math.max(activeWordsCount, Math.round(revealFrac * loveMeta.totalWords));
 
           if (isFinale) {
             hudHtml = `<span>languages <b>30</b></span><span>months <b>4</b></span><span>bpm <b>72</b></span><span>scene <b>finale</b></span>`;
@@ -1302,7 +1767,7 @@
         }
 
         // Toggle tribute banner smoothly during finale
-        const showBanner = activeScene.name === "finale" && u > 0.22 && u < 0.93;
+        const showBanner = isFinale && u > 0.22 && u < 0.93;
         tributeBanner.classList.toggle("visible", showBanner);
 
         // 3. Draw onto Main Canvas + Additive Neon Bloom Canvas
@@ -1316,14 +1781,15 @@
 
         const gwRatioX = glowCanvas.width / cssW;
         const gwRatioY = glowCanvas.height / cssH;
-        glowCtx.font = `700 ${Math.max(4, fontSize * gwRatioX)}px ${monoFont}`;
+        glowCtx.font = `700 ${Math.max(3, fontSize * gwRatioX)}px ${monoFont}`;
         glowCtx.textAlign = "center";
         glowCtx.textBaseline = "middle";
 
         for (let r = 0; r < rows; r++) {
           const py = (r + 0.5) * cellH;
+          const rowBase = r * cols;
           for (let c = 0; c < cols; c++) {
-            const idx = r * cols + c;
+            const idx = rowBase + c;
             const ch = charGrid[idx];
             if (ch === " ") continue;
             glyphCount++;
@@ -1333,7 +1799,7 @@
             ctx.fillStyle = color;
             ctx.fillText(ch, px, py);
 
-            if (lumGrid[idx] > 0.56) {
+            if (lumGrid[idx] > 0.5) {
               glowCtx.fillStyle = color;
               glowCtx.fillText(ch, px * gwRatioX, py * gwRatioY);
             }
@@ -1356,11 +1822,11 @@
           }
           ctx.save();
           ctx.globalAlpha = clamp(th.life, 0, 1);
-          ctx.fillStyle = pal(th.lum);
+          ctx.fillStyle = palFast(th.lum);
           ctx.fillText(th.ch, th.x, th.y);
           glowCtx.save();
           glowCtx.globalAlpha = clamp(th.life, 0, 1);
-          glowCtx.fillStyle = pal(th.lum);
+          glowCtx.fillStyle = palFast(th.lum);
           glowCtx.fillText(th.ch, th.x * gwRatioX, th.y * gwRatioY);
           glowCtx.restore();
           ctx.restore();
@@ -1369,8 +1835,8 @@
         // Composite soft neon bloom pass
         ctx.save();
         ctx.globalCompositeOperation = "lighter";
-        ctx.filter = "blur(10px)";
-        ctx.globalAlpha = 0.65;
+        ctx.filter = "blur(9px)";
+        ctx.globalAlpha = 0.68;
         ctx.drawImage(glowCanvas, 0, 0, cssW, cssH);
         ctx.restore();
 
@@ -1380,6 +1846,7 @@
 
       renderCodeDrawer();
       rebuildGrid();
+      initAutoplay();
       window.addEventListener("resize", rebuildGrid);
       requestAnimationFrame(render);
     })();
