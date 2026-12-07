@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>4 meses com você ♥</title>
-  <meta property="og:title" content="Para você ♥ · 4 meses juntos" />
-  <meta property="og:description" content="Preparei uma surpresa para celebrar os nossos 4 meses ♥" />
+  <meta property="og:title" content="Para você ♥ · Nossa história" />
+  <meta property="og:description" content="Uma surpresa feita com carinho ao som de Pupila ♥" />
   <meta property="og:type" content="website" />
   <meta name="theme-color" content="#06020a" />
   <link
@@ -21,7 +21,7 @@
       --gold: #ffd494;
       --white-rose: #fff4f9;
       --wine: #3b0926;
-      --card-bg: rgba(18, 6, 24, 0.72);
+      --card-bg: rgba(18, 6, 24, 0.74);
       --card-border: rgba(255, 110, 178, 0.22);
       --mono: ui-monospace, "JetBrains Mono", "Fira Code", "SFMono-Regular", Menlo, Consolas, monospace;
       --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
@@ -58,30 +58,30 @@
       top: max(14px, env(safe-area-inset-top));
       right: max(14px, env(safe-area-inset-right));
       z-index: 45;
-      width: 30px;
-      height: 30px;
+      width: 32px;
+      height: 32px;
       border-radius: 50%;
-      border: 1px solid rgba(255, 142, 194, 0.25);
-      background: rgba(18, 6, 24, 0.55);
-      color: rgba(255, 224, 240, 0.85);
+      border: 1px solid rgba(255, 142, 194, 0.28);
+      background: rgba(18, 6, 24, 0.58);
+      color: rgba(255, 224, 240, 0.9);
       font-size: 13px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      opacity: 0.45;
+      opacity: 0.5;
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       transition: opacity 0.2s ease, transform 0.15s ease, border-color 0.2s ease;
     }
 
     .btn-mute:hover {
-      opacity: 0.92;
-      border-color: rgba(255, 142, 194, 0.65);
+      opacity: 0.95;
+      border-color: rgba(255, 142, 194, 0.7);
     }
 
     .btn-mute.muted {
-      opacity: 0.32;
+      opacity: 0.34;
     }
 
     /* Intro Gift Envelope Veil */
@@ -96,7 +96,7 @@
       padding: 24px;
       text-align: center;
       background:
-        radial-gradient(circle at 50% 42%, rgba(62, 11, 46, 0.92) 0%, rgba(11, 3, 17, 0.98) 58%, #06020a 100%);
+        radial-gradient(circle at 50% 42%, rgba(62, 11, 46, 0.94) 0%, rgba(11, 3, 17, 0.98) 58%, #06020a 100%);
       transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.9s;
       cursor: pointer;
     }
@@ -166,16 +166,16 @@
 
     .intro-sub {
       margin: 10px 0 28px;
-      max-width: 360px;
+      max-width: 370px;
       font-size: clamp(14px, 3vw, 16px);
       line-height: 1.5;
-      color: rgba(255, 212, 232, 0.84);
+      color: rgba(255, 212, 232, 0.86);
     }
 
     .intro-open-btn {
       appearance: none;
       border: 1px solid rgba(255, 142, 194, 0.65);
-      background: linear-gradient(135deg, rgba(255, 46, 136, 0.86), rgba(181, 23, 88, 0.9));
+      background: linear-gradient(135deg, rgba(255, 46, 136, 0.88), rgba(181, 23, 88, 0.92));
       color: #fff;
       font-family: var(--sans);
       font-size: 15px;
@@ -183,13 +183,13 @@
       padding: 13px 28px;
       border-radius: 999px;
       cursor: pointer;
-      box-shadow: 0 8px 30px rgba(255, 46, 136, 0.42);
+      box-shadow: 0 8px 30px rgba(255, 46, 136, 0.44);
       transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
 
     .intro-open-btn:hover {
       transform: translateY(-2px) scale(1.02);
-      box-shadow: 0 12px 36px rgba(255, 46, 136, 0.58);
+      box-shadow: 0 12px 36px rgba(255, 46, 136, 0.6);
     }
 
     /* Fullscreen Hero Section */
@@ -219,7 +219,7 @@
       border-radius: 999px;
       background: rgba(18, 6, 24, 0.52);
       border: 1px solid rgba(255, 142, 194, 0.2);
-      color: rgba(255, 218, 236, 0.82);
+      color: rgba(255, 218, 236, 0.84);
       font-size: 11.5px;
       letter-spacing: 0.02em;
       white-space: nowrap;
@@ -344,7 +344,7 @@
       50% { transform: translate(-50%, -5px); }
     }
 
-    /* Star Modal */
+    /* Modals (Month Star & Photo Lightbox) */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -353,9 +353,9 @@
       align-items: center;
       justify-content: center;
       padding: 20px;
-      background: rgba(5, 1, 9, 0.74);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+      background: rgba(5, 1, 9, 0.82);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       opacity: 0;
       visibility: hidden;
       transition: opacity 0.28s ease, visibility 0.28s;
@@ -426,14 +426,48 @@
       transform: scale(1.03);
     }
 
+    /* Fullscreen Photo Lightbox */
+    .lightbox-inner {
+      position: relative;
+      max-width: 94vw;
+      max-height: 92dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .lightbox-img {
+      max-width: 92vw;
+      max-height: 76dvh;
+      object-fit: contain;
+      border-radius: 14px;
+      border: 2px solid rgba(255, 212, 232, 0.28);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75);
+      background: #0a0310;
+    }
+
+    .lightbox-caption {
+      font-size: 15px;
+      font-weight: 600;
+      color: #fff4f9;
+      text-align: center;
+    }
+
+    .lightbox-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
     /* Scrollable Story Sections */
     .story-container {
-      max-width: 880px;
+      max-width: 900px;
       margin: 0 auto;
       padding: 48px 18px 96px;
       display: flex;
       flex-direction: column;
-      gap: 64px;
+      gap: 58px;
     }
 
     .glass-section {
@@ -470,7 +504,7 @@
       margin: 0 0 26px;
       font-size: 14.5px;
       line-height: 1.6;
-      color: rgba(255, 214, 234, 0.8);
+      color: rgba(255, 214, 234, 0.82);
     }
 
     /* Section 2: Live Time Counter */
@@ -483,10 +517,6 @@
     @media (max-width: 640px) {
       .counter-grid {
         grid-template-columns: repeat(3, 1fr);
-      }
-      .counter-tile:nth-child(4),
-      .counter-tile:nth-child(5) {
-        grid-column: span 1;
       }
     }
 
@@ -532,160 +562,415 @@
       font-family: var(--mono);
     }
 
-    /* Section 3: Musical Interaction */
-    .music-viz-wrap {
-      width: 100%;
-      height: 52px;
-      border-radius: 14px;
-      background: rgba(10, 3, 15, 0.72);
-      border: 1px solid rgba(255, 142, 194, 0.18);
-      padding: 4px 10px;
-      margin-bottom: 22px;
+    /* Section 3: Vitrola Pupila & Sintonia 20:10 FM */
+    .vinyl-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 28px;
     }
 
-    #music-viz {
+    .vinyl-deck-wrap {
+      position: relative;
+      width: 280px;
+      height: 280px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #pupil-viz {
+      position: absolute;
+      inset: 0;
+      width: 280px;
+      height: 280px;
+      pointer-events: none;
+    }
+
+    .vinyl-disc {
+      position: relative;
+      width: 192px;
+      height: 192px;
+      border-radius: 50%;
+      background:
+        repeating-radial-gradient(circle at center, #140618 0px, #140618 3px, #210a26 4px, #100414 6px);
+      border: 2px solid rgba(255, 142, 194, 0.4);
+      box-shadow: 0 0 36px rgba(255, 46, 136, 0.28), inset 0 0 20px rgba(0, 0, 0, 0.75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      animation: spin-vinyl 11s linear infinite;
+      animation-play-state: paused;
+    }
+
+    .vinyl-disc.spinning {
+      animation-play-state: running;
+    }
+
+    @keyframes spin-vinyl {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .vinyl-label {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid rgba(255, 212, 148, 0.78);
+      box-shadow: 0 0 18px rgba(255, 46, 136, 0.6);
+      position: relative;
+    }
+
+    .vinyl-label img {
       width: 100%;
       height: 100%;
+      object-fit: cover;
+      object-position: center 22%;
       display: block;
     }
 
-    .harp-pads {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 10px;
-      margin-bottom: 22px;
-      touch-action: none;
+    .vinyl-spindle {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #0c0310;
+      border: 2px solid var(--gold);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
     }
 
-    @media (max-width: 560px) {
-      .harp-pads {
-        gap: 6px;
+    .tonearm-svg {
+      position: absolute;
+      top: 10px;
+      right: 6px;
+      width: 86px;
+      height: 132px;
+      pointer-events: none;
+      transform-origin: 64px 20px;
+      transform: rotate(-22deg);
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 4;
+    }
+
+    .tonearm-svg.engaged {
+      transform: rotate(8deg);
+    }
+
+    .song-meta {
+      text-align: center;
+    }
+
+    .song-title {
+      font-size: 19px;
+      font-weight: 700;
+      color: #fff4f9;
+    }
+
+    .song-artist {
+      font-size: 13px;
+      color: var(--sakura);
+      margin-top: 2px;
+    }
+
+    .song-progress-row {
+      width: min(100%, 440px);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: rgba(255, 212, 232, 0.8);
+    }
+
+    .song-btn-play {
+      appearance: none;
+      border: 1px solid rgba(255, 142, 194, 0.45);
+      background: rgba(255, 46, 136, 0.24);
+      color: #fff;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .styled-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 142, 194, 0.22);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .styled-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ff2e88;
+      border: 2px solid #fff4f9;
+      box-shadow: 0 0 10px rgba(255, 46, 136, 0.8);
+      cursor: pointer;
+    }
+
+    .styled-range::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ff2e88;
+      border: 2px solid #fff4f9;
+      box-shadow: 0 0 10px rgba(255, 46, 136, 0.8);
+      cursor: pointer;
+    }
+
+    /* Radio 20:10 FM Dial */
+    .radio-box {
+      padding: 20px;
+      border-radius: 18px;
+      background: rgba(12, 4, 18, 0.62);
+      border: 1px solid rgba(255, 142, 194, 0.22);
+      margin-bottom: 24px;
+      transition: border-color 0.4s ease, box-shadow 0.4s ease;
+    }
+
+    .radio-box.tuned {
+      border-color: rgba(255, 212, 148, 0.68);
+      box-shadow: 0 0 28px rgba(255, 212, 148, 0.2);
+    }
+
+    .radio-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .radio-prompt {
+      font-size: 13.5px;
+      color: rgba(255, 224, 240, 0.9);
+      line-height: 1.45;
+    }
+
+    .radio-readout {
+      font-family: var(--mono);
+      font-size: 18px;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 10px;
+      background: rgba(34, 8, 36, 0.9);
+      border: 1px solid rgba(255, 142, 194, 0.35);
+      color: var(--sakura);
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    .radio-box.tuned .radio-readout {
+      color: var(--gold);
+      border-color: rgba(255, 212, 148, 0.72);
+      text-shadow: 0 0 12px rgba(255, 212, 148, 0.75);
+    }
+
+    .radio-scale {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: rgba(255, 185, 220, 0.52);
+      margin-top: 6px;
+    }
+
+    .radio-secret {
+      display: none;
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: rgba(255, 212, 148, 0.1);
+      border: 1px solid rgba(255, 212, 148, 0.35);
+      color: #fff3dc;
+      font-size: 14px;
+      line-height: 1.55;
+      animation: unfold-letter 0.5s ease forwards;
+    }
+
+    .radio-box.tuned .radio-secret {
+      display: block;
+    }
+
+    /* 4 Tap-to-Reveal Pupila Lyric Cards */
+    .lyric-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .lyric-grid {
+        grid-template-columns: 1fr;
       }
     }
 
-    .harp-pad {
-      position: relative;
-      height: 82px;
+    .lyric-card {
+      text-align: left;
+      appearance: none;
+      width: 100%;
+      padding: 14px 16px;
       border-radius: 16px;
-      border: 1px solid rgba(255, 142, 194, 0.28);
-      background: linear-gradient(180deg, rgba(46, 12, 48, 0.78), rgba(20, 5, 26, 0.9));
-      color: #ffe8f3;
+      border: 1px solid rgba(255, 142, 194, 0.24);
+      background: rgba(29, 8, 34, 0.65);
+      color: #fff4f9;
+      font-family: var(--sans);
       cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.25s ease, background 0.25s ease;
+    }
+
+    .lyric-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 142, 194, 0.55);
+    }
+
+    .lyric-card.revealed {
+      border-color: rgba(255, 212, 148, 0.56);
+      background: rgba(54, 12, 48, 0.74);
+    }
+
+    .lyric-quote {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--sakura);
       display: flex;
-      flex-direction: column;
+      justify-content: space-between;
       align-items: center;
-      justify-content: center;
-      gap: 5px;
-      transition: transform 0.14s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+      gap: 8px;
     }
 
-    .harp-pad .pad-icon {
-      font-size: 20px;
-      color: #ff8ec2;
-      transition: transform 0.15s ease, color 0.15s ease;
-    }
-
-    .harp-pad .pad-note {
-      font-family: var(--mono);
-      font-size: 11px;
-      color: rgba(255, 204, 228, 0.75);
-    }
-
-    .harp-pad.guide-next {
-      border-color: rgba(255, 212, 148, 0.9);
-      box-shadow: 0 0 22px rgba(255, 212, 148, 0.38), inset 0 0 14px rgba(255, 212, 148, 0.16);
-      animation: pad-pulse 1.3s ease-in-out infinite;
-    }
-
-    .harp-pad.guide-next .pad-icon {
+    .lyric-card.revealed .lyric-quote {
       color: var(--gold);
     }
 
-    .harp-pad.playing {
-      transform: translateY(-4px) scale(1.04);
-      border-color: #fff;
-      background: linear-gradient(180deg, rgba(255, 46, 136, 0.58), rgba(145, 16, 74, 0.86));
-      box-shadow: 0 0 26px rgba(255, 46, 136, 0.7);
+    .lyric-note {
+      display: none;
+      margin-top: 8px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: rgba(255, 232, 244, 0.92);
     }
 
-    .harp-pad.playing .pad-icon {
-      color: #fff;
-      transform: scale(1.2);
+    .lyric-card.revealed .lyric-note {
+      display: block;
     }
 
-    @keyframes pad-pulse {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.04); }
-    }
-
-    .melody-slots {
+    /* Section 4: 9 Olhares (Deck + Mural + Raspadinha) */
+    .gallery-toolbar {
       display: flex;
       flex-wrap: wrap;
-      justify-content: center;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
       gap: 8px;
-      min-height: 36px;
     }
 
-    .melody-word {
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-size: 13.5px;
+    .tab-pill {
+      appearance: none;
+      border: 1px solid rgba(255, 142, 194, 0.28);
+      background: rgba(24, 7, 32, 0.72);
+      color: rgba(255, 218, 236, 0.86);
+      font-family: var(--sans);
+      font-size: 12.5px;
       font-weight: 600;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px dashed rgba(255, 142, 194, 0.28);
-      color: rgba(255, 200, 226, 0.35);
-      transition: all 0.35s ease;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
     }
 
-    .melody-word.unlocked {
-      background: rgba(255, 46, 136, 0.24);
-      border-style: solid;
-      border-color: rgba(255, 142, 194, 0.72);
-      color: #fff4f9;
-      box-shadow: 0 0 16px rgba(255, 46, 136, 0.3);
+    .tab-pill.active {
+      background: linear-gradient(135deg, rgba(255, 46, 136, 0.75), rgba(181, 23, 88, 0.85));
+      border-color: rgba(255, 165, 208, 0.8);
+      color: #fff;
+      box-shadow: 0 4px 18px rgba(255, 46, 136, 0.35);
     }
 
-    .melody-complete {
-      margin-top: 16px;
-      text-align: center;
-      font-size: 14.5px;
-      font-weight: 500;
-      color: var(--gold);
-      opacity: 0;
-      transform: translateY(6px);
-      transition: opacity 0.5s ease, transform 0.5s ease;
+    .tab-pill:hover:not(.active) {
+      border-color: rgba(255, 142, 194, 0.65);
+      color: #fff;
+    }
+
+    /* Deck Mode */
+    .deck-view {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 8px;
+      gap: 18px;
     }
 
-    .melody-complete.show {
-      opacity: 1;
-      transform: translateY(0);
+    .deck-stage {
+      position: relative;
+      width: min(100%, 340px);
+      height: 410px;
+      touch-action: pan-y;
     }
 
-    .melody-replay-link {
-      appearance: none;
-      border: none;
-      background: transparent;
-      color: rgba(255, 185, 220, 0.78);
-      font-family: var(--sans);
+    .deck-peek {
+      position: absolute;
+      inset: 0;
+      border-radius: 12px;
+      background: rgba(255, 240, 248, 0.14);
+      border: 1px solid rgba(255, 142, 194, 0.22);
+      pointer-events: none;
+    }
+
+    .deck-peek-1 { transform: rotate(3.5deg) translate(8px, 6px) scale(0.96); }
+    .deck-peek-2 { transform: rotate(-3.5deg) translate(-8px, 10px) scale(0.93); }
+
+    .deck-controls {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .deck-counter {
+      font-family: var(--mono);
       font-size: 12.5px;
-      text-decoration: underline;
-      cursor: pointer;
+      color: rgba(255, 212, 232, 0.85);
     }
 
-    /* Section 4: 3D Polaroids & Scratch Card */
-    .gallery-grid {
+    /* Mural Grid Mode */
+    .mural-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 22px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
       align-items: start;
     }
 
-    @media (max-width: 680px) {
-      .gallery-grid {
+    @media (max-width: 780px) {
+      .mural-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 500px) {
+      .mural-grid {
         grid-template-columns: 1fr;
       }
     }
@@ -693,14 +978,30 @@
     .polaroid-wrap {
       perspective: 1100px;
       cursor: pointer;
+      width: 100%;
+    }
+
+    .deck-stage .polaroid-wrap {
+      position: relative;
+      z-index: 3;
+      height: 100%;
     }
 
     .polaroid-inner {
       position: relative;
       width: 100%;
-      aspect-ratio: 4 / 4.85;
+      aspect-ratio: 3 / 3.85;
       transform-style: preserve-3d;
       transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .polaroid-wrap.landscape .polaroid-inner {
+      aspect-ratio: 16 / 12.5;
+    }
+
+    .deck-stage .polaroid-inner {
+      height: 100%;
+      aspect-ratio: auto;
     }
 
     .polaroid-wrap.flipped .polaroid-inner {
@@ -715,7 +1016,7 @@
       background: #fff7fb;
       color: #2b0920;
       border-radius: 12px;
-      padding: 12px 12px 14px;
+      padding: 11px 11px 13px;
       box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
       display: flex;
       flex-direction: column;
@@ -727,7 +1028,7 @@
       justify-content: center;
       align-items: center;
       text-align: center;
-      padding: 24px;
+      padding: 22px;
     }
 
     .polaroid-photo-slot {
@@ -737,30 +1038,36 @@
       border-radius: 6px;
       overflow: hidden;
       background: #170518;
+      min-height: 0;
     }
 
-    .polaroid-photo-slot img,
-    .polaroid-photo-slot svg {
+    .polaroid-photo-slot img {
       width: 100%;
       height: 100%;
       object-fit: cover;
+      object-position: center 22%;
       display: block;
     }
 
-    .photo-slot-tag {
+    .btn-zoom-photo {
       position: absolute;
-      top: 10px;
-      left: 10px;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: rgba(12, 4, 18, 0.62);
-      color: rgba(255, 224, 240, 0.9);
+      top: 8px;
+      right: 8px;
+      z-index: 4;
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: rgba(12, 4, 18, 0.68);
+      color: #fff;
       font-size: 11px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      cursor: pointer;
       backdrop-filter: blur(6px);
     }
 
     .polaroid-foot {
-      padding-top: 10px;
+      padding-top: 9px;
       display: flex;
       align-items: baseline;
       justify-content: space-between;
@@ -768,7 +1075,7 @@
     }
 
     .polaroid-caption {
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 700;
       color: #360b27;
     }
@@ -780,10 +1087,10 @@
     }
 
     .polaroid-back-msg {
-      font-size: 15.5px;
-      line-height: 1.65;
+      font-size: 14.5px;
+      line-height: 1.62;
       color: #3f0e2c;
-      margin: 0 0 14px;
+      margin: 0 0 12px;
     }
 
     .polaroid-back-date {
@@ -792,8 +1099,17 @@
       color: #b51758;
     }
 
-    /* Scratch-to-reveal Card */
+    /* Spotlight Scratch Card over Real Photo */
+    .scratch-spotlight {
+      margin-top: 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
     .scratch-card-frame {
+      width: min(100%, 330px);
       background: #fff7fb;
       color: #2b0920;
       border-radius: 12px;
@@ -801,7 +1117,7 @@
       box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
       display: flex;
       flex-direction: column;
-      aspect-ratio: 4 / 4.85;
+      aspect-ratio: 3 / 3.9;
     }
 
     .scratch-stage {
@@ -810,13 +1126,10 @@
       flex: 1;
       border-radius: 6px;
       overflow: hidden;
-      background: linear-gradient(150deg, #2d092b, #5e1143);
+      background: #1a061b;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 18px;
+      justify-content: flex-end;
     }
 
     .scratch-secret-img {
@@ -825,29 +1138,29 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      opacity: 0.36;
-      pointer-events: none;
+      object-position: center 22%;
     }
 
-    .scratch-secret-body {
+    .scratch-secret-overlay {
       position: relative;
       z-index: 1;
+      padding: 16px 14px 12px;
+      background: linear-gradient(180deg, transparent 0%, rgba(12, 3, 16, 0.86) 55%);
       color: #fff4f9;
+      text-align: center;
     }
 
     .scratch-secret-title {
-      font-size: 17px;
+      font-size: 15px;
       font-weight: 700;
-      margin-bottom: 8px;
       color: var(--gold);
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+      margin-bottom: 4px;
     }
 
     .scratch-secret-text {
-      font-size: 13.5px;
-      line-height: 1.55;
+      font-size: 12.5px;
+      line-height: 1.45;
       color: #ffe8f3;
-      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.7);
     }
 
     .scratch-canvas {
@@ -864,6 +1177,52 @@
     .scratch-canvas.revealed {
       opacity: 0;
       pointer-events: none;
+    }
+
+    /* Section 4.5: Locked Next-Month Capsule */
+    .capsule-card {
+      text-align: center;
+      border-style: dashed;
+      border-color: rgba(255, 212, 148, 0.36);
+      background: linear-gradient(160deg, rgba(28, 8, 32, 0.72), rgba(14, 4, 20, 0.82));
+    }
+
+    .capsule-lock-icon {
+      font-size: 34px;
+      display: inline-block;
+      margin-bottom: 10px;
+      filter: drop-shadow(0 0 12px rgba(255, 212, 148, 0.55));
+    }
+
+    .capsule-lock-icon.shake {
+      animation: lock-shake 0.45s ease;
+    }
+
+    @keyframes lock-shake {
+      0%, 100% { transform: rotate(0deg); }
+      20% { transform: rotate(-14deg); }
+      40% { transform: rotate(14deg); }
+      60% { transform: rotate(-10deg); }
+      80% { transform: rotate(10deg); }
+    }
+
+    .capsule-countdown {
+      display: inline-block;
+      margin: 6px 0 18px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(255, 212, 148, 0.12);
+      border: 1px solid rgba(255, 212, 148, 0.34);
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--gold);
+    }
+
+    .capsule-peek-msg {
+      min-height: 22px;
+      margin-top: 12px;
+      font-size: 13.5px;
+      color: var(--sakura);
     }
 
     /* Section 5: Runaway Button & Final Love Letter */
@@ -976,14 +1335,15 @@
   </style>
 </head>
 <body>
+  <audio id="bg-song" src="assets/musica/pupila.mp3" loop preload="auto" playsinline></audio>
   <button id="btn-mute" class="btn-mute" type="button" aria-label="Alternar música" title="Alternar som">♪</button>
 
   <!-- Envelope / Gift Opener -->
-  <div id="intro-veil" class="intro-veil" role="button" tabindex="0" aria-label="Abrir presente de 4 meses">
+  <div id="intro-veil" class="intro-veil" role="button" tabindex="0" aria-label="Abrir presente">
     <div id="intro-stars" class="intro-stars"></div>
     <div class="intro-heart-badge">♥</div>
     <h1 class="intro-title">Para você ♥</h1>
-    <p class="intro-sub">Preparei uma surpresa especial para celebrar os nossos 4 meses juntos.</p>
+    <p id="intro-sub" class="intro-sub">Preparei uma surpresa especial para celebrar os nossos 4 meses juntos.</p>
     <button id="intro-open-btn" class="intro-open-btn" type="button">Toque para abrir ♥</button>
   </div>
 
@@ -1007,6 +1367,19 @@
       <h2 id="modal-title" class="modal-title"></h2>
       <p id="modal-text" class="modal-text"></p>
       <button id="modal-close-btn" class="modal-close-btn" type="button">Fechar ♥</button>
+    </div>
+  </div>
+
+  <!-- Fullscreen Photo Lightbox -->
+  <div id="photo-lightbox" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Visualizar foto completa">
+    <div class="lightbox-inner">
+      <img id="lightbox-img" class="lightbox-img" src="" alt="" />
+      <div id="lightbox-caption" class="lightbox-caption"></div>
+      <div class="lightbox-bar">
+        <button id="lb-prev" class="tab-pill" type="button">← Anterior</button>
+        <button id="lb-close" class="modal-close-btn" type="button">Fechar ♥</button>
+        <button id="lb-next" class="tab-pill" type="button">Próxima →</button>
+      </div>
     </div>
   </div>
 
@@ -1046,31 +1419,124 @@
       </div>
     </section>
 
-    <!-- Section 3: Musical Interaction -->
+    <!-- Section 3: Vitrola Pupila & Sintonia 20:10 FM -->
     <section class="glass-section" aria-labelledby="music-heading">
-      <div class="section-eyebrow">♪ Interação musical</div>
-      <h2 id="music-heading" class="section-title">Nossa constelação sonora</h2>
-      <p class="section-sub">Toque ou deslize pelas notas iluminadas na ordem do brilho dourado para revelar uma frase secreta.</p>
+      <div class="section-eyebrow">♪ Nossa trilha sonora</div>
+      <h2 id="music-heading" class="section-title">A pupila que dilata por você</h2>
+      <p class="section-sub">Toque no disco para pausar ou soltar o som, veja a pupila pulsar no ritmo de <em>Pupila</em> e sintonize o nosso horário mágico.</p>
 
-      <div class="music-viz-wrap">
-        <canvas id="music-viz"></canvas>
+      <div class="vinyl-stage">
+        <div class="vinyl-deck-wrap">
+          <canvas id="pupil-viz" width="280" height="280"></canvas>
+          <div id="vinyl-disc" class="vinyl-disc" role="button" tabindex="0" aria-label="Tocar ou pausar Pupila">
+            <div class="vinyl-label">
+              <img src="assets/fotos/foto-01.jpg" alt="Nossa foto no disco de vinil" />
+              <span class="vinyl-spindle"></span>
+            </div>
+          </div>
+          <svg id="tonearm-svg" class="tonearm-svg" viewBox="0 0 90 140" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="64" cy="20" r="14" fill="#2c0b2e" stroke="#ffd494" stroke-width="2" />
+            <circle cx="64" cy="20" r="5" fill="#ff8ec2" />
+            <path d="M64 24 L56 96 L38 118" fill="none" stroke="#ffd494" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+            <rect x="31" y="114" width="12" height="16" rx="3" transform="rotate(38 37 122)" fill="#ff2e88" stroke="#fff4f9" stroke-width="1.2" />
+          </svg>
+        </div>
+
+        <div class="song-meta">
+          <div id="song-title" class="song-title">Pupila</div>
+          <div id="song-artist" class="song-artist">ANAVITÓRIA &amp; Vitor Kley</div>
+        </div>
+
+        <div class="song-progress-row">
+          <button id="song-play-btn" class="song-btn-play" type="button" aria-label="Play/Pause">▶</button>
+          <span id="song-cur">0:00</span>
+          <input id="song-seek" class="styled-range" type="range" min="0" max="100" value="0" step="0.5" aria-label="Progresso da música" />
+          <span id="song-dur">4:13</span>
+        </div>
       </div>
 
-      <div id="harp-pads" class="harp-pads" aria-label="Notas musicais interativas"></div>
-      <div id="melody-slots" class="melody-slots"></div>
-      <div id="melody-complete" class="melody-complete">
-        <span id="melody-complete-text"></span>
-        <button id="melody-replay-btn" class="melody-replay-link" type="button">Tocar melodia de novo ↻</button>
+      <!-- Radio 20:10 FM Tuner -->
+      <div id="radio-box" class="radio-box">
+        <div class="radio-top">
+          <div class="radio-prompt">Sintonize o dial até o horário exato em que nossa história começou (07/08):</div>
+          <div id="radio-readout" class="radio-readout">19:30 FM</div>
+        </div>
+        <input id="radio-slider" class="styled-range" type="range" min="0" max="240" value="90" step="1" aria-label="Dial de sintonia 20:10 FM" />
+        <div class="radio-scale">
+          <span>18:00 FM</span>
+          <span>19:00</span>
+          <span>20:00</span>
+          <span>21:00</span>
+          <span>22:00 FM</span>
+        </div>
+        <div id="radio-secret" class="radio-secret">
+          <strong>✦ 20:10 FM · Sintonia Perfeita Encontrada!</strong><br />
+          "Viu, o nosso som é parecido — será que isso é obra do destino? Desde as 20h10 do dia 7 de agosto, só você faz minha pupila dilatar ♥"
+        </div>
+      </div>
+
+      <div id="lyric-grid" class="lyric-grid"></div>
+    </section>
+
+    <!-- Section 4: 9 Olhares que Fazem Minha Pupila Dilatar -->
+    <section class="glass-section" aria-labelledby="memories-heading">
+      <div class="section-eyebrow">♥ 9 olhares nossos</div>
+      <h2 id="memories-heading" class="section-title">Momentos que fazem minha pupila dilatar</h2>
+      <p class="section-sub">Sem ordem no calendário — porque em qualquer instante aleatório, você continua sendo a minha cena favorita.</p>
+
+      <div class="gallery-toolbar">
+        <div class="toolbar-group">
+          <button id="mode-deck" class="tab-pill active" type="button">🃏 Baralho Interativo</button>
+          <button id="mode-mural" class="tab-pill" type="button">⊞ Mural Completo (9 fotos)</button>
+        </div>
+        <button id="btn-shuffle" class="tab-pill" type="button">✨ Embaralhar Olhares</button>
+      </div>
+
+      <div id="deck-view" class="deck-view">
+        <div id="deck-stage" class="deck-stage">
+          <div class="deck-peek deck-peek-2"></div>
+          <div class="deck-peek deck-peek-1"></div>
+          <div id="deck-active-slot" style="position:relative;z-index:3;height:100%;"></div>
+        </div>
+        <div class="deck-controls">
+          <button id="deck-prev" class="tab-pill" type="button">← Anterior</button>
+          <span id="deck-counter" class="deck-counter">Olhar 1 de 9</span>
+          <button id="deck-next" class="tab-pill" type="button">Próxima →</button>
+        </div>
+      </div>
+
+      <div id="mural-grid" class="mural-grid" style="display:none;"></div>
+
+      <!-- Featured Raspadinha de Luz over Real Photo -->
+      <div class="scratch-spotlight">
+        <div class="scratch-card-frame">
+          <div class="scratch-stage">
+            <img id="scratch-img" class="scratch-secret-img" src="assets/fotos/foto-09.jpg" alt="Nosso olhar secreto" />
+            <div class="scratch-secret-overlay">
+              <div id="scratch-title" class="scratch-secret-title"></div>
+              <div id="scratch-text" class="scratch-secret-text"></div>
+            </div>
+            <canvas id="scratch-canvas" class="scratch-canvas"></canvas>
+          </div>
+          <div class="polaroid-foot">
+            <span id="scratch-caption" class="polaroid-caption">Raspadinha de luz</span>
+            <span class="polaroid-hint">Segredo ♥</span>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- Section 4: Photo-Ready Polaroids & Scratch Card -->
-    <section class="glass-section" aria-labelledby="memories-heading">
-      <div class="section-eyebrow">♥ Mural de memórias</div>
-      <h2 id="memories-heading" class="section-title">Nossos momentos favoritos</h2>
-      <p class="section-sub">Toque nas Polaroids para ler o recadinho no verso e passe o dedo no cartão dourado para revelar.</p>
-
-      <div id="gallery-grid" class="gallery-grid"></div>
+    <!-- Section 4.5: Living Monthly Next-Chapter Capsule -->
+    <section class="glass-section capsule-card" aria-labelledby="capsule-heading">
+      <div id="capsule-lock" class="capsule-lock-icon">🔒</div>
+      <div class="section-eyebrow">✦ Cápsula do tempo viva</div>
+      <h2 id="capsule-heading" class="section-title">Capítulo do 5º Mês · Em preparação...</h2>
+      <p class="section-sub" style="margin-bottom:10px;">Todo dia 7 às 20h10, essa página ganha um capítulo novo da nossa história.</p>
+      <div id="capsule-countdown" class="capsule-countdown">Calculando...</div>
+      <div>
+        <button id="btn-peek" class="tab-pill" type="button">Tentar espiar 👀</button>
+      </div>
+      <div id="capsule-peek-msg" class="capsule-peek-msg"></div>
     </section>
 
     <!-- Section 5: Runaway Button & Final Letter -->
@@ -1092,17 +1558,19 @@
   <script>
     (() => {
       // =========================================================================
-      // CONFIGURAÇÃO FÁCIL: edite textos, data, fotos ou música futura aqui ♥
+      // CONFIGURAÇÃO FÁCIL: edite textos, fotos, data ou música aqui ♥
       // =========================================================================
       const CONFIG = {
         coupleStartDate: "2026-08-07T20:10:00-03:00",
-        customAudioUrl: "", // Opcional: coloque aqui a URL ou caminho de um MP3 no futuro
+        customAudioUrl: "assets/musica/pupila.mp3",
+        songTitle: "Pupila",
+        songArtist: "ANAVITÓRIA & Vitor Kley",
 
         monthStars: [
           {
             label: "1º Mês",
             title: "O começo de tudo",
-            text: "No nosso primeiro mês eu já percebi que o seu sorriso tinha virado o meu lugar favorito no mundo. Tudo ficou mais leve desde que você chegou."
+            text: "No nosso primeiro mês eu já percebi que o seu sorriso tinha virado o meu lugar favorito no mundo. Tudo ficou mais leve desde as 20h10 daquele 7 de agosto."
           },
           {
             label: "2º Mês",
@@ -1121,40 +1589,53 @@
           }
         ],
 
-        musicalPhraseWords: ["Meu", "coração", "bate", "no seu", "ritmo ♥"],
-        musicalCompleteMessage: "Nossa sintonia é a minha música favorita ♥",
-
-        polaroids: [
+        pupilLyrics: [
           {
-            caption: "Nosso começo",
-            date: "Agosto · 2026",
-            backMessage: "Aqui vai ficar uma das nossas primeiras fotos juntos. Obrigado por transformar um simples encontro no melhor capítulo do meu ano ♥",
-            image: ""
+            quote: "“Que ela faz minha pupila dilatar...”",
+            note: "Basta você aparecer na minha frente — ou só mandar uma mensagem — que o meu coração já acelera e o meu sorriso entrega tudo."
           },
           {
-            caption: "Meu sorriso favorito",
-            date: "Outubro · 2026",
-            backMessage: "Toda vez que olho para você desse jeito, eu lembro por que me apaixonei tão fácil. Você ilumina tudo ao redor.",
-            image: ""
+            quote: "“Eu fico aqui imaginando coisas com você”",
+            note: "Cada plano meu pro futuro passou a ter o seu nome, o seu abraço e as nossas conversas até tarde."
           },
           {
-            caption: "Nós dois ♥",
-            date: "Dezembro · 2026",
-            backMessage: "Quatro meses depois, continuo escolhendo você em cada pequeno detalhe e em todos os planos do futuro.",
-            image: ""
+            quote: "“Pensando bem, contigo até combino”",
+            note: "Combina até demais! A nossa sintonia desde as 20h10 do dia 7 de agosto é a minha certeza favorita."
+          },
+          {
+            quote: "“É bom demais querer alguém — e é você que eu quero”",
+            note: "Hoje nos nossos 4 meses, no próximo capítulo e em todos os anos que ainda vamos colecionar juntos ♥"
           }
         ],
 
+        // Todas as 9 fotos em ordem livre (sem datas falsas)
+        photos: [
+          { src: "assets/fotos/foto-01.jpg", orientation: "portrait", caption: "Meu lugar favorito", backMessage: "Só de olhar para essa foto já me dá vontade de te dar um abraço daqueles bem demorados ♥" },
+          { src: "assets/fotos/foto-02.jpg", orientation: "portrait", caption: "Olhar que ilumina", backMessage: "Você tem esse poder absurdo de deixar qualquer dia inteiro mais bonito só com o seu jeito." },
+          { src: "assets/fotos/foto-03.jpg", orientation: "portrait", caption: "Sorriso que desarma", backMessage: "Se alguém me perguntar o que faz minha pupila dilatar, eu só mostraria esse seu sorriso." },
+          { src: "assets/fotos/foto-04.jpg", orientation: "portrait", caption: "Nosso instante", backMessage: "Não importa o lugar nem a hora — quando estou com você, tudo vira memória boa." },
+          { src: "assets/fotos/foto-05.jpg", orientation: "portrait", caption: "Contigo eu combino", backMessage: "A gente tem um jeito único de se entender no olhar que eu não trocaria por nada nesse mundo." },
+          { src: "assets/fotos/foto-06.jpg", orientation: "landscape", caption: "Cena de filme", backMessage: "Se a nossa história fosse um filme, esse aqui com certeza seria um dos meus quadros favoritos." },
+          { src: "assets/fotos/foto-07.jpg", orientation: "landscape", caption: "Lado a lado", backMessage: "É tão bom saber que posso dividir a vida, as risadas e os sonhos bem assim, pertinho de você." },
+          { src: "assets/fotos/foto-08.jpg", orientation: "portrait", caption: "Minha paz", backMessage: "No meio de toda correria do mundo, o seu abraço é onde eu sempre encontro calma e casa." },
+          { src: "assets/fotos/foto-09.jpg", orientation: "portrait", caption: "Eu te amo ♥", backMessage: "Quatro meses passaram voando — e eu mal posso esperar por todas as próximas fotos que ainda vamos tirar juntos." }
+        ],
+
         scratchCard: {
-          caption: "Surpresa secreta",
-          date: "07.12.2026",
-          secretTitle: "Vale um abraço infinito ♥",
-          secretText: "Esse espaço também está reservado para a nossa foto mais especial — mas já vale um beijo demorado e um date comemorando nossos 4 meses!",
-          image: ""
+          caption: "Olhar secreto ♥",
+          image: "assets/fotos/foto-09.jpg",
+          secretTitle: "Você é a minha música favorita ♥",
+          secretText: "Vale um beijo demorado, um abraço apertado e um date especial comemorando nossos 4 meses!"
         },
 
+        peekTeasers: [
+          "Ei, sem spoiler antes do dia 7 às 20h10! 👀♥",
+          "Guarde esse link com carinho — todo mês tem um capítulo novo aqui!",
+          "Curiosa! Falta pouco pro nosso próximo dia 7 às 20h10 ✨"
+        ],
+
         proposal: {
-          badge: "Pergunta muito séria de 4 meses...",
+          badge: "Pergunta muito séria...",
           question: "Você aceita renovar nosso namoro pelos próximos 4, 40 e 400 meses comigo?",
           yesText: "Sim, óbvio! ♥",
           noTexts: [
@@ -1170,9 +1651,9 @@
         finalLetter: {
           title: "Feliz 4 meses, meu amor ♥",
           paragraphs: [
-            "Hoje completamos 4 meses juntos, e eu queria fazer algo único só para te lembrar o quanto você é especial para mim.",
-            "Obrigado por cada risada, cada carinho, cada conversa até tarde e por fazer a minha vida muito mais feliz só por existir nela.",
-            "Que esses 4 meses sejam apenas os primeiros de uma vida inteira colecionando momentos lindos juntos. Eu te amo!"
+            "Desde as 20h10 do dia 7 de agosto, você transformou a minha vida no lugar mais bonito onde eu já estive.",
+            "Obrigado por cada risada, cada carinho, cada olhar que faz minha pupila dilatar e por fazer o nosso som combinar tão bem.",
+            "Que essa seja só a primeira página de muitos capítulos juntos. Eu te amo mais do que consigo colocar em palavras!"
           ],
           signature: "Com todo o meu amor, hoje e sempre ♥"
         }
@@ -1187,22 +1668,26 @@
         if (anchor > now) months -= 1;
         const m = Math.max(1, months);
         const shortLabel = m === 12 ? "1 ano" : m === 1 ? "1 mês" : `${m} meses`;
-        return { months: m, shortLabel };
+        const nextM = m + 1;
+        const nextDate = new Date(start.getTime());
+        nextDate.setMonth(start.getMonth() + nextM);
+        return { months: m, shortLabel, nextMonths: nextM, nextDate };
       }
 
       const milestone = getMilestoneInfo();
       document.title = `${milestone.shortLabel} com você ♥`;
-      const introSubEl = document.querySelector(".intro-sub");
+      const introSubEl = document.getElementById("intro-sub");
       if (introSubEl) {
-        introSubEl.textContent = `Preparei uma surpresa especial para celebrar os nossos ${milestone.shortLabel} juntos.`;
+        introSubEl.textContent = `Preparei uma surpresa com a nossa música e nossas memórias para celebrar os nossos ${milestone.shortLabel}.`;
       }
 
       // =========================================================================
-      // ELEMENTOS DE INTERFACE E ABERTURA
+      // ELEMENTOS DE INTERFACE E ÁUDIO REAL (PUPILA)
       // =========================================================================
+      const bgSong = document.getElementById("bg-song");
+      const btnMute = document.getElementById("btn-mute");
       const introVeil = document.getElementById("intro-veil");
       const introStars = document.getElementById("intro-stars");
-      const btnMute = document.getElementById("btn-mute");
       const heroSection = document.getElementById("hero-section");
       const canvas = document.getElementById("stage");
       const ctx = canvas.getContext("2d", { alpha: true });
@@ -1217,7 +1702,6 @@
       const modalText = document.getElementById("modal-text");
       const modalCloseBtn = document.getElementById("modal-close-btn");
 
-      // Populate twinkling stars on intro veil
       for (let i = 0; i < 34; i++) {
         const dot = document.createElement("span");
         dot.className = "intro-star";
@@ -1227,247 +1711,58 @@
         introStars.appendChild(dot);
       }
 
-      // =========================================================================
-      // ÁUDIO ROMÂNTICO (72 BPM SYNTH OU MP3 FUTURO + ANALYSER)
-      // =========================================================================
-      const BASE_BPM = 72;
-      const BEAT_PERIOD = 60 / BASE_BPM;
-
       let audioCtx = null;
       let masterGain = null;
-      let dryGain = null;
-      let wetGain = null;
+      let radioFilter = null;
       let analyser = null;
       let freqData = null;
-      let schedulerTimer = null;
-      let customAudioEl = null;
-      let audioEnabled = false;
+      let mediaSourceAttached = false;
       let userMuted = false;
-      let nextBeatTime = 0;
-      let beatStep = 0;
-
-      const CHORD_BARS = [
-        { bass: 87.31, notes: [174.61, 220.0, 261.63, 329.63, 392.0] },
-        { bass: 82.41, notes: [164.81, 196.0, 246.94, 293.66, 392.0] },
-        { bass: 73.42, notes: [146.83, 174.61, 220.0, 261.63, 329.63] },
-        { bass: 58.27, notes: [116.54, 146.83, 174.61, 220.0] },
-        { bass: 65.41, notes: [130.81, 196.0, 233.08, 293.66, 349.23] }
-      ];
-
-      const MELODY_STEPS = [
-        { offset: 0.0, freq: 440.0, dur: 1.5, vel: 0.9 },
-        { offset: 0.5, freq: 523.25, dur: 1.4, vel: 0.85 },
-        { offset: 1.0, freq: 659.25, dur: 1.8, vel: 1.0 },
-        { offset: 2.5, freq: 783.99, dur: 1.6, vel: 0.8 },
-        { offset: 4.0, freq: 698.46, dur: 1.5, vel: 0.9 },
-        { offset: 4.5, freq: 659.25, dur: 1.4, vel: 0.85 },
-        { offset: 5.5, freq: 587.33, dur: 1.8, vel: 0.9 },
-        { offset: 7.0, freq: 493.88, dur: 1.5, vel: 0.75 },
-        { offset: 8.0, freq: 523.25, dur: 1.6, vel: 0.9 },
-        { offset: 9.0, freq: 587.33, dur: 1.5, vel: 0.85 },
-        { offset: 10.0, freq: 659.25, dur: 2.0, vel: 0.95 },
-        { offset: 12.0, freq: 440.0, dur: 1.4, vel: 0.85 },
-        { offset: 13.0, freq: 523.25, dur: 1.4, vel: 0.85 },
-        { offset: 14.0, freq: 587.33, dur: 1.8, vel: 0.9 },
-        { offset: 15.0, freq: 392.0, dur: 1.8, vel: 0.8 }
-      ];
-
-      function buildImpulseResponse(ac, seconds = 2.1) {
-        const len = Math.floor(ac.sampleRate * seconds);
-        const buf = ac.createBuffer(2, len, ac.sampleRate);
-        for (let ch = 0; ch < 2; ch++) {
-          const data = buf.getChannelData(ch);
-          let lp = 0;
-          for (let i = 0; i < len; i++) {
-            const env = Math.pow(1 - i / len, 2.6);
-            const white = (Math.random() * 2 - 1) * env;
-            lp = lp * 0.72 + white * 0.28;
-            data[i] = lp;
-          }
-        }
-        return buf;
-      }
-
-      function playChordPad(ac, notes, bassFreq, when, durSec) {
-        const bassOsc = ac.createOscillator();
-        const bassG = ac.createGain();
-        bassOsc.type = "sine";
-        bassOsc.frequency.setValueAtTime(bassFreq, when);
-        bassG.gain.setValueAtTime(0.0001, when);
-        bassG.gain.linearRampToValueAtTime(0.10, when + 0.16);
-        bassG.gain.exponentialRampToValueAtTime(0.0001, when + durSec + 0.25);
-        bassOsc.connect(bassG);
-        bassG.connect(dryGain);
-        bassOsc.start(when);
-        bassOsc.stop(when + durSec + 0.3);
-
-        notes.forEach((freq, idx) => {
-          const g = ac.createGain();
-          g.gain.setValueAtTime(0.0001, when);
-          g.gain.linearRampToValueAtTime(0.030, when + 0.18 + idx * 0.02);
-          g.gain.exponentialRampToValueAtTime(0.0001, when + durSec + 0.35);
-
-          const oscA = ac.createOscillator();
-          oscA.type = "sine";
-          oscA.frequency.setValueAtTime(freq, when);
-
-          const oscB = ac.createOscillator();
-          oscB.type = "triangle";
-          oscB.frequency.setValueAtTime(freq, when);
-          oscB.detune.setValueAtTime(4, when);
-
-          const gB = ac.createGain();
-          gB.gain.value = 0.26;
-
-          oscA.connect(g);
-          oscB.connect(gB);
-          gB.connect(g);
-          g.connect(dryGain);
-          g.connect(wetGain);
-
-          oscA.start(when);
-          oscB.start(when);
-          oscA.stop(when + durSec + 0.4);
-          oscB.stop(when + durSec + 0.4);
-        });
-      }
-
-      function playBellNote(ac, freq, when, durSec, vel = 1.0, volScale = 1.0) {
-        const g = ac.createGain();
-        g.gain.setValueAtTime(0.0001, when);
-        g.gain.linearRampToValueAtTime(0.055 * vel * volScale, when + 0.025);
-        g.gain.exponentialRampToValueAtTime(0.0001, when + durSec);
-
-        const osc1 = ac.createOscillator();
-        osc1.type = "sine";
-        osc1.frequency.setValueAtTime(freq, when);
-
-        const osc2 = ac.createOscillator();
-        osc2.type = "sine";
-        osc2.frequency.setValueAtTime(freq * 2, when);
-
-        const g2 = ac.createGain();
-        g2.gain.setValueAtTime(0.18, when);
-        g2.gain.exponentialRampToValueAtTime(0.01, when + durSec * 0.45);
-
-        osc1.connect(g);
-        osc2.connect(g2);
-        g2.connect(g);
-        g.connect(dryGain);
-        g.connect(wetGain);
-
-        osc1.start(when);
-        osc2.start(when);
-        osc1.stop(when + durSec + 0.06);
-        osc2.stop(when + durSec + 0.06);
-      }
-
-      function playHeartbeatThump(ac, when) {
-        const lub = ac.createOscillator();
-        const lubG = ac.createGain();
-        lub.type = "sine";
-        lub.frequency.setValueAtTime(62, when + 0.10);
-        lub.frequency.exponentialRampToValueAtTime(42, when + 0.24);
-        lubG.gain.setValueAtTime(0.0001, when + 0.10);
-        lubG.gain.linearRampToValueAtTime(0.085, when + 0.125);
-        lubG.gain.exponentialRampToValueAtTime(0.0001, when + 0.28);
-        lub.connect(lubG);
-        lubG.connect(dryGain);
-        lub.start(when + 0.10);
-        lub.stop(when + 0.30);
-
-        const dub = ac.createOscillator();
-        const dubG = ac.createGain();
-        dub.type = "sine";
-        dub.frequency.setValueAtTime(54, when + 0.25);
-        dub.frequency.exponentialRampToValueAtTime(38, when + 0.38);
-        dubG.gain.setValueAtTime(0.0001, when + 0.25);
-        dubG.gain.linearRampToValueAtTime(0.056, when + 0.275);
-        dubG.gain.exponentialRampToValueAtTime(0.0001, when + 0.42);
-        dub.connect(dubG);
-        dubG.connect(dryGain);
-        dub.start(when + 0.25);
-        dub.stop(when + 0.44);
-      }
-
-      function scheduleBeat(stepIdx, when) {
-        const barBeat = stepIdx % 16;
-        if (barBeat === 0) playChordPad(audioCtx, CHORD_BARS[0].notes, CHORD_BARS[0].bass, when, BEAT_PERIOD * 4);
-        else if (barBeat === 4) playChordPad(audioCtx, CHORD_BARS[1].notes, CHORD_BARS[1].bass, when, BEAT_PERIOD * 4);
-        else if (barBeat === 8) playChordPad(audioCtx, CHORD_BARS[2].notes, CHORD_BARS[2].bass, when, BEAT_PERIOD * 4);
-        else if (barBeat === 12) playChordPad(audioCtx, CHORD_BARS[3].notes, CHORD_BARS[3].bass, when, BEAT_PERIOD * 2);
-        else if (barBeat === 14) playChordPad(audioCtx, CHORD_BARS[4].notes, CHORD_BARS[4].bass, when, BEAT_PERIOD * 2);
-
-        playHeartbeatThump(audioCtx, when);
-
-        for (const m of MELODY_STEPS) {
-          if (m.offset >= barBeat && m.offset < barBeat + 1) {
-            const subOffset = (m.offset - barBeat) * BEAT_PERIOD;
-            playBellNote(audioCtx, m.freq, when + subOffset, m.dur * BEAT_PERIOD, m.vel);
-          }
-        }
-      }
+      let isTunedTo2010 = false;
+      let pupilPulseBoost = 0;
 
       function initAudioGraph() {
-        if (audioCtx) return true;
+        if (audioCtx) return;
         const AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return false;
-        audioCtx = new AC();
-        window.__heartAudioCtx = audioCtx;
+        if (!AC) return;
+        try {
+          audioCtx = new AC();
+          window.__heartAudioCtx = audioCtx;
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = 0.92;
 
-        masterGain = audioCtx.createGain();
-        masterGain.gain.value = 0.0001;
+          radioFilter = audioCtx.createBiquadFilter();
+          radioFilter.type = "lowpass";
+          radioFilter.frequency.value = isTunedTo2010 ? 20000 : 1850;
 
-        dryGain = audioCtx.createGain();
-        dryGain.gain.value = 0.85;
+          analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 128;
+          analyser.smoothingTimeConstant = 0.8;
+          freqData = new Uint8Array(analyser.frequencyBinCount);
 
-        wetGain = audioCtx.createGain();
-        wetGain.gain.value = 0.46;
-
-        const lowpass = audioCtx.createBiquadFilter();
-        lowpass.type = "lowpass";
-        lowpass.frequency.value = 2600;
-
-        const convolver = audioCtx.createConvolver();
-        convolver.buffer = buildImpulseResponse(audioCtx, 2.1);
-
-        analyser = audioCtx.createAnalyser();
-        analyser.fftSize = 64;
-        analyser.smoothingTimeConstant = 0.82;
-        freqData = new Uint8Array(analyser.frequencyBinCount);
-
-        const compressor = audioCtx.createDynamicsCompressor();
-        compressor.threshold.value = -16;
-        compressor.ratio.value = 3;
-
-        dryGain.connect(lowpass);
-        wetGain.connect(convolver);
-        convolver.connect(lowpass);
-        lowpass.connect(masterGain);
-        masterGain.connect(analyser);
-        analyser.connect(compressor);
-        compressor.connect(audioCtx.destination);
-
-        if (CONFIG.customAudioUrl) {
-          customAudioEl = new Audio(CONFIG.customAudioUrl);
-          customAudioEl.loop = true;
-          customAudioEl.crossOrigin = "anonymous";
-          const mediaSrc = audioCtx.createMediaElementSource(customAudioEl);
-          mediaSrc.connect(masterGain);
-        } else {
-          nextBeatTime = audioCtx.currentTime + 0.06;
-          beatStep = 0;
-          schedulerTimer = setInterval(() => {
-            if (!audioCtx || audioCtx.state !== "running" || !audioEnabled || userMuted) return;
-            while (nextBeatTime < audioCtx.currentTime + 0.35) {
-              scheduleBeat(beatStep, nextBeatTime);
-              nextBeatTime += BEAT_PERIOD;
-              beatStep++;
-            }
-          }, 120);
+          if (!mediaSourceAttached) {
+            const mediaSrc = audioCtx.createMediaElementSource(bgSong);
+            mediaSrc.connect(radioFilter);
+            radioFilter.connect(masterGain);
+            masterGain.connect(analyser);
+            analyser.connect(audioCtx.destination);
+            mediaSourceAttached = true;
+          }
+        } catch (_err) {
+          // Graceful fallback: plain <audio> element still plays natively
         }
+      }
 
-        return true;
+      function playSongNow() {
+        initAudioGraph();
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+        bgSong.muted = userMuted;
+        if (!userMuted) {
+          bgSong.play().catch(() => {});
+        }
+        syncPlayerControls();
       }
 
       function updateMuteButton() {
@@ -1475,58 +1770,25 @@
         btnMute.textContent = userMuted ? "🔇" : "♪";
       }
 
-      function startMusic() {
-        if (!initAudioGraph()) return;
-        audioEnabled = true;
-        userMuted = false;
-        updateMuteButton();
-
-        const fadeIn = () => {
-          if (!audioCtx || !masterGain || userMuted) return;
-          nextBeatTime = Math.max(nextBeatTime, audioCtx.currentTime + 0.04);
-          masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
-          masterGain.gain.linearRampToValueAtTime(0.88, audioCtx.currentTime + 0.7);
-          if (customAudioEl) customAudioEl.play().catch(() => {});
-        };
-
-        if (audioCtx.state === "suspended") {
-          audioCtx.resume().then(fadeIn).catch(() => {});
-        } else {
-          fadeIn();
-        }
-      }
-
-      function toggleMute() {
-        if (!audioCtx) {
-          startMusic();
-          return;
-        }
+      btnMute.addEventListener("click", () => {
         userMuted = !userMuted;
+        bgSong.muted = userMuted;
+        if (!userMuted && bgSong.paused) {
+          playSongNow();
+        }
         updateMuteButton();
-        if (userMuted) {
-          masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
-          masterGain.gain.linearRampToValueAtTime(0.0001, audioCtx.currentTime + 0.3);
-          if (customAudioEl) customAudioEl.pause();
-        } else {
-          audioEnabled = true;
-          if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
-          nextBeatTime = Math.max(nextBeatTime, audioCtx.currentTime + 0.04);
-          masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
-          masterGain.gain.linearRampToValueAtTime(0.88, audioCtx.currentTime + 0.45);
-          if (customAudioEl) customAudioEl.play().catch(() => {});
-        }
-      }
+        syncPlayerControls();
+      });
 
-      btnMute.addEventListener("click", toggleMute);
-
-      function playSparkleChime(freq) {
-        if (!initAudioGraph()) return;
-        if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
-        if (!userMuted && masterGain.gain.value < 0.2) {
-          masterGain.gain.setValueAtTime(0.85, audioCtx.currentTime);
+      function getAudioEnergy() {
+        if (!analyser || !freqData || !audioCtx || audioCtx.state !== "running" || bgSong.paused || userMuted) {
+          return 0;
         }
-        if (userMuted) return;
-        playBellNote(audioCtx, freq, audioCtx.currentTime, 1.35, 1.0, 1.85);
+        analyser.getByteFrequencyData(freqData);
+        let sum = 0;
+        const bins = Math.min(18, freqData.length);
+        for (let i = 0; i < bins; i++) sum += freqData[i];
+        return sum / (bins * 255);
       }
 
       // =========================================================================
@@ -1953,6 +2215,7 @@
       }
 
       // Touch & Hold Physics on Heart
+      const BASE_BPM = 72;
       let isOpened = false;
       let introOpenedAt = performance.now();
       let beatPhase = 0;
@@ -1965,8 +2228,6 @@
       let ptrCurX = 0;
       let ptrCurY = 0;
       let holdDownTime = 0;
-      let tapNotesIdx = 0;
-      const HEART_NOTES = [349.23, 392.0, 440.0, 523.25, 587.33, 659.25];
 
       function spawnTouchHearts(clientX, clientY, amount = 9, gold = false) {
         const glyphs = ["♥", "♡", "*", "+", "✦"];
@@ -2021,15 +2282,10 @@
           extraWaves.push({ born: t, amp: 1.25, gold: true });
           excitement = Math.min(1, excitement + 0.55);
           spawnTouchHearts(e.clientX || ptrCurX, e.clientY || ptrCurY, 22, true);
-          playSparkleChime(523.25);
-          setTimeout(() => playSparkleChime(659.25), 90);
-          setTimeout(() => playSparkleChime(783.99), 180);
         } else {
           excitement = Math.min(1, excitement + 0.28);
           extraWaves.push({ born: t, amp: 0.92, gold: false });
           spawnTouchHearts(e.clientX || ptrCurX, e.clientY || ptrCurY, 10, false);
-          playSparkleChime(HEART_NOTES[tapNotesIdx % HEART_NOTES.length]);
-          tapNotesIdx++;
         }
         holdCharge = 0;
       }
@@ -2052,7 +2308,6 @@
           modalTitle.textContent = item.title;
           modalText.textContent = item.text;
           starModal.classList.add("open");
-          playSparkleChime(HEART_NOTES[idx % HEART_NOTES.length]);
         });
       });
 
@@ -2067,14 +2322,10 @@
       });
 
       window.addEventListener("scroll", () => {
-        if (window.scrollY > 80) {
-          scrollCue.classList.remove("visible");
-        } else if (uiRevealed) {
-          scrollCue.classList.add("visible");
-        }
+        if (window.scrollY > 80) scrollCue.classList.remove("visible");
+        else if (uiRevealed) scrollCue.classList.add("visible");
       }, { passive: true });
 
-      // Frame Buffers & Visibility Pause
       let charGrid = [];
       let lumGrid = new Float32Array(0);
       let colGrid = [];
@@ -2100,15 +2351,14 @@
         lastFrameMs = nowMs;
 
         const t = isOpened ? (nowMs - introOpenedAt) / 1000 : 0;
+        const audioEnergy = getAudioEnergy();
 
-        // Smooth continuous BPM phase integration
         excitement = Math.max(0, excitement - 0.20 * dt);
         const currentBpm = BASE_BPM + excitement * 58;
         const prevFloor = Math.floor(beatPhase);
         beatPhase += dt * (currentBpm / 60);
         const curFloor = Math.floor(beatPhase);
 
-        // Hold charge buildup ("Abraço de Luz")
         if (isHolding && !movedTooMuch && nowMs - holdDownTime > 220) {
           holdCharge = Math.min(1, holdCharge + dt * 0.95);
           if (Math.random() < 0.45) {
@@ -2134,18 +2384,15 @@
         const lub = Math.exp(-Math.pow((p - 0.14) / 0.065, 2));
         const dub = 0.65 * Math.exp(-Math.pow((p - 0.30) / 0.075, 2));
         const beat = clamp(lub + dub, 0, 1);
-        const beatScale = 1.0 + (0.055 + excitement * 0.03 + holdCharge * 0.06) * beat;
+        const beatScale = 1.0 + (0.055 + excitement * 0.03 + holdCharge * 0.06 + audioEnergy * 0.035) * beat;
 
-        // Spawn natural heartbeat shockwaves on each beat peak
         if (isOpened && t >= 5.2 && ((p >= 0.14 && (beatPhase - dt * (currentBpm / 60)) - prevFloor < 0.14) || curFloor > prevFloor && p >= 0.14)) {
-          extraWaves.push({ born: t, amp: 0.85 + excitement * 0.35, gold: false });
+          extraWaves.push({ born: t, amp: 0.85 + excitement * 0.35 + audioEnergy * 0.2, gold: false });
         }
-        // Keep only fresh waves
         while (extraWaves.length > 0 && t - extraWaves[0].born > 2.6) {
           extraWaves.shift();
         }
 
-        // Reveal orbiting stars & scroll cue after entrance finishes
         if (isOpened && !uiRevealed && t >= 8.5) {
           uiRevealed = true;
           heroHint.classList.add("visible");
@@ -2158,7 +2405,6 @@
         charGrid.fill(" ");
         colGrid.fill("");
 
-        // Subtle falling matrix rain backdrop
         for (let c = 0; c < cols; c++) {
           const rc = rainCols[c];
           if (!rc.active) continue;
@@ -2175,7 +2421,6 @@
           }
         }
 
-        // Scene lifecycle: 0..3.4s phrase -> 3.4..7.0s form -> 7.0s+ continuous living heart
         if (t < 3.4) {
           const u = clamp(t / 3.4, 0, 1);
           for (let r = 0; r < rows; r++) {
@@ -2257,19 +2502,14 @@
             }
           }
         } else {
-          // Continuous living heart (never resets to black)
           const liveT = t - 7.0;
           const revealFrac = smooth(liveT / 7.5);
-
-          // Alternate core text smoothly every 9s between "I love you" and "Feliz 4 meses"
           const cycle = (liveT % 18.0) / 18.0;
           let loveTextAlpha = 0;
           let annivTextAlpha = 0;
-          if (liveT < 1.2) {
-            loveTextAlpha = smooth(liveT / 1.2);
-          } else if (cycle < 0.45) {
-            loveTextAlpha = 1;
-          } else if (cycle < 0.52) {
+          if (liveT < 1.2) loveTextAlpha = smooth(liveT / 1.2);
+          else if (cycle < 0.45) loveTextAlpha = 1;
+          else if (cycle < 0.52) {
             const tr = smooth((cycle - 0.45) / 0.07);
             loveTextAlpha = 1 - tr;
             annivTextAlpha = tr;
@@ -2305,7 +2545,7 @@
               const spec = Math.max(lobeL, lobeR) * 0.30;
 
               const lum = clamp(
-                0.15 + 0.25 * depth + rim + spec + beat * 0.08 + pulseWave * 0.34 + holdCharge * 0.24 + excitement * 0.12,
+                0.15 + 0.25 * depth + rim + spec + beat * 0.08 + pulseWave * 0.34 + holdCharge * 0.24 + excitement * 0.12 + audioEnergy * 0.12,
                 0,
                 0.86
               );
@@ -2322,7 +2562,6 @@
             }
           }
 
-          // Spaced-out slowly blinking multilingual phrases
           for (let pIdx = 0; pIdx < lovePhrases.length; pIdx++) {
             const info = lovePhrases[pIdx];
             const appearAlpha = smooth((revealFrac * loveMeta.totalItems - info.order) / 2.5);
@@ -2364,7 +2603,6 @@
             }
           }
 
-          // Dim cushion + sharp core text
           if (activeMaskAlpha > 0.02) {
             for (let i = 0; i < cols * rows; i++) {
               const haloVal = Math.max(corePhraseHalo[i] * loveTextAlpha, coreAnnivHalo[i] * annivTextAlpha);
@@ -2388,7 +2626,6 @@
             }
           }
 
-          // Gentle floating mini ASCII hearts around the main heart
           const miniAlpha = smooth((liveT - 2.0) / 3.0);
           if (miniAlpha > 0.02) {
             for (const rh of risingHearts) {
@@ -2409,7 +2646,6 @@
           }
         }
 
-        // Draw Canvas + Neon Bloom Pass
         ctx.clearRect(0, 0, cssW, cssH);
         glowCtx.clearRect(0, 0, glowCanvas.width, glowCanvas.height);
 
@@ -2442,7 +2678,6 @@
           }
         }
 
-        // Interactive touch & hold hearts
         for (let i = touchHearts.length - 1; i >= 0; i--) {
           const th = touchHearts[i];
           th.x += th.vx * dt;
@@ -2494,7 +2729,7 @@
         isOpened = true;
         introOpenedAt = performance.now();
         introVeil.classList.add("hidden");
-        startMusic();
+        playSongNow();
       }
 
       introVeil.addEventListener("click", openGift);
@@ -2506,7 +2741,7 @@
       });
 
       // =========================================================================
-      // SEÇÃO 2: CONTADOR VIVO ("NOSSO TEMPO JUNTOS")
+      // SEÇÃO 2: CONTADOR VIVO & CÁPSULA DO PRÓXIMO MÊS
       // =========================================================================
       const cntMonths = document.getElementById("cnt-months");
       const cntDays = document.getElementById("cnt-days");
@@ -2514,6 +2749,18 @@
       const cntMins = document.getElementById("cnt-mins");
       const cntSecs = document.getElementById("cnt-secs");
       const cntBeats = document.getElementById("cnt-beats");
+      const capsuleHeading = document.getElementById("capsule-heading");
+      const capsuleCountdown = document.getElementById("capsule-countdown");
+      const capsuleLock = document.getElementById("capsule-lock");
+      const btnPeek = document.getElementById("btn-peek");
+      const capsulePeekMsg = document.getElementById("capsule-peek-msg");
+
+      function formatShortDateBR(d) {
+        const dd = String(d.getDate()).padStart(2, "0");
+        const mm = String(d.getMonth() + 1).padStart(2, "0");
+        const yyyy = d.getFullYear();
+        return `${dd}/${mm}/${yyyy}`;
+      }
 
       function updateCounter() {
         const start = new Date(CONFIG.coupleStartDate);
@@ -2544,220 +2791,277 @@
         const totalElapsedSec = Math.max(0, (now.getTime() - start.getTime()) / 1000);
         const totalBeats = Math.floor(totalElapsedSec * (BASE_BPM / 60));
         cntBeats.textContent = totalBeats.toLocaleString("pt-BR");
+
+        // Next chapter countdown
+        const nextM = months + 1;
+        const nextDate = new Date(start.getTime());
+        nextDate.setMonth(start.getMonth() + nextM);
+        const diffSec = Math.max(0, Math.floor((nextDate.getTime() - now.getTime()) / 1000));
+        const dLeft = Math.floor(diffSec / 86400);
+        const hLeft = Math.floor((diffSec % 86400) / 3600);
+        const mLeft = Math.floor((diffSec % 3600) / 60);
+
+        capsuleHeading.textContent = `Capítulo do ${nextM}º Mês · Em preparação...`;
+        capsuleCountdown.textContent = `Desbloqueia em ${formatShortDateBR(nextDate)} às 20h10 (faltam ${dLeft}d ${hLeft}h ${mLeft}m)`;
       }
       updateCounter();
       setInterval(updateCounter, 1000);
 
-      // =========================================================================
-      // SEÇÃO 3: INTERAÇÃO MUSICAL ("NOSSA CONSTELAÇÃO SONORA")
-      // =========================================================================
-      const PAD_NOTES = [
-        { label: "F4", freq: 349.23 },
-        { label: "G4", freq: 392.0 },
-        { label: "A4", freq: 440.0 },
-        { label: "C5", freq: 523.25 },
-        { label: "D5", freq: 587.33 },
-        { label: "E5", freq: 659.25 },
-        { label: "F5", freq: 698.46 }
-      ];
-      const TARGET_SEQ = [2, 3, 5, 4, 3]; // A4 -> C5 -> E5 -> D5 -> C5
-
-      const harpPadsEl = document.getElementById("harp-pads");
-      const melodySlotsEl = document.getElementById("melody-slots");
-      const melodyCompleteEl = document.getElementById("melody-complete");
-      const melodyCompleteText = document.getElementById("melody-complete-text");
-      const melodyReplayBtn = document.getElementById("melody-replay-btn");
-      const vizCanvas = document.getElementById("music-viz");
-      const vizCtx = vizCanvas.getContext("2d");
-
-      let melodyProgress = 0;
-      let melodyDone = false;
-      const padButtons = [];
-      const wordSlots = [];
-
-      PAD_NOTES.forEach((n, idx) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "harp-pad";
-        btn.dataset.padIdx = String(idx);
-        btn.innerHTML = `<span class="pad-icon">♥</span><span class="pad-note">${n.label}</span>`;
-        harpPadsEl.appendChild(btn);
-        padButtons.push(btn);
+      let peekIdx = 0;
+      btnPeek.addEventListener("click", () => {
+        capsuleLock.classList.remove("shake");
+        void capsuleLock.offsetWidth;
+        capsuleLock.classList.add("shake");
+        capsulePeekMsg.textContent = CONFIG.peekTeasers[peekIdx % CONFIG.peekTeasers.length];
+        peekIdx++;
       });
 
-      CONFIG.musicalPhraseWords.forEach((word) => {
-        const span = document.createElement("span");
-        span.className = "melody-word";
-        span.textContent = word;
-        melodySlotsEl.appendChild(span);
-        wordSlots.push(span);
-      });
-      melodyCompleteText.textContent = CONFIG.musicalCompleteMessage;
+      // =========================================================================
+      // SEÇÃO 3: VITROLA PUPILA + RADIAL IRIS VISUALIZER + DIAL 20:10 FM
+      // =========================================================================
+      const vinylDisc = document.getElementById("vinyl-disc");
+      const tonearmSvg = document.getElementById("tonearm-svg");
+      const songTitleEl = document.getElementById("song-title");
+      const songArtistEl = document.getElementById("song-artist");
+      const songPlayBtn = document.getElementById("song-play-btn");
+      const songCurEl = document.getElementById("song-cur");
+      const songDurEl = document.getElementById("song-dur");
+      const songSeek = document.getElementById("song-seek");
+      const pupilCanvas = document.getElementById("pupil-viz");
+      const pctx = pupilCanvas.getContext("2d");
+      const radioBox = document.getElementById("radio-box");
+      const radioReadout = document.getElementById("radio-readout");
+      const radioSlider = document.getElementById("radio-slider");
+      const lyricGrid = document.getElementById("lyric-grid");
 
-      function refreshMelodyGuide() {
-        padButtons.forEach((b, idx) => {
-          b.classList.toggle("guide-next", !melodyDone && TARGET_SEQ[melodyProgress] === idx);
-        });
-        wordSlots.forEach((w, idx) => {
-          w.classList.toggle("unlocked", idx < melodyProgress || melodyDone);
-        });
-        melodyCompleteEl.classList.toggle("show", melodyDone);
+      songTitleEl.textContent = CONFIG.songTitle;
+      songArtistEl.textContent = CONFIG.songArtist;
+
+      function fmtTime(sec) {
+        if (!Number.isFinite(sec) || sec < 0) return "0:00";
+        const m = Math.floor(sec / 60);
+        const s = Math.floor(sec % 60);
+        return `${m}:${String(s).padStart(2, "0")}`;
       }
 
-      function triggerPad(idx) {
-        const btn = padButtons[idx];
-        const note = PAD_NOTES[idx];
-        if (!btn || !note) return;
+      function syncPlayerControls() {
+        const playing = !bgSong.paused && !userMuted;
+        vinylDisc.classList.toggle("spinning", playing);
+        tonearmSvg.classList.toggle("engaged", playing);
+        songPlayBtn.textContent = playing ? "❚❚" : "▶";
+      }
 
-        btn.classList.add("playing");
-        setTimeout(() => btn.classList.remove("playing"), 220);
-
-        playSparkleChime(note.freq);
-
-        if (!melodyDone && idx === TARGET_SEQ[melodyProgress]) {
-          melodyProgress++;
-          if (melodyProgress >= TARGET_SEQ.length) {
-            melodyDone = true;
-            // Celebratory 7-note arpeggio
-            PAD_NOTES.forEach((pn, k) => {
-              setTimeout(() => playSparkleChime(pn.freq), 110 + k * 75);
-            });
-          }
-          refreshMelodyGuide();
+      function togglePlaySong() {
+        if (bgSong.paused) {
+          userMuted = false;
+          updateMuteButton();
+          playSongNow();
+        } else {
+          bgSong.pause();
+          syncPlayerControls();
         }
       }
 
-      let harpSwiping = false;
-      let lastSwipedPad = -1;
+      vinylDisc.addEventListener("click", togglePlaySong);
+      vinylDisc.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          togglePlaySong();
+        }
+      });
+      songPlayBtn.addEventListener("click", togglePlaySong);
 
-      harpPadsEl.addEventListener("pointerdown", (e) => {
-        const pad = e.target.closest(".harp-pad");
-        if (!pad) return;
-        harpSwiping = true;
-        const idx = Number(pad.dataset.padIdx);
-        lastSwipedPad = idx;
-        triggerPad(idx);
+      bgSong.addEventListener("loadedmetadata", () => {
+        songDurEl.textContent = fmtTime(bgSong.duration);
+      });
+      bgSong.addEventListener("timeupdate", () => {
+        if (!bgSong.duration) return;
+        songCurEl.textContent = fmtTime(bgSong.currentTime);
+        songSeek.value = String((bgSong.currentTime / bgSong.duration) * 100);
+      });
+      bgSong.addEventListener("play", syncPlayerControls);
+      bgSong.addEventListener("pause", syncPlayerControls);
+
+      songSeek.addEventListener("input", () => {
+        if (!bgSong.duration) return;
+        bgSong.currentTime = (Number(songSeek.value) / 100) * bgSong.duration;
       });
 
-      harpPadsEl.addEventListener("pointermove", (e) => {
-        if (!harpSwiping) return;
-        const el = document.elementFromPoint(e.clientX, e.clientY);
-        const pad = el && el.closest ? el.closest(".harp-pad") : null;
-        if (pad) {
-          const idx = Number(pad.dataset.padIdx);
-          if (idx !== lastSwipedPad) {
-            lastSwipedPad = idx;
-            triggerPad(idx);
+      // Radio 20:10 FM Dial (0..240 minutes starting from 18:00 -> 130 == 20:10)
+      function formatClockFromOffset(offsetMin) {
+        const totalMin = 18 * 60 + offsetMin;
+        const hh = Math.floor(totalMin / 60);
+        const mm = totalMin % 60;
+        return `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")} FM`;
+      }
+
+      function handleRadioInput() {
+        let val = Number(radioSlider.value);
+        if (Math.abs(val - 130) <= 2 && !isTunedTo2010) {
+          val = 130;
+          radioSlider.value = "130";
+        }
+        radioReadout.textContent = formatClockFromOffset(val);
+
+        if (val === 130) {
+          if (!isTunedTo2010) {
+            isTunedTo2010 = true;
+            radioBox.classList.add("tuned");
+            pupilPulseBoost = 1.0;
+            if (radioFilter && audioCtx) {
+              radioFilter.frequency.cancelScheduledValues(audioCtx.currentTime);
+              radioFilter.frequency.exponentialRampToValueAtTime(20000, audioCtx.currentTime + 0.5);
+            }
+          }
+        } else {
+          if (isTunedTo2010) {
+            isTunedTo2010 = false;
+            radioBox.classList.remove("tuned");
+            if (radioFilter && audioCtx) {
+              radioFilter.frequency.cancelScheduledValues(audioCtx.currentTime);
+              radioFilter.frequency.exponentialRampToValueAtTime(1850, audioCtx.currentTime + 0.3);
+            }
           }
         }
+      }
+
+      radioSlider.addEventListener("input", handleRadioInput);
+
+      // 4 Tap-to-Reveal Pupila Lyric Cards
+      CONFIG.pupilLyrics.forEach((item) => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "lyric-card";
+        card.innerHTML = `
+          <div class="lyric-quote">
+            <span>${item.quote}</span>
+            <span>♥</span>
+          </div>
+          <div class="lyric-note">${item.note}</div>
+        `;
+        card.addEventListener("click", () => {
+          card.classList.toggle("revealed");
+          pupilPulseBoost = 0.85;
+        });
+        lyricGrid.appendChild(card);
       });
 
-      window.addEventListener("pointerup", () => {
-        harpSwiping = false;
-        lastSwipedPad = -1;
-      });
+      // Radial Iris / Pupil Visualizer around Vinyl
+      function renderPupilViz(nowMs) {
+        const w = pupilCanvas.width;
+        const h = pupilCanvas.height;
+        const cx = w / 2;
+        const cy = h / 2;
+        pctx.clearRect(0, 0, w, h);
 
-      melodyReplayBtn.addEventListener("click", () => {
-        melodyProgress = 0;
-        melodyDone = false;
-        refreshMelodyGuide();
-      });
+        pupilPulseBoost = Math.max(0, pupilPulseBoost - 0.02);
 
-      refreshMelodyGuide();
-
-      // Audio Visualizer Loop
-      function renderViz(nowMs) {
-        const w = vizCanvas.clientWidth || 300;
-        const h = vizCanvas.clientHeight || 44;
-        if (vizCanvas.width !== w || vizCanvas.height !== h) {
-          vizCanvas.width = w;
-          vizCanvas.height = h;
-        }
-        vizCtx.clearRect(0, 0, w, h);
-
-        const bars = 28;
-        const gap = 4;
-        const barW = Math.max(3, (w - (bars - 1) * gap) / bars);
-        let hasLiveAudio = false;
-
-        if (analyser && freqData && audioCtx && audioCtx.state === "running" && !userMuted) {
+        let hasLive = false;
+        if (analyser && freqData && audioCtx && audioCtx.state === "running" && !bgSong.paused && !userMuted) {
           analyser.getByteFrequencyData(freqData);
           for (let i = 0; i < freqData.length; i++) {
             if (freqData[i] > 2) {
-              hasLiveAudio = true;
+              hasLive = true;
               break;
             }
           }
         }
 
+        const rays = 56;
+        const baseR = 99;
         const tSec = nowMs / 1000;
-        for (let i = 0; i < bars; i++) {
-          const mirrorIdx = Math.abs(i - (bars - 1) / 2) / (bars / 2);
-          let val = 0.14 + 0.12 * Math.sin(tSec * 2.5 + i * 0.45);
-          if (hasLiveAudio) {
-            const bin = Math.min(freqData.length - 1, Math.floor(mirrorIdx * (freqData.length * 0.7)));
-            val = Math.max(0.1, freqData[bin] / 255);
+        let avgE = 0;
+
+        for (let i = 0; i < rays; i++) {
+          let val = 0.16 + 0.14 * Math.sin(tSec * 3.0 + i * 0.35);
+          if (hasLive) {
+            const bin = Math.floor((i % (rays / 2)) / (rays / 2) * (freqData.length * 0.68));
+            val = Math.max(0.12, freqData[bin] / 255);
           }
-          const bh = Math.max(4, val * (h - 6));
-          const x = i * (barW + gap);
-          const y = (h - bh) / 2;
-          vizCtx.fillStyle = palFast(clamp(0.35 + val * 0.65, 0, 1));
-          vizCtx.beginPath();
-          vizCtx.roundRect(x, y, barW, bh, 3);
-          vizCtx.fill();
+          val = Math.min(1, val + pupilPulseBoost * 0.45);
+          avgE += val;
+
+          const angle = (i / rays) * Math.PI * 2 - Math.PI / 2;
+          const r1 = baseR;
+          const r2 = baseR + 6 + val * 32;
+
+          pctx.strokeStyle = isTunedTo2010 || pupilPulseBoost > 0.25 ? "rgba(255, 212, 148, 0.85)" : palFast(clamp(0.4 + val * 0.6, 0, 1));
+          pctx.lineWidth = 2.4;
+          pctx.lineCap = "round";
+          pctx.beginPath();
+          pctx.moveTo(cx + Math.cos(angle) * r1, cy + Math.sin(angle) * r1);
+          pctx.lineTo(cx + Math.cos(angle) * r2, cy + Math.sin(angle) * r2);
+          pctx.stroke();
         }
-        requestAnimationFrame(renderViz);
+
+        avgE /= rays;
+        // Dilating iris halo ring
+        pctx.strokeStyle = isTunedTo2010 ? "rgba(255, 212, 148, 0.48)" : "rgba(255, 46, 136, 0.35)";
+        pctx.lineWidth = 2;
+        pctx.beginPath();
+        pctx.arc(cx, cy, baseR + 4 + avgE * 14, 0, Math.PI * 2);
+        pctx.stroke();
+
+        requestAnimationFrame(renderPupilViz);
       }
-      requestAnimationFrame(renderViz);
+      requestAnimationFrame(renderPupilViz);
 
       // =========================================================================
-      // SEÇÃO 4: POLAROIDS 3D + RASPADINHA DE LUZ
+      // SEÇÃO 4: 9 OLHARES (BARALHO + MURAL + LIGHTBOX + RASPADINHA REAL)
       // =========================================================================
-      const galleryGrid = document.getElementById("gallery-grid");
+      let photoOrder = CONFIG.photos.map((p, i) => ({ ...p, id: i }));
+      let deckIndex = 0;
+      let currentMode = "deck";
 
-      function placeholderSvg(idx) {
-        if (idx === 0) {
-          return `<svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
-            <defs><linearGradient id="bg0" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#190521"/><stop offset="100%" stop-color="#4e103d"/></linearGradient></defs>
-            <rect width="300" height="300" fill="url(#bg0)"/>
-            <circle cx="220" cy="70" r="28" fill="#ffd9ec" opacity="0.9"/>
-            <circle cx="65" cy="55" r="2" fill="#fff"/><circle cx="135" cy="40" r="2.5" fill="#ffd494"/><circle cx="170" cy="95" r="1.8" fill="#fff"/><circle cx="95" cy="115" r="2" fill="#ff8ec2"/>
-            <path d="M150 225 C115 198 92 176 92 152 C92 135 105 123 121 123 C133 123 144 130 150 140 C156 130 167 123 179 123 C195 123 208 135 208 152 C208 176 185 198 150 225 Z" fill="#ff2e88" opacity="0.88"/>
-          </svg>`;
-        }
-        if (idx === 1) {
-          return `<svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
-            <defs><linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2c072b"/><stop offset="100%" stop-color="#8b144c"/></linearGradient></defs>
-            <rect width="300" height="300" fill="url(#bg1)"/>
-            <circle cx="150" cy="150" r="76" fill="#ff8ec2" opacity="0.16"/>
-            <path d="M126 196 C100 176 84 160 84 142 C84 130 94 121 106 121 C115 121 122 126 126 134 C130 126 137 121 146 121 C158 121 168 130 168 142 C168 160 152 176 126 196 Z" fill="#ff8ec2"/>
-            <path d="M178 188 C154 170 138 155 138 138 C138 126 147 118 158 118 C166 118 173 123 178 130 C183 123 190 118 198 118 C209 118 218 126 218 138 C218 155 202 170 178 188 Z" fill="#ffd494" opacity="0.92"/>
-          </svg>`;
-        }
-        return `<svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
-          <defs><linearGradient id="bg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#14041b"/><stop offset="62%" stop-color="#5d1141"/><stop offset="100%" stop-color="#b51758"/></linearGradient></defs>
-          <rect width="300" height="300" fill="url(#bg2)"/>
-          <circle cx="150" cy="186" r="54" fill="#ffd494" opacity="0.72"/>
-          <path d="M0 205 Q150 178 300 205 L300 300 L0 300 Z" fill="#170419" opacity="0.75"/>
-          <text x="150" y="102" text-anchor="middle" fill="#fff4f9" font-family="sans-serif" font-size="22" font-weight="700">4 meses ♥</text>
-        </svg>`;
+      const modeDeckBtn = document.getElementById("mode-deck");
+      const modeMuralBtn = document.getElementById("mode-mural");
+      const btnShuffle = document.getElementById("btn-shuffle");
+      const deckView = document.getElementById("deck-view");
+      const deckStage = document.getElementById("deck-stage");
+      const deckActiveSlot = document.getElementById("deck-active-slot");
+      const deckCounter = document.getElementById("deck-counter");
+      const deckPrevBtn = document.getElementById("deck-prev");
+      const deckNextBtn = document.getElementById("deck-next");
+      const muralGrid = document.getElementById("mural-grid");
+
+      const photoLightbox = document.getElementById("photo-lightbox");
+      const lightboxImg = document.getElementById("lightbox-img");
+      const lightboxCaption = document.getElementById("lightbox-caption");
+      const lbPrev = document.getElementById("lb-prev");
+      const lbNext = document.getElementById("lb-next");
+      const lbClose = document.getElementById("lb-close");
+      let lightboxIdx = 0;
+
+      function openLightbox(idx) {
+        lightboxIdx = (idx + photoOrder.length) % photoOrder.length;
+        const item = photoOrder[lightboxIdx];
+        lightboxImg.src = item.src;
+        lightboxImg.alt = item.caption;
+        lightboxCaption.textContent = `${item.caption} · ${item.backMessage}`;
+        photoLightbox.classList.add("open");
       }
 
-      CONFIG.polaroids.forEach((item, idx) => {
+      lbPrev.addEventListener("click", () => openLightbox(lightboxIdx - 1));
+      lbNext.addEventListener("click", () => openLightbox(lightboxIdx + 1));
+      lbClose.addEventListener("click", () => photoLightbox.classList.remove("open"));
+      photoLightbox.addEventListener("click", (e) => {
+        if (e.target === photoLightbox) photoLightbox.classList.remove("open");
+      });
+
+      function createPolaroidElement(item, orderIdx, isDeck = false) {
         const wrap = document.createElement("div");
-        wrap.className = "polaroid-wrap";
+        wrap.className = `polaroid-wrap${!isDeck && item.orientation === "landscape" ? " landscape" : ""}`;
         wrap.setAttribute("role", "button");
         wrap.setAttribute("tabindex", "0");
-        wrap.setAttribute("aria-label", `Polaroid ${item.caption} - toque para virar`);
-
-        const mediaHtml = item.image
-          ? `<img src="${item.image}" alt="${item.caption}" />`
-          : `${placeholderSvg(idx)}<span class="photo-slot-tag">Foto #${idx + 1}</span>`;
+        wrap.setAttribute("aria-label", `${item.caption} - toque para virar`);
 
         wrap.innerHTML = `
           <div class="polaroid-inner">
             <div class="polaroid-face polaroid-front">
-              <div class="polaroid-photo-slot">${mediaHtml}</div>
+              <div class="polaroid-photo-slot">
+                <img src="${item.src}" alt="${item.caption}" loading="lazy" />
+                <button class="btn-zoom-photo" type="button" title="Ver foto inteira">🔍 Ver inteira</button>
+              </div>
               <div class="polaroid-foot">
                 <span class="polaroid-caption">${item.caption}</span>
                 <span class="polaroid-hint">Toque para virar ↻</span>
@@ -2765,14 +3069,19 @@
             </div>
             <div class="polaroid-face polaroid-back">
               <p class="polaroid-back-msg">${item.backMessage}</p>
-              <span class="polaroid-back-date">${item.date} ♥</span>
+              <span class="polaroid-back-date">${item.caption} ♥</span>
             </div>
           </div>
         `;
 
+        const zoomBtn = wrap.querySelector(".btn-zoom-photo");
+        zoomBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          openLightbox(orderIdx);
+        });
+
         const flipCard = () => {
           wrap.classList.toggle("flipped");
-          playSparkleChime(HEART_NOTES[(idx + 1) % HEART_NOTES.length]);
         };
         wrap.addEventListener("click", flipCard);
         wrap.addEventListener("keydown", (e) => {
@@ -2781,39 +3090,104 @@
             flipCard();
           }
         });
-        galleryGrid.appendChild(wrap);
+        return wrap;
+      }
+
+      function renderDeck() {
+        deckActiveSlot.innerHTML = "";
+        const item = photoOrder[deckIndex];
+        deckActiveSlot.appendChild(createPolaroidElement(item, deckIndex, true));
+        deckCounter.textContent = `Olhar ${deckIndex + 1} de ${photoOrder.length}`;
+      }
+
+      function renderMural() {
+        muralGrid.innerHTML = "";
+        photoOrder.forEach((item, idx) => {
+          muralGrid.appendChild(createPolaroidElement(item, idx, false));
+        });
+      }
+
+      function setGalleryMode(mode) {
+        currentMode = mode;
+        modeDeckBtn.classList.toggle("active", mode === "deck");
+        modeMuralBtn.classList.toggle("active", mode === "mural");
+        deckView.style.display = mode === "deck" ? "flex" : "none";
+        muralGrid.style.display = mode === "mural" ? "grid" : "none";
+        if (mode === "deck") renderDeck();
+        else renderMural();
+      }
+
+      modeDeckBtn.addEventListener("click", () => setGalleryMode("deck"));
+      modeMuralBtn.addEventListener("click", () => setGalleryMode("mural"));
+
+      deckPrevBtn.addEventListener("click", () => {
+        deckIndex = (deckIndex - 1 + photoOrder.length) % photoOrder.length;
+        renderDeck();
       });
 
-      // Scratch-to-reveal Card
-      const sc = CONFIG.scratchCard;
-      const scratchWrap = document.createElement("div");
-      scratchWrap.className = "scratch-card-frame";
-      scratchWrap.innerHTML = `
-        <div class="scratch-stage">
-          ${sc.image ? `<img class="scratch-secret-img" src="${sc.image}" alt="${sc.caption}" />` : ""}
-          <div class="scratch-secret-body">
-            <div class="scratch-secret-title">${sc.secretTitle}</div>
-            <div class="scratch-secret-text">${sc.secretText}</div>
-          </div>
-          <canvas id="scratch-canvas" class="scratch-canvas"></canvas>
-        </div>
-        <div class="polaroid-foot">
-          <span class="polaroid-caption">${sc.caption}</span>
-          <span class="polaroid-hint">${sc.date}</span>
-        </div>
-      `;
-      galleryGrid.appendChild(scratchWrap);
+      deckNextBtn.addEventListener("click", () => {
+        deckIndex = (deckIndex + 1) % photoOrder.length;
+        renderDeck();
+      });
 
+      btnShuffle.addEventListener("click", () => {
+        for (let i = photoOrder.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = photoOrder[i];
+          photoOrder[i] = photoOrder[j];
+          photoOrder[j] = tmp;
+        }
+        deckIndex = 0;
+        if (currentMode === "deck") renderDeck();
+        else renderMural();
+      });
+
+      // Swipe gesture on deck stage
+      let swipeStartX = 0;
+      let swipeStartY = 0;
+      let isSwipingDeck = false;
+      deckStage.addEventListener("pointerdown", (e) => {
+        if (e.target.closest(".btn-zoom-photo")) return;
+        isSwipingDeck = true;
+        swipeStartX = e.clientX;
+        swipeStartY = e.clientY;
+      });
+      deckStage.addEventListener("pointerup", (e) => {
+        if (!isSwipingDeck) return;
+        isSwipingDeck = false;
+        const dx = e.clientX - swipeStartX;
+        const dy = e.clientY - swipeStartY;
+        if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy)) {
+          deckIndex = dx < 0
+            ? (deckIndex + 1) % photoOrder.length
+            : (deckIndex - 1 + photoOrder.length) % photoOrder.length;
+          renderDeck();
+        }
+      });
+
+      renderDeck();
+
+      // Raspadinha de Luz over Real Photo (foto-09.jpg)
+      const scratchImg = document.getElementById("scratch-img");
+      const scratchTitle = document.getElementById("scratch-title");
+      const scratchText = document.getElementById("scratch-text");
+      const scratchCaption = document.getElementById("scratch-caption");
       const scratchCanvas = document.getElementById("scratch-canvas");
       const sctx = scratchCanvas.getContext("2d", { willReadFrequently: true });
+
+      scratchImg.src = CONFIG.scratchCard.image;
+      scratchTitle.textContent = CONFIG.scratchCard.secretTitle;
+      scratchText.textContent = CONFIG.scratchCard.secretText;
+      scratchCaption.textContent = CONFIG.scratchCard.caption;
+
       let scratchInitialized = false;
       let scratchRevealed = false;
       let scratchDown = false;
       let scratchCheckCount = 0;
 
       function initScratchFoil() {
-        const w = Math.max(200, scratchCanvas.clientWidth || 240);
-        const h = Math.max(200, scratchCanvas.clientHeight || 240);
+        const w = Math.max(200, scratchCanvas.clientWidth || 260);
+        const h = Math.max(200, scratchCanvas.clientHeight || 300);
         scratchCanvas.width = w;
         scratchCanvas.height = h;
         const grad = sctx.createLinearGradient(0, 0, w, h);
@@ -2824,15 +3198,14 @@
         sctx.fillStyle = grad;
         sctx.fillRect(0, 0, w, h);
 
-        // Starry foil texture
         for (let i = 0; i < 45; i++) {
           sctx.fillStyle = i % 2 === 0 ? "rgba(255,255,255,0.45)" : "rgba(255,235,205,0.4)";
           sctx.beginPath();
           sctx.arc((hash2(i, 3) * w), (hash2(i, 9) * h), 1.5 + (i % 3), 0, Math.PI * 2);
           sctx.fill();
         }
-        sctx.fillStyle = "rgba(42, 6, 30, 0.85)";
-        sctx.font = '700 14px "Inter", sans-serif';
+        sctx.fillStyle = "rgba(42, 6, 30, 0.88)";
+        sctx.font = '700 13.5px "Inter", sans-serif';
         sctx.textAlign = "center";
         sctx.textBaseline = "middle";
         sctx.fillText("Passe o dedo para revelar ✨", w / 2, h / 2);
@@ -2846,7 +3219,7 @@
         const y = ((clientY - rect.top) / rect.height) * scratchCanvas.height;
         sctx.globalCompositeOperation = "destination-out";
         sctx.beginPath();
-        sctx.arc(x, y, 26, 0, Math.PI * 2);
+        sctx.arc(x, y, 28, 0, Math.PI * 2);
         sctx.fill();
 
         scratchCheckCount++;
@@ -2862,7 +3235,7 @@
           if (sampled > 0 && cleared / sampled > 0.52) {
             scratchRevealed = true;
             scratchCanvas.classList.add("revealed");
-            playSparkleChime(659.25);
+            pupilPulseBoost = 0.8;
           }
         }
       }
@@ -2990,9 +3363,7 @@
         proposalArena.style.display = "none";
         finalLetterEl.classList.add("open");
         launchHeartConfetti();
-        PAD_NOTES.forEach((pn, k) => {
-          setTimeout(() => playSparkleChime(pn.freq), k * 70);
-        });
+        pupilPulseBoost = 1.0;
       }
 
       btnYes.addEventListener("click", acceptProposal);
