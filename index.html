@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>4 meses com você ♥</title>
+  <meta property="og:title" content="4 meses com você ♥" />
+  <meta property="og:description" content="07.12.2026 · $ py heart.py" />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#06020a" />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='50%25' cy='40%25' r='60%25'%3E%3Cstop offset='0%25' stop-color='%23fff4f9'/%3E%3Cstop offset='45%25' stop-color='%23ff2e88'/%3E%3Cstop offset='100%25' stop-color='%233b0926'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%2306020a'/%3E%3Cpath d='M32 52S11 38.6 11 23.2C11 16 16.6 11 23.2 11c4 0 7.4 2 8.8 5 1.4-3 4.8-5 8.8-5C47.4 11 53 16 53 23.2 53 38.6 32 52 32 52Z' fill='url(%23g)'/%3E%3C/svg%3E"
+  />
+  <style>
+    :root {
+      --bg: #06020a;
+      --rose: #ff2e88;
+      --sakura: #ff8ec2;
+      --white-rose: #fff4f9;
+      --wine: #3b0926;
+      --mono: ui-monospace, "JetBrains Mono", "Fira Code", "SFMono-Regular", Menlo, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 42%, #190518 0%, #0a030f 45%, #06020a 100%);
+      color: var(--white-rose);
+      font-family: var(--mono);
+      user-select: none;
+    }
+
+    #app {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    #stage {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: pointer;
+      touch-action: none;
+      transform-origin: 50% 44%;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body.drawer-open #stage {
+      transform: translateY(-15dvh) scale(0.76);
+    }
+
+    /* Top-right live timer */
+    .timer-pill {
+      position: fixed;
+      top: max(14px, env(safe-area-inset-top));
+      right: max(14px, env(safe-area-inset-right));
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(12, 4, 18, 0.55);
+      border: 1px solid rgba(255, 46, 136, 0.22);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      color: rgba(255, 226, 240, 0.9);
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .rec-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ff2e63;
+      box-shadow: 0 0 8px #ff2e63;
+      animation: pulse-dot 1.2s ease-in-out infinite;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+
+    /* Tribute banner during finale */
+    .tribute-banner {
+      position: fixed;
+      left: 0;
+      right: 0;
+      margin-inline: auto;
+      bottom: calc(max(68px, env(safe-area-inset-bottom) + 56px));
+      transform: translateY(10px);
+      text-align: center;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.8s ease, transform 0.8s ease, bottom 0.3s ease;
+      z-index: 9;
+      width: min(92vw, 480px);
+      padding: 8px 14px;
+      border-radius: 14px;
+      background: radial-gradient(ellipse at center, rgba(35, 6, 30, 0.65) 0%, rgba(10, 3, 14, 0.25) 100%);
+    }
+
+    .tribute-banner.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    body.drawer-open .tribute-banner {
+      bottom: calc(38dvh + 58px);
+    }
+
+    .tribute-title {
+      font-family: var(--sans);
+      font-weight: 600;
+      font-size: clamp(16px, 2.6vw, 22px);
+      letter-spacing: 0.02em;
+      color: #fff4f9;
+      text-shadow: 0 0 18px rgba(255, 46, 136, 0.85);
+    }
+
+    .tribute-sub {
+      margin-top: 3px;
+      font-family: var(--mono);
+      font-size: clamp(10px, 1.8vw, 12px);
+      color: rgba(255, 185, 220, 0.88);
+      letter-spacing: 0.03em;
+    }
+
+    /* Bottom-left HUD */
+    .hud {
+      position: fixed;
+      left: max(14px, env(safe-area-inset-left));
+      bottom: max(14px, env(safe-area-inset-bottom));
+      z-index: 10;
+      pointer-events: none;
+      font-size: clamp(10px, 1.5vw, 12px);
+      line-height: 1.48;
+      color: rgba(255, 198, 226, 0.72);
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
+      transition: bottom 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      max-width: calc(100vw - 180px);
+    }
+
+    body.drawer-open .hud {
+      bottom: calc(38dvh + 12px);
+    }
+
+    .hud-sig {
+      color: rgba(255, 232, 244, 0.92);
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hud-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px 10px;
+      margin-top: 2px;
+    }
+
+    .hud-metrics span b {
+      color: #fff4f9;
+      font-weight: 600;
+    }
+
+    /* Bottom-right controls */
+    .controls {
+      position: fixed;
+      right: max(14px, env(safe-area-inset-right));
+      bottom: max(14px, env(safe-area-inset-bottom));
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      z-index: 12;
+      transition: bottom 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body.drawer-open .controls {
+      bottom: calc(38dvh + 12px);
+    }
+
+    .pill-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 46, 136, 0.28);
+      background: rgba(14, 5, 22, 0.72);
+      color: rgba(255, 214, 234, 0.9);
+      font-family: var(--mono);
+      font-size: 11px;
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+    }
+
+    .pill-btn:hover {
+      background: rgba(45, 11, 44, 0.88);
+      border-color: rgba(255, 108, 174, 0.65);
+      color: #ffffff;
+    }
+
+    .pill-btn:active {
+      transform: scale(0.95);
+    }
+
+    .pill-btn.active {
+      background: rgba(181, 23, 88, 0.42);
+      border-color: rgba(255, 142, 194, 0.8);
+      color: #fff4f9;
+      box-shadow: 0 0 12px rgba(255, 46, 136, 0.32);
+    }
+
+    /* Slide-up Python code drawer */
+    .code-drawer {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 38dvh;
+      background: rgba(9, 5, 15, 0.92);
+      border-top: 1px solid rgba(255, 46, 136, 0.3);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      transform: translateY(102%);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 15;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    body.drawer-open .code-drawer {
+      transform: translateY(0);
+    }
+
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      border-bottom: 1px solid rgba(255, 46, 136, 0.16);
+      font-size: 11px;
+      color: rgba(255, 204, 228, 0.85);
+      flex-shrink: 0;
+    }
+
+    .drawer-cmd {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .drawer-cmd .prompt {
+      color: #ff2e88;
+      font-weight: 700;
+    }
+
+    .drawer-status {
+      color: rgba(255, 142, 194, 0.72);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .drawer-close {
+      background: transparent;
+      border: none;
+      color: rgba(255, 204, 228, 0.75);
+      font-family: var(--mono);
+      font-size: 14px;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .drawer-close:hover {
+      color: #fff;
+      background: rgba(255, 46, 136, 0.2);
+    }
+
+    .code-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 0 14px;
+      font-size: clamp(10px, 1.5vw, 12px);
+      line-height: 1.55;
+      scroll-behavior: smooth;
+    }
+
+    .code-line {
+      display: flex;
+      padding: 0 14px;
+      border-left: 2px solid transparent;
+      transition: background 0.15s ease, border-color 0.15s ease;
+      white-space: pre;
+    }
+
+    .code-line.active-line {
+      background: rgba(255, 46, 136, 0.16);
+      border-left-color: #ff2e88;
+    }
+
+    .ln {
+      width: 30px;
+      flex-shrink: 0;
+      color: rgba(255, 142, 194, 0.34);
+      text-align: right;
+      padding-right: 12px;
+    }
+
+    .active-line .ln {
+      color: #ff8ec2;
+    }
+
+    .kw { color: #ff5ca1; }
+    .fn { color: #ffd1e6; font-weight: 600; }
+    .str { color: #ff9ecd; }
+    .num { color: #ffb8d9; }
+    .cm { color: rgba(190, 140, 170, 0.55); font-style: italic; }
+    .tx { color: rgba(245, 225, 238, 0.88); }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <canvas id="stage"></canvas>
+
+    <div class="timer-pill" aria-live="off">
+      <span class="rec-dot"></span>
+      <span id="timer-text">t 00.00s</span>
+    </div>
+
+    <div id="tribute-banner" class="tribute-banner" aria-hidden="true">
+      <div class="tribute-title">Feliz 4 meses ♥</div>
+      <div class="tribute-sub">Eu te amo em todos os idiomas · 07.12.2026</div>
+    </div>
+
+    <div class="hud">
+      <div class="hud-sig">4 meses com você ♥ · 07.12.2026</div>
+      <div class="hud-metrics" id="hud-metrics"></div>
+    </div>
+
+    <div class="controls">
+      <button id="btn-replay" class="pill-btn" type="button" title="Reiniciar do início">↻</button>
+      <button id="btn-audio" class="pill-btn" type="button" title="Som ambiente">♪</button>
+      <button id="btn-code" class="pill-btn" type="button" title="Ver código heart.py">&lt;/&gt; heart.py</button>
+    </div>
+
+    <aside class="code-drawer" aria-label="Código fonte heart.py">
+      <div class="drawer-header">
+        <div class="drawer-cmd">
+          <span class="prompt">$</span>
+          <span>py heart.py</span>
+        </div>
+        <div class="drawer-status">
+          <span>running · 60 fps</span>
+          <button id="btn-close-drawer" class="drawer-close" type="button" title="Fechar">✕</button>
+        </div>
+      </div>
+      <div id="code-scroll" class="code-scroll"></div>
+    </aside>
+  </div>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById("stage");
+      const ctx = canvas.getContext("2d", { alpha: true });
+      const glowCanvas = document.createElement("canvas");
+      const glowCtx = glowCanvas.getContext("2d", { alpha: true });
+
+      const timerText = document.getElementById("timer-text");
+      const hudMetrics = document.getElementById("hud-metrics");
+      const tributeBanner = document.getElementById("tribute-banner");
+      const btnReplay = document.getElementById("btn-replay");
+      const btnAudio = document.getElementById("btn-audio");
+      const btnCode = document.getElementById("btn-code");
+      const btnCloseDrawer = document.getElementById("btn-close-drawer");
+      const codeScroll = document.getElementById("code-scroll");
+
+      // 30 languages declaring "I love you"
+      const LANGUAGES = [
+        "Eu te amo",
+        "Ti amo",
+        "Te amo",
+        "Je t'aime",
+        "Mahal kita",
+        "Wo ai ni",
+        "Ich liebe dich",
+        "S'agapo",
+        "T'estimo",
+        "Seni seviyorum",
+        "Eg elska thig",
+        "Ek is lief vir jou",
+        "Ami tomake bhalobashi",
+        "Te dua",
+        "Aishiteru",
+        "Saranghae",
+        "Kocham cie",
+        "Ya tebya lyublyu",
+        "Jag alskar dig",
+        "Jeg elsker dig",
+        "Ik hou van jou",
+        "Te iubesc",
+        "Miluji te",
+        "Szeretlek",
+        "Anh yeu em",
+        "Aku cinta kamu",
+        "Nakupenda",
+        "Mina rakastan sinua",
+        "Phom rak khun",
+        "I love you"
+      ];
+
+      const SCENES = [
+        { name: "phrase", dur: 3.4, start: 0.0, lines: [11, 17] },
+        { name: "form", dur: 3.6, start: 3.4, lines: [19, 25] },
+        { name: "love", dur: 11.8, start: 7.0, lines: [27, 33] },
+        { name: "finale", dur: 8.0, start: 18.8, lines: [35, 42] }
+      ];
+      const TOTAL_DUR = 26.8;
+
+      const DENSITY_RAMP = " ·:;+*%#@";
+      const CIPHER_CHARS = "@#$%&*+=~:;?";
+      const RAIN_CHARS = "·:+*.~";
+
+      // Palette stops: deep wine -> crimson -> electric rose -> sakura -> white-rose
+      const PALETTE = [
+        { t: 0.0, r: 59, g: 9, b: 38 },
+        { t: 0.3, r: 181, g: 23, b: 88 },
+        { t: 0.55, r: 255, g: 46, b: 136 },
+        { t: 0.8, r: 255, g: 142, b: 194 },
+        { t: 1.0, r: 255, g: 244, b: 249 }
+      ];
+
+      function pal(u) {
+        const x = Math.max(0, Math.min(1, u));
+        for (let i = 0; i < PALETTE.length - 1; i++) {
+          const a = PALETTE[i];
+          const b = PALETTE[i + 1];
+          if (x <= b.t) {
+            const k = (x - a.t) / (b.t - a.t);
+            const r = Math.round(a.r + (b.r - a.r) * k);
+            const g = Math.round(a.g + (b.g - a.g) * k);
+            const bl = Math.round(a.b + (b.b - a.b) * k);
+            return `rgb(${r},${g},${bl})`;
+          }
+        }
+        return "rgb(255,244,249)";
+      }
+
+      const clamp = (v, lo = 0, hi = 1) => (v < lo ? lo : v > hi ? hi : v);
+      const smooth = (x) => {
+        const t = clamp(x, 0, 1);
+        return t * t * (3 - 2 * t);
+      };
+      const easeInOutCubic = (x) => {
+        const t = clamp(x, 0, 1);
+        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      };
+
+      function hash2(c, r) {
+        const n = Math.sin(c * 127.1 + r * 311.7) * 43758.5453123;
+        return n - Math.floor(n);
+      }
+
+      // 72 BPM realistic lub-dub double pulse
+      function heartbeat(t) {
+        const period = 60 / 72;
+        const p = (t % period) / period;
+        const lub = Math.exp(-Math.pow((p - 0.14) / 0.065, 2));
+        const dub = 0.65 * Math.exp(-Math.pow((p - 0.30) / 0.075, 2));
+        return clamp(lub + dub, 0, 1);
+      }
+
+      // Heart implicit function: <= 0 inside
+      function heartF(x, y) {
+        const x2 = x * x;
+        const y2 = y * y;
+        const a = x2 + y2 - 1.0;
+        return a * a * a - x2 * y * y * y;
+      }
+
+      // Grid & Layout State
+      let cssW = 0;
+      let cssH = 0;
+      let dpr = 1;
+      let fontSize = 12;
+      let cellW = 8;
+      let cellH = 16;
+      let cols = 80;
+      let rows = 48;
+      let scale = 200;
+      let centerX = 0;
+      let centerY = 0;
+
+      // Precomputed per-cell arrays
+      let cellWx = new Float32Array(0);
+      let cellWy = new Float32Array(0);
+      let cellRnd = new Float32Array(0);
+      let phraseMask = new Float32Array(0);
+      let corePhraseMask = new Float32Array(0);
+      let coreAnnivMask = new Float32Array(0);
+      let rainCols = [];
+      let particles = [];
+      let loveRows = [];
+      let risingHearts = [];
+      let touchHearts = [];
+
+      // Sample crisp text onto grid using offscreen canvas
+      function sampleTextMask(lines, targetBox = { wFrac: 0.78, hFrac: 0.42, yOffsetPx: 0, maxColsFrac: 0.85 }) {
+        const off = document.createElement("canvas");
+        off.width = Math.max(120, Math.round(cssW));
+        off.height = Math.max(120, Math.round(cssH));
+        const octx = off.getContext("2d");
+        octx.fillStyle = "#000";
+        octx.fillRect(0, 0, off.width, off.height);
+
+        const maxW = cssW * targetBox.wFrac;
+        const maxH = cssH * targetBox.hFrac;
+        let testSize = Math.min(maxH / (lines.length * 1.15), 200);
+
+        octx.textAlign = "center";
+        octx.textBaseline = "middle";
+        const fontFamily = '"Arial Black", "Segoe UI", system-ui, sans-serif';
+
+        while (testSize > 12) {
+          octx.font = `900 ${testSize}px ${fontFamily}`;
+          let widest = 0;
+          for (const line of lines) {
+            widest = Math.max(widest, octx.measureText(line).width);
+          }
+          if (widest <= maxW) break;
+          testSize -= 2;
+        }
+
+        octx.font = `900 ${testSize}px ${fontFamily}`;
+        octx.fillStyle = "#fff";
+        const lineH = testSize * 1.12;
+        const baseCy = centerY + targetBox.yOffsetPx - ((lines.length - 1) * lineH) / 2;
+        lines.forEach((line, idx) => {
+          octx.fillText(line, centerX, baseCy + idx * lineH);
+        });
+
+        const imgData = octx.getImageData(0, 0, off.width, off.height).data;
+        const mask = new Float32Array(cols * rows);
+
+        for (let r = 0; r < rows; r++) {
+          const py = Math.min(off.height - 1, Math.max(0, Math.round((r + 0.5) * cellH)));
+          for (let c = 0; c < cols; c++) {
+            const px = Math.min(off.width - 1, Math.max(0, Math.round((c + 0.5) * cellW)));
+            // Average 3x3 tiny neighborhood for smoother ASCII edges
+            let acc = 0;
+            let cnt = 0;
+            for (let dy = -1; dy <= 1; dy++) {
+              const sy = Math.min(off.height - 1, Math.max(0, py + dy * 2));
+              for (let dx = -1; dx <= 1; dx++) {
+                const sx = Math.min(off.width - 1, Math.max(0, px + dx * 2));
+                acc += imgData[(sy * off.width + sx) * 4];
+                cnt++;
+              }
+            }
+            mask[r * cols + c] = acc / (cnt * 255);
+          }
+        }
+        return mask;
+      }
+
+      function buildLoveRows() {
+        loveRows = [];
+        // Scan grid rows inside the resting heart (wy in [-0.95, 0.92])
+        let langIdx = 0;
+        let wordCount = 0;
+        const eligibleRows = [];
+
+        for (let r = 0; r < rows; r++) {
+          const wy = cellWy[r * cols];
+          if (wy > 0.92 || wy < -0.92) continue;
+          // Find contiguous span strictly inside heart f < -0.05
+          let startC = -1;
+          let endC = -1;
+          for (let c = 0; c < cols; c++) {
+            const wx = cellWx[r * cols + c];
+            const f = heartF(wx, wy + 0.08);
+            if (f < -0.05) {
+              if (startC === -1) startC = c;
+              endC = c;
+            }
+          }
+          if (startC !== -1 && endC - startC >= 12) {
+            eligibleRows.push({ r, startC, endC });
+          }
+        }
+
+        // Pack phrases across eligible rows
+        let order = 0;
+        for (let i = 0; i < eligibleRows.length; i++) {
+          const { r, startC, endC } = eligibleRows[i];
+          const span = endC - startC + 1;
+          let cursor = startC + 1 + ((i % 3) * 2) % Math.max(1, Math.floor(span / 4));
+          if (cursor > endC - 10) cursor = startC + 1;
+
+          const rowChars = new Map();
+          let safety = 0;
+          while (cursor < endC - 2 && safety < 8) {
+            const phrase = LANGUAGES[langIdx % LANGUAGES.length];
+            const li = langIdx % LANGUAGES.length;
+            if (cursor + phrase.length <= endC - 1) {
+              for (let k = 0; k < phrase.length; k++) {
+                rowChars.set(cursor + k, {
+                  ch: phrase[k],
+                  langIdx: li,
+                  order: order
+                });
+              }
+              wordCount += phrase.split(" ").length;
+              order++;
+              cursor += phrase.length + 3;
+              langIdx++;
+            } else if (cursor === startC + 1) {
+              // Fit truncated or shorter phrase
+              break;
+            } else {
+              break;
+            }
+            safety++;
+          }
+          if (rowChars.size > 0) {
+            loveRows.push({ r, chars: rowChars });
+          }
+        }
+        return { totalItems: order, totalWords: wordCount };
+      }
+
+      let loveMeta = { totalItems: 30, totalWords: 57 };
+
+      function initParticles() {
+        const sources = [];
+        const targets = [];
+
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const idx = r * cols + c;
+            if (phraseMask[idx] > 0.28) {
+              sources.push({ c, r, wx: cellWx[idx], wy: cellWy[idx] });
+            }
+            const f = heartF(cellWx[idx], cellWy[idx] + 0.08);
+            if (f <= 0.01) {
+              targets.push({ c, r, wx: cellWx[idx], wy: cellWy[idx], f });
+            }
+          }
+        }
+
+        const count = Math.min(820, Math.max(sources.length, targets.length));
+        particles = [];
+        if (sources.length === 0 || targets.length === 0) return;
+
+        for (let i = 0; i < count; i++) {
+          const s = sources[Math.floor((i * sources.length) / count)];
+          // Scramble target assignment nicely so explosion feels organic
+          const tIdx = Math.floor(((i * 97 + 13) % targets.length));
+          const t = targets[tIdx];
+          const angle = hash2(i, 17) * Math.PI * 2;
+          const swirl = (hash2(i, 53) - 0.5) * 1.45;
+          particles.push({
+            sc: s.c,
+            sr: s.r,
+            tc: t.c,
+            tr: t.r,
+            swx: s.wx,
+            swy: s.wy,
+            twx: t.wx,
+            twy: t.wy,
+            ctrlWx: (s.wx + t.wx) * 0.5 + Math.cos(angle) * (0.55 + Math.abs(swirl)),
+            ctrlWy: (s.wy + t.wy) * 0.5 + Math.sin(angle) * (0.55 + Math.abs(swirl)),
+            delay: hash2(i, 91) * 0.16,
+            ch: DENSITY_RAMP[3 + Math.floor(hash2(i, 19) * (DENSITY_RAMP.length - 3))]
+          });
+        }
+      }
+
+      function initRisingHearts() {
+        risingHearts = [];
+        for (let i = 0; i < 24; i++) {
+          risingHearts.push({
+            wx: (hash2(i, 7) - 0.5) * 2.5,
+            wy: -1.35 + hash2(i, 23) * 2.6,
+            speed: 0.24 + hash2(i, 41) * 0.34,
+            wobble: hash2(i, 61) * Math.PI * 2,
+            kind: i % 4 === 0 ? "big" : "mini"
+          });
+        }
+      }
+
+      function rebuildGrid() {
+        cssW = window.innerWidth;
+        cssH = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        canvas.width = Math.round(cssW * dpr);
+        canvas.height = Math.round(cssH * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        // Glow buffer at 1/3 resolution
+        glowCanvas.width = Math.max(120, Math.round(cssW / 3));
+        glowCanvas.height = Math.max(120, Math.round(cssH / 3));
+
+        // Dynamic responsive font size ensuring rich grid density on mobile & desktop
+        const vmin = Math.min(cssW, cssH);
+        fontSize = Math.max(8.5, Math.min(14, vmin * 0.0175));
+        ctx.font = `600 ${fontSize}px ${getComputedStyle(document.documentElement).getPropertyValue("--mono")}`;
+        cellW = Math.max(5.5, ctx.measureText("M").width * 1.04);
+        cellH = fontSize * 1.28;
+
+        cols = Math.max(52, Math.floor(cssW / cellW));
+        rows = Math.max(36, Math.floor(cssH / cellH));
+
+        scale = Math.min(cssW * 0.40, cssH * 0.335);
+        centerX = cssW * 0.5;
+        centerY = cssH * 0.465;
+
+        cellWx = new Float32Array(cols * rows);
+        cellWy = new Float32Array(cols * rows);
+        cellRnd = new Float32Array(cols * rows);
+
+        for (let r = 0; r < rows; r++) {
+          const py = (r + 0.5) * cellH;
+          const wy = -(py - centerY) / scale;
+          for (let c = 0; c < cols; c++) {
+            const idx = r * cols + c;
+            const px = (c + 0.5) * cellW;
+            cellWx[idx] = (px - centerX) / scale;
+            cellWy[idx] = wy;
+            cellRnd[idx] = hash2(c, r);
+          }
+        }
+
+        // Precompute masks in isotropic coordinates
+        phraseMask = sampleTextMask(["I love", "you"], {
+          wFrac: Math.min(0.84, (scale * 2.15) / cssW),
+          hFrac: Math.min(0.42, (scale * 1.15) / cssH),
+          yOffsetPx: 0
+        });
+
+        corePhraseMask = sampleTextMask(["I love", "you"], {
+          wFrac: Math.min(0.56, (scale * 1.18) / cssW),
+          hFrac: Math.min(0.28, (scale * 0.66) / cssH),
+          yOffsetPx: scale * 0.04
+        });
+
+        coreAnnivMask = sampleTextMask(["Feliz", "4 meses"], {
+          wFrac: Math.min(0.60, (scale * 1.32) / cssW),
+          hFrac: Math.min(0.28, (scale * 0.66) / cssH),
+          yOffsetPx: scale * 0.04
+        });
+
+        // Matrix background rain columns
+        rainCols = [];
+        for (let c = 0; c < cols; c++) {
+          rainCols.push({
+            active: hash2(c, 5) < 0.42,
+            speed: 3 + hash2(c, 13) * 6.5,
+            offset: hash2(c, 29) * rows,
+            len: 5 + Math.floor(hash2(c, 37) * 10)
+          });
+        }
+
+        loveMeta = buildLoveRows();
+        initParticles();
+        initRisingHearts();
+      }
+
+      // Live Python Source Drawer (reflects exact scenes & lines)
+      const PY_SOURCE = [
+        { ln: 1, html: `<span class="cm"># heart.py — 4 meses com você ♥</span>` },
+        { ln: 2, html: `<span class="kw">import</span> <span class="tx">math, numpy</span> <span class="kw">as</span> <span class="tx">np</span>` },
+        { ln: 3, html: `` },
+        { ln: 4, html: `<span class="tx">NICK = </span><span class="str">"4 meses com você ♥ · 07.12.2026"</span>` },
+        { ln: 5, html: `<span class="tx">PALETTE = [</span><span class="str">"#3b0926"</span><span class="tx">, </span><span class="str">"#b51758"</span><span class="tx">, </span><span class="str">"#ff2e88"</span><span class="tx">, </span><span class="str">"#ff8ec2"</span><span class="tx">, </span><span class="str">"#fff4f9"</span><span class="tx">]</span>` },
+        { ln: 6, html: `<span class="tx">LANGUAGES = [</span><span class="str">"Eu te amo"</span><span class="tx">, </span><span class="str">"Ti amo"</span><span class="tx">, </span><span class="str">"Te amo"</span><span class="tx">, </span><span class="str">"Je t'aime"</span><span class="tx">, ...]  </span><span class="cm"># 30 idiomas</span>` },
+        { ln: 7, html: `` },
+        { ln: 8, html: `<span class="kw">def</span> <span class="fn">heart_sdf</span><span class="tx">(x, y):</span>` },
+        { ln: 9, html: `<span class="tx">    <span class="kw">return</span> (x**<span class="num">2</span> + y**<span class="num">2</span> - <span class="num">1.0</span>)**<span class="num">3</span> - x**<span class="num">2</span> * y**<span class="num">3</span></span>` },
+        { ln: 10, html: `` },
+        { ln: 11, html: `<span class="kw">def</span> <span class="fn">phrase</span><span class="tx">(t, u):  </span><span class="cm"># the phrase decodes</span>` },
+        { ln: 12, html: `<span class="tx">    lum = phrase_cells()[</span><span class="str">"lum"</span><span class="tx">]</span>` },
+        { ln: 13, html: `<span class="tx">    p = smooth(u * <span class="num">3.0</span> - C / <span class="num">90</span> * <span class="num">0.8</span> - RND * <span class="num">0.4</span>)</span>` },
+        { ln: 14, html: `<span class="tx">    flick = <span class="num">0.8</span> + <span class="num">0.2</span> * np.sin(t * <span class="num">9</span> + RND * <span class="num">40</span>)</span>` },
+        { ln: 15, html: `<span class="tx">    sweep = np.exp(-((C / <span class="num">90</span> * <span class="num">1.2</span> - (t * <span class="num">0.5</span>) % <span class="num">1.6</span> + <span class="num">0.2</span>) / <span class="num">0.07</span>) ** <span class="num">2</span>)</span>` },
+        { ln: 16, html: `<span class="tx">    glow = np.clip(lum * (p * flick + <span class="num">0.5</span> * sweep * p), <span class="num">0</span>, <span class="num">1</span>)</span>` },
+        { ln: 17, html: `<span class="tx">    <span class="kw">return</span> Field(glow, pal(PALETTE, C / <span class="num">90</span> * <span class="num">0.8</span> + <span class="num">0.1</span> * t), calm=<span class="kw">True</span>)</span>` },
+        { ln: 18, html: `` },
+        { ln: 19, html: `<span class="kw">def</span> <span class="fn">form</span><span class="tx">(t, u):  </span><span class="cm"># the letters fly out into a heart</span>` },
+        { ln: 20, html: `<span class="tx">    beat = heartbeat(t, bpm=<span class="num">72</span>)</span>` },
+        { ln: 21, html: `<span class="tx">    k = ease_in_out_cubic(u)</span>` },
+        { ln: 22, html: `<span class="tx">    pos = bezier_swirl(src_glyphs, heart_targets, k)</span>` },
+        { ln: 23, html: `<span class="tx">    field = shade_lobes(heart_sdf, scale=<span class="num">1.0</span> + <span class="num">0.055</span> * beat)</span>` },
+        { ln: 24, html: `<span class="tx">    <span class="kw">return</span> Particles(pos, field, flying=active_count)</span>` },
+        { ln: 25, html: `` },
+        { ln: 26, html: `<span class="cm"># 30 languages flood the beating heart</span>` },
+        { ln: 27, html: `<span class="kw">def</span> <span class="fn">love</span><span class="tx">(t, u):  </span><span class="cm"># words flood the heart</span>` },
+        { ln: 28, html: `<span class="tx">    beat = heartbeat(t, bpm=<span class="num">72</span>)</span>` },
+        { ln: 29, html: `<span class="tx">    n = int(smooth(u * <span class="num">1.25</span>) * <span class="num">30</span>)</span>` },
+        { ln: 30, html: `<span class="tx">    img = render_languages(LANGUAGES[:n], heart_sdf, beat)</span>` },
+        { ln: 31, html: `<span class="tx">    blit(img, core_phrase(</span><span class="str">"I love you"</span><span class="tx">), alpha=smooth((u - <span class="num">0.28</span>) * <span class="num">3.5</span>))</span>` },
+        { ln: 32, html: `<span class="tx">    <span class="kw">return</span> Pixels(np.clip(img, <span class="num">0</span>, <span class="num">1</span>), words=count(n), languages=n, bpm=<span class="num">72</span>)</span>` },
+        { ln: 33, html: `` },
+        { ln: 34, html: `<span class="cm"># glow wave, rising hearts &amp; 4-month celebration</span>` },
+        { ln: 35, html: `<span class="kw">def</span> <span class="fn">finale</span><span class="tx">(t, u):  </span><span class="cm"># glow wave and rising hearts</span>` },
+        { ln: 36, html: `<span class="tx">    wave = smooth(u * <span class="num">2.5</span>)</span>` },
+        { ln: 37, html: `<span class="tx">    hearts = spawn_rising_hearts(u, count=<span class="num">24</span>)</span>` },
+        { ln: 38, html: `<span class="tx">    title = crossfade(</span><span class="str">"I love you"</span><span class="tx">, </span><span class="str">"Feliz 4 meses"</span><span class="tx">, smooth(u * <span class="num">2.2</span>))</span>` },
+        { ln: 39, html: `<span class="tx">    <span class="kw">return</span> compose(t, <span class="num">1.0</span>, wave=wave, hearts=hearts, title=title)</span>` },
+        { ln: 40, html: `` },
+        { ln: 41, html: `<span class="tx">SCENES = [(phrase, <span class="num">3.4</span>), (form, <span class="num">3.6</span>), (love, <span class="num">11.8</span>), (finale, <span class="num">8.0</span>)]</span>` },
+        { ln: 42, html: `<span class="kw">if</span> <span class="tx">__name__ == </span><span class="str">"__main__"</span><span class="tx">: run(__file__, SCENES, NICK, PALETTE)</span>` }
+      ];
+
+      function renderCodeDrawer() {
+        codeScroll.innerHTML = PY_SOURCE.map(
+          (row) =>
+            `<div class="code-line" data-ln="${row.ln}"><span class="ln">${row.ln}</span><span>${row.html}</span></div>`
+        ).join("");
+      }
+
+      let lastActiveScene = "";
+      function highlightActiveScene(sceneName) {
+        if (sceneName === lastActiveScene) return;
+        lastActiveScene = sceneName;
+        const sc = SCENES.find((s) => s.name === sceneName);
+        if (!sc) return;
+        const lines = codeScroll.querySelectorAll(".code-line");
+        let firstActive = null;
+        lines.forEach((el) => {
+          const ln = Number(el.dataset.ln);
+          const hit = ln >= sc.lines[0] && ln <= sc.lines[1];
+          el.classList.toggle("active-line", hit);
+          if (hit && !firstActive) firstActive = el;
+        });
+        if (firstActive && document.body.classList.contains("drawer-open")) {
+          firstActive.scrollIntoView({ block: "center", behavior: "smooth" });
+        }
+      }
+
+      // Optional Web Audio dreamy ambient pad (off by default)
+      let audioCtx = null;
+      let audioOn = false;
+      let audioGain = null;
+      let chordTimer = null;
+
+      function toggleAudio() {
+        if (!audioOn) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!audioCtx) {
+            audioCtx = new AC();
+            audioGain = audioCtx.createGain();
+            audioGain.gain.value = 0.0001;
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = "lowpass";
+            filter.frequency.value = 950;
+            audioGain.connect(filter);
+            filter.connect(audioCtx.destination);
+            audioCtx._filter = filter;
+
+            const chords = [
+              [174.61, 220.0, 261.63, 329.63], // Fmaj7
+              [164.81, 196.0, 246.94, 293.66], // Em7
+              [146.83, 174.61, 220.0, 261.63], // Dm7
+              [130.81, 164.81, 196.0, 246.94]  // Cmaj7
+            ];
+            let step = 0;
+            const playChord = () => {
+              if (!audioOn || !audioCtx) return;
+              const now = audioCtx.currentTime;
+              const notes = chords[step % chords.length];
+              step++;
+              notes.forEach((freq, i) => {
+                const osc = audioCtx.createOscillator();
+                const g = audioCtx.createGain();
+                osc.type = i % 2 === 0 ? "sine" : "triangle";
+                osc.frequency.value = freq;
+                g.gain.setValueAtTime(0.0001, now);
+                g.gain.linearRampToValueAtTime(0.025, now + 0.9);
+                g.gain.exponentialRampToValueAtTime(0.0001, now + 4.0);
+                osc.connect(g);
+                g.connect(audioGain);
+                osc.start(now);
+                osc.stop(now + 4.1);
+              });
+            };
+            playChord();
+            chordTimer = setInterval(playChord, 3800);
+          }
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          audioOn = true;
+          audioGain.gain.cancelScheduledValues(audioCtx.currentTime);
+          audioGain.gain.linearRampToValueAtTime(0.65, audioCtx.currentTime + 0.6);
+          btnAudio.classList.add("active");
+        } else {
+          audioOn = false;
+          if (audioCtx && audioGain) {
+            audioGain.gain.cancelScheduledValues(audioCtx.currentTime);
+            audioGain.gain.linearRampToValueAtTime(0.0001, audioCtx.currentTime + 0.35);
+          }
+          btnAudio.classList.remove("active");
+        }
+      }
+
+      // Interactive pointer sparkle hearts
+      function spawnTouchHearts(clientX, clientY, amount = 7) {
+        const glyphs = ["♥", "♡", "*", "+", "·"];
+        for (let i = 0; i < amount; i++) {
+          const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.4;
+          const spd = 28 + Math.random() * 58;
+          touchHearts.push({
+            x: clientX + (Math.random() - 0.5) * 14,
+            y: clientY + (Math.random() - 0.5) * 14,
+            vx: Math.cos(angle) * spd,
+            vy: Math.sin(angle) * spd - 22,
+            life: 1.0,
+            ch: glyphs[Math.floor(Math.random() * glyphs.length)],
+            lum: 0.72 + Math.random() * 0.28
+          });
+        }
+      }
+
+      let pointerDown = false;
+      let lastSparkTime = 0;
+      canvas.addEventListener("pointerdown", (e) => {
+        pointerDown = true;
+        spawnTouchHearts(e.clientX, e.clientY, 8);
+      });
+      window.addEventListener("pointerup", () => {
+        pointerDown = false;
+      });
+      canvas.addEventListener("pointermove", (e) => {
+        if (!pointerDown) return;
+        const now = performance.now();
+        if (now - lastSparkTime > 55) {
+          lastSparkTime = now;
+          spawnTouchHearts(e.clientX, e.clientY, 3);
+        }
+      });
+
+      // UI Controls
+      let loopStartMs = performance.now();
+
+      btnReplay.addEventListener("click", () => {
+        loopStartMs = performance.now();
+      });
+
+      btnAudio.addEventListener("click", toggleAudio);
+
+      const toggleDrawer = (force) => {
+        const open = typeof force === "boolean" ? force : !document.body.classList.contains("drawer-open");
+        document.body.classList.toggle("drawer-open", open);
+        btnCode.classList.toggle("active", open);
+        if (open) {
+          const active = codeScroll.querySelector(".active-line");
+          if (active) active.scrollIntoView({ block: "center", behavior: "smooth" });
+        }
+      };
+
+      btnCode.addEventListener("click", () => toggleDrawer());
+      btnCloseDrawer.addEventListener("click", () => toggleDrawer(false));
+
+      // Frame Buffers
+      let charGrid = [];
+      let lumGrid = new Float32Array(0);
+      let colGrid = [];
+
+      function ensureFrameBuffers() {
+        const n = cols * rows;
+        if (lumGrid.length !== n) {
+          lumGrid = new Float32Array(n);
+          charGrid = new Array(n).fill(" ");
+          colGrid = new Array(n).fill("");
+        }
+      }
+
+      function render(nowMs) {
+        const elapsed = ((nowMs - loopStartMs) / 1000) % TOTAL_DUR;
+        const t = elapsed;
+
+        let activeScene = SCENES[0];
+        for (const sc of SCENES) {
+          if (t >= sc.start && t < sc.start + sc.dur) {
+            activeScene = sc;
+            break;
+          }
+        }
+        const u = clamp((t - activeScene.start) / activeScene.dur, 0, 1);
+
+        timerText.textContent = `t ${t.toFixed(2).padStart(5, "0")}s`;
+        highlightActiveScene(activeScene.name);
+
+        ensureFrameBuffers();
+        lumGrid.fill(0);
+        charGrid.fill(" ");
+        colGrid.fill("");
+
+        // 1. Subtle matrix ASCII rain backdrop
+        const rainAlphaBoost = activeScene.name === "phrase" ? 0.85 : 1.0;
+        for (let c = 0; c < cols; c++) {
+          const rc = rainCols[c];
+          if (!rc.active) continue;
+          const head = (rc.offset + t * rc.speed) % (rows + rc.len);
+          for (let k = 0; k < rc.len; k++) {
+            const r = Math.floor(head - k);
+            if (r >= 0 && r < rows) {
+              const idx = r * cols + c;
+              const fade = (1 - k / rc.len) * 0.24 * rainAlphaBoost;
+              lumGrid[idx] = fade;
+              charGrid[idx] = RAIN_CHARS[(c + r + Math.floor(t * 4)) % RAIN_CHARS.length];
+              colGrid[idx] = `rgba(181, 23, 88, ${(0.22 + fade * 1.4).toFixed(2)})`;
+            }
+          }
+        }
+
+        const beat = heartbeat(t);
+        const beatScale = 1.0 + 0.055 * beat;
+        let glyphCount = 0;
+        let hudHtml = "";
+
+        // 2. Scene Choreography
+        if (activeScene.name === "phrase") {
+          let activeLetters = 0;
+          let pSum = 0;
+          let maskCount = 0;
+
+          for (let r = 0; r < rows; r++) {
+            const nx = 0; // computed per col
+            for (let c = 0; c < cols; c++) {
+              const idx = r * cols + c;
+              const baseLum = phraseMask[idx];
+              if (baseLum < 0.08) continue;
+              maskCount++;
+
+              const colNorm = c / cols;
+              const rnd = cellRnd[idx];
+              const p = smooth(u * 3.0 - colNorm * 0.8 - rnd * 0.4);
+              pSum += p;
+              const flick = 0.8 + 0.2 * Math.sin(t * 9 + rnd * 40);
+              const sweep = Math.exp(-Math.pow((colNorm * 1.2 - ((t * 0.5) % 1.6) + 0.2) / 0.07, 2));
+              const glow = clamp(baseLum * (p * flick + 0.5 * sweep * p), 0, 1);
+
+              if (glow > 0.14) {
+                activeLetters++;
+                let ch;
+                if (p < 0.88) {
+                  const ci = Math.floor((t * 22 + rnd * 31 + c + r) % CIPHER_CHARS.length);
+                  ch = CIPHER_CHARS[ci];
+                } else {
+                  const ri = Math.min(DENSITY_RAMP.length - 1, Math.max(1, Math.floor(glow * (DENSITY_RAMP.length - 1))));
+                  ch = DENSITY_RAMP[ri];
+                }
+                // Slight dissolve at very end of phrase scene to launch into form
+                const exitFade = u > 0.88 ? 1 - smooth((u - 0.88) / 0.12) * 0.25 : 1;
+                const finalGlow = glow * exitFade;
+                lumGrid[idx] = finalGlow;
+                charGrid[idx] = ch;
+                colGrid[idx] = pal(clamp(colNorm * 0.65 + 0.22 + finalGlow * 0.28, 0, 1));
+              }
+            }
+          }
+
+          const decodedRatio = maskCount > 0 ? clamp(pSum / maskCount, 0, 1) : 0;
+          hudHtml = `<span>letters <b>${activeLetters}</b></span><span>decoded <b>${decodedRatio.toFixed(2)}</b></span><span>glyphs <b>${activeLetters}</b></span><span>scene <b>phrase</b></span>`;
+        } else if (activeScene.name === "form") {
+          const easeU = easeInOutCubic(u);
+          let flyingCount = 0;
+
+          // First paint subtle emerging heart contour as particles land
+          if (u > 0.45) {
+            const heartFade = smooth((u - 0.45) / 0.55);
+            for (let r = 0; r < rows; r++) {
+              for (let c = 0; c < cols; c++) {
+                const idx = r * cols + c;
+                const x = cellWx[idx] / beatScale;
+                const y = cellWy[idx] / beatScale + 0.08;
+                const f = heartF(x, y);
+                if (f <= 0) {
+                  const depth = clamp(-f * 1.4, 0, 1);
+                  const lobeL = Math.exp(-((x + 0.42) ** 2 + (y - 0.48) ** 2) * 4.5);
+                  const lobeR = Math.exp(-((x - 0.42) ** 2 + (y - 0.48) ** 2) * 4.5);
+                  const spec = Math.max(lobeL, lobeR) * 0.48;
+                  const g = clamp((0.28 + 0.52 * depth + spec) * heartFade, 0, 1);
+                  if (g > lumGrid[idx]) {
+                    lumGrid[idx] = g;
+                    const ri = Math.min(DENSITY_RAMP.length - 1, Math.max(1, Math.floor(g * (DENSITY_RAMP.length - 1))));
+                    charGrid[idx] = DENSITY_RAMP[ri];
+                    colGrid[idx] = pal(g);
+                  }
+                }
+              }
+            }
+          }
+
+          // Fly particles along curved Bezier swirls
+          for (let i = 0; i < particles.length; i++) {
+            const pt = particles[i];
+            const localU = clamp((u - pt.delay) / (1 - pt.delay), 0, 1);
+            const k = easeInOutCubic(localU);
+            if (localU > 0.02 && localU < 0.96) flyingCount++;
+
+            const inv = 1 - k;
+            const wx = inv * inv * pt.swx + 2 * inv * k * pt.ctrlWx + k * k * pt.twx;
+            const wy = inv * inv * pt.swy + 2 * inv * k * pt.ctrlWy + k * k * pt.twy;
+
+            const px = wx * scale * (0.94 + 0.06 * k) + centerX;
+            const py = -wy * scale * (0.94 + 0.06 * k) + centerY;
+            const c = Math.round(px / cellW - 0.5);
+            const r = Math.round(py / cellH - 0.5);
+
+            if (c >= 0 && c < cols && r >= 0 && r < rows) {
+              const idx = r * cols + c;
+              const trailGlow = clamp(0.68 + 0.32 * Math.sin(k * Math.PI), 0, 1);
+              if (trailGlow >= lumGrid[idx]) {
+                lumGrid[idx] = trailGlow;
+                charGrid[idx] = localU < 0.72 ? CIPHER_CHARS[(i + Math.floor(t * 18)) % CIPHER_CHARS.length] : pt.ch;
+                colGrid[idx] = pal(clamp(0.45 + 0.55 * trailGlow, 0, 1));
+              }
+            }
+          }
+
+          hudHtml = `<span>flying <b>${flyingCount}</b></span><span>beat <b>${beat.toFixed(2)}</b></span><span>glyphs <b>${particles.length}</b></span><span>scene <b>form</b></span>`;
+        } else {
+          // Scene "love" and Scene "finale" share the beating 3D-lit ASCII heart + 30 languages
+          const isFinale = activeScene.name === "finale";
+          const waveProgress = isFinale ? smooth(u * 2.5) : 0;
+          const wavePos = -1.4 + waveProgress * 2.8;
+          const globalLoopFade = isFinale && u > 0.94 ? 1 - smooth((u - 0.94) / 0.06) : 1;
+
+          // Base 3D-shaded ASCII Heart (richer crimson/rose so center cutout pops)
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              const idx = r * cols + c;
+              const x = cellWx[idx] / beatScale;
+              const y = cellWy[idx] / beatScale + 0.08;
+              const f = heartF(x, y);
+              if (f <= 0) {
+                const depth = clamp(-f * 1.45, 0, 1);
+                const rim = Math.exp(-Math.pow(f * 11, 2)) * 0.36;
+                const lobeL = Math.exp(-((x + 0.42) ** 2 + (y - 0.48) ** 2) * 4.2);
+                const lobeR = Math.exp(-((x - 0.42) ** 2 + (y - 0.48) ** 2) * 4.2);
+                const spec = Math.max(lobeL, lobeR) * 0.34;
+
+                let waveBoost = 0;
+                if (isFinale && waveProgress > 0 && waveProgress < 1) {
+                  const diag = x * 0.75 + y * 0.65;
+                  waveBoost = Math.exp(-Math.pow((diag - wavePos) / 0.22, 2)) * 0.52;
+                }
+
+                const lum = clamp((0.18 + 0.30 * depth + rim + spec + waveBoost + beat * 0.10) * globalLoopFade, 0, 0.84);
+                lumGrid[idx] = lum;
+                const ri = Math.min(DENSITY_RAMP.length - 1, Math.max(1, Math.floor(lum * (DENSITY_RAMP.length - 1))));
+                charGrid[idx] = DENSITY_RAMP[ri];
+                colGrid[idx] = pal(lum * 0.82);
+              }
+            }
+          }
+
+          // Flood 30 languages inside the heart interior
+          const revealFrac = isFinale ? 1.0 : smooth(u * 1.25);
+          const visibleItems = Math.max(0, Math.round(revealFrac * loveMeta.totalItems));
+          const langsShown = isFinale ? 30 : Math.min(30, Math.round(revealFrac * 30));
+          const wordsShown = isFinale ? loveMeta.totalWords : Math.round(revealFrac * loveMeta.totalWords);
+
+          for (const lr of loveRows) {
+            for (const [colIdx, info] of lr.chars.entries()) {
+              if (info.order >= visibleItems) continue;
+              const idx = lr.r * cols + colIdx;
+              const x = cellWx[idx] / beatScale;
+              const y = cellWy[idx] / beatScale + 0.08;
+              if (heartF(x, y) < -0.025) {
+                const shimmer = 0.62 + 0.16 * Math.sin(t * 3.5 + info.order * 0.6);
+                const textLum = clamp(shimmer * globalLoopFade, 0, 1);
+                lumGrid[idx] = Math.max(lumGrid[idx], textLum);
+                charGrid[idx] = info.ch;
+                colGrid[idx] = pal(clamp(0.56 + 0.22 * textLum, 0, 0.84));
+              }
+            }
+          }
+
+          // Central incandescent block ASCII text inside the heart core with subtle dark halo
+          const loveTextAlpha = isFinale
+            ? 1 - smooth(u * 2.2)
+            : smooth((u - 0.28) * 3.2);
+          const annivTextAlpha = isFinale ? smooth((u - 0.18) * 2.4) : 0;
+          const activeMaskAlpha = Math.max(loveTextAlpha, annivTextAlpha);
+
+          if (activeMaskAlpha > 0.02) {
+            for (let r = 0; r < rows; r++) {
+              for (let c = 0; c < cols; c++) {
+                const idx = r * cols + c;
+                const mLove = corePhraseMask[idx] * loveTextAlpha;
+                const mAnniv = coreAnnivMask[idx] * annivTextAlpha;
+                const m = Math.max(mLove, mAnniv);
+
+                if (m > 0.22) {
+                  const g = clamp((0.76 + m * 0.24) * globalLoopFade, 0, 1);
+                  lumGrid[idx] = g;
+                  charGrid[idx] = m > 0.62 ? "@" : "#";
+                  colGrid[idx] = "#fff6fb";
+                } else {
+                  // Subtle 1-cell dark halo around core letters so they stay crisp over multilingual rows
+                  let neighborMax = 0;
+                  for (let dr = -1; dr <= 1; dr++) {
+                    const rr = r + dr;
+                    if (rr < 0 || rr >= rows) continue;
+                    for (let dc = -1; dc <= 1; dc++) {
+                      const cc = c + dc;
+                      if (cc < 0 || cc >= cols) continue;
+                      const nIdx = rr * cols + cc;
+                      const nm = Math.max(corePhraseMask[nIdx] * loveTextAlpha, coreAnnivMask[nIdx] * annivTextAlpha);
+                      if (nm > neighborMax) neighborMax = nm;
+                    }
+                  }
+                  if (neighborMax > 0.28 && lumGrid[idx] > 0) {
+                    const dim = 1 - 0.72 * smooth((neighborMax - 0.28) / 0.45);
+                    lumGrid[idx] *= dim;
+                    colGrid[idx] = pal(lumGrid[idx] * 0.45);
+                  }
+                }
+              }
+            }
+          }
+
+          // Rising mini ASCII hearts during finale
+          if (isFinale) {
+            const heartFade = smooth(u * 2.0) * globalLoopFade;
+            for (const rh of risingHearts) {
+              const wy = ((rh.wy + u * rh.speed * 3.6 + 1.4) % 2.8) - 1.4;
+              const wx = rh.wx + Math.sin(t * 2.2 + rh.wobble) * 0.08;
+              // Keep rising hearts mostly framing the outer regions around the main heart
+              if (heartF(wx, wy + 0.08) < 0.08) continue;
+
+              const px = wx * scale + centerX;
+              const py = -wy * scale + centerY;
+              const c = Math.round(px / cellW - 0.5);
+              const r = Math.round(py / cellH - 0.5);
+
+              if (rh.kind === "big") {
+                const mini = [
+                  [-1, -1, "*"], [1, -1, "*"],
+                  [-2, 0, "·"], [0, 0, "♥"], [2, 0, "·"],
+                  [0, 1, "·"]
+                ];
+                for (const [dc, dr, sym] of mini) {
+                  const cc = c + dc;
+                  const rr = r + dr;
+                  if (cc >= 0 && cc < cols && rr >= 0 && rr < rows) {
+                    const idx = rr * cols + cc;
+                    const l = 0.88 * heartFade;
+                    lumGrid[idx] = l;
+                    charGrid[idx] = sym;
+                    colGrid[idx] = pal(0.86 * heartFade);
+                  }
+                }
+              } else if (c >= 0 && c < cols && r >= 0 && r < rows) {
+                const idx = r * cols + c;
+                const l = 0.78 * heartFade;
+                lumGrid[idx] = l;
+                charGrid[idx] = "♥";
+                colGrid[idx] = pal(0.76 * heartFade);
+              }
+            }
+          }
+
+          if (isFinale) {
+            hudHtml = `<span>languages <b>30</b></span><span>months <b>4</b></span><span>bpm <b>72</b></span><span>scene <b>finale</b></span>`;
+          } else {
+            hudHtml = `<span>words <b>${wordsShown}</b></span><span>languages <b>${langsShown}</b></span><span>bpm <b>72</b></span><span>scene <b>love</b></span>`;
+          }
+        }
+
+        // Toggle tribute banner smoothly during finale
+        const showBanner = activeScene.name === "finale" && u > 0.22 && u < 0.93;
+        tributeBanner.classList.toggle("visible", showBanner);
+
+        // 3. Draw onto Main Canvas + Additive Neon Bloom Canvas
+        ctx.clearRect(0, 0, cssW, cssH);
+        glowCtx.clearRect(0, 0, glowCanvas.width, glowCanvas.height);
+
+        const monoFont = getComputedStyle(document.documentElement).getPropertyValue("--mono");
+        ctx.font = `600 ${fontSize}px ${monoFont}`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        const gwRatioX = glowCanvas.width / cssW;
+        const gwRatioY = glowCanvas.height / cssH;
+        glowCtx.font = `700 ${Math.max(4, fontSize * gwRatioX)}px ${monoFont}`;
+        glowCtx.textAlign = "center";
+        glowCtx.textBaseline = "middle";
+
+        for (let r = 0; r < rows; r++) {
+          const py = (r + 0.5) * cellH;
+          for (let c = 0; c < cols; c++) {
+            const idx = r * cols + c;
+            const ch = charGrid[idx];
+            if (ch === " ") continue;
+            glyphCount++;
+            const px = (c + 0.5) * cellW;
+            const color = colGrid[idx] || "#ff2e88";
+
+            ctx.fillStyle = color;
+            ctx.fillText(ch, px, py);
+
+            if (lumGrid[idx] > 0.56) {
+              glowCtx.fillStyle = color;
+              glowCtx.fillText(ch, px * gwRatioX, py * gwRatioY);
+            }
+          }
+        }
+
+        // Render interactive touch hearts
+        const dt = Math.min(0.05, Math.max(0.001, (nowMs - (render._last || nowMs)) / 1000));
+        render._last = nowMs;
+
+        for (let i = touchHearts.length - 1; i >= 0; i--) {
+          const th = touchHearts[i];
+          th.x += th.vx * dt;
+          th.y += th.vy * dt;
+          th.vy -= 18 * dt;
+          th.life -= dt * 0.95;
+          if (th.life <= 0) {
+            touchHearts.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.globalAlpha = clamp(th.life, 0, 1);
+          ctx.fillStyle = pal(th.lum);
+          ctx.fillText(th.ch, th.x, th.y);
+          glowCtx.save();
+          glowCtx.globalAlpha = clamp(th.life, 0, 1);
+          glowCtx.fillStyle = pal(th.lum);
+          glowCtx.fillText(th.ch, th.x * gwRatioX, th.y * gwRatioY);
+          glowCtx.restore();
+          ctx.restore();
+        }
+
+        // Composite soft neon bloom pass
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.filter = "blur(10px)";
+        ctx.globalAlpha = 0.65;
+        ctx.drawImage(glowCanvas, 0, 0, cssW, cssH);
+        ctx.restore();
+
+        hudMetrics.innerHTML = `${hudHtml}<span>glyphs <b>${glyphCount}</b></span>`;
+        requestAnimationFrame(render);
+      }
+
+      renderCodeDrawer();
+      rebuildGrid();
+      window.addEventListener("resize", rebuildGrid);
+      requestAnimationFrame(render);
+    })();
+  </script>
+</body>
+</html>
