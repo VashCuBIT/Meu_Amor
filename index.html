@@ -1016,7 +1016,7 @@
     <section class="glass-section" aria-labelledby="counter-heading">
       <div class="section-eyebrow">✦ Nosso tempo juntos</div>
       <h2 id="counter-heading" class="section-title">Cada segundo ao seu lado</h2>
-      <p class="section-sub">Desde 7 de agosto de 2026, o tempo ganhou outro sentido comigo e você.</p>
+      <p class="section-sub">Desde 7 de agosto de 2026, às 20h10, o tempo ganhou outro sentido comigo e você.</p>
 
       <div class="counter-grid">
         <div class="counter-tile">
@@ -1095,7 +1095,7 @@
       // CONFIGURAÇÃO FÁCIL: edite textos, data, fotos ou música futura aqui ♥
       // =========================================================================
       const CONFIG = {
-        coupleStartDate: "2026-08-07T00:00:00-03:00",
+        coupleStartDate: "2026-08-07T20:10:00-03:00",
         customAudioUrl: "", // Opcional: coloque aqui a URL ou caminho de um MP3 no futuro
 
         monthStars: [
@@ -1177,6 +1177,25 @@
           signature: "Com todo o meu amor, hoje e sempre ♥"
         }
       };
+
+      function getMilestoneInfo() {
+        const start = new Date(CONFIG.coupleStartDate);
+        const now = new Date();
+        let months = (now.getFullYear() - start.getFullYear()) * 12 + (now.getMonth() - start.getMonth());
+        const anchor = new Date(start.getTime());
+        anchor.setMonth(anchor.getMonth() + months);
+        if (anchor > now) months -= 1;
+        const m = Math.max(1, months);
+        const shortLabel = m === 12 ? "1 ano" : m === 1 ? "1 mês" : `${m} meses`;
+        return { months: m, shortLabel };
+      }
+
+      const milestone = getMilestoneInfo();
+      document.title = `${milestone.shortLabel} com você ♥`;
+      const introSubEl = document.querySelector(".intro-sub");
+      if (introSubEl) {
+        introSubEl.textContent = `Preparei uma surpresa especial para celebrar os nossos ${milestone.shortLabel} juntos.`;
+      }
 
       // =========================================================================
       // ELEMENTOS DE INTERFACE E ABERTURA
@@ -1908,7 +1927,7 @@
           yOffsetPx: -scale * 0.04
         });
 
-        coreAnnivMask = sampleTextMask(["Feliz", "4 meses"], {
+        coreAnnivMask = sampleTextMask(["Feliz", milestone.shortLabel], {
           wFrac: Math.min(0.66, (scale * 1.42) / cssW),
           hFrac: Math.min(0.34, (scale * 0.78) / cssH),
           lineGap: 1.24,
