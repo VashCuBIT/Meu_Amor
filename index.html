@@ -1244,6 +1244,10 @@
       padding: 20px;
       background: rgba(12, 4, 18, 0.45);
       border: 1px dashed rgba(255, 142, 194, 0.2);
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: manipulation;
     }
 
     .btn-yes {
@@ -1260,6 +1264,10 @@
       box-shadow: 0 8px 26px rgba(255, 46, 136, 0.45);
       transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
       z-index: 2;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: manipulation;
     }
 
     .btn-yes:hover {
@@ -1280,6 +1288,10 @@
       transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease;
       z-index: 3;
       position: relative;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: manipulation;
     }
 
     .final-letter {
@@ -1343,21 +1355,21 @@
     <div id="intro-stars" class="intro-stars"></div>
     <div class="intro-heart-badge">♥</div>
     <h1 class="intro-title">Para você ♥</h1>
-    <p id="intro-sub" class="intro-sub">Preparei uma surpresa especial para celebrar os nossos 4 meses juntos.</p>
+    <p id="intro-sub" class="intro-sub">Fiz esse cantinho com a nossa música e alguns momentos nossos pra comemorar os nossos 4 meses ♥</p>
     <button id="intro-open-btn" class="intro-open-btn" type="button">Toque para abrir ♥</button>
   </div>
 
   <!-- Section 1: Interactive Fullscreen ASCII Heart -->
   <section id="hero-section" aria-label="Coração interativo">
     <canvas id="stage"></canvas>
-    <div id="hero-hint" class="hero-hint">Toque no coração ou segure para um abraço de luz ♥</div>
+    <div id="hero-hint" class="hero-hint">Toca no coração (ou segura um pouquinho) ♥</div>
 
     <button class="month-star star-tl" data-star="0" type="button"><span class="star-glyph">✦</span><span>1º Mês</span></button>
     <button class="month-star star-tr" data-star="1" type="button"><span class="star-glyph">✦</span><span>2º Mês</span></button>
     <button class="month-star star-bl" data-star="2" type="button"><span class="star-glyph">✦</span><span>3º Mês</span></button>
     <button class="month-star star-br" data-star="3" type="button"><span class="star-glyph">✦</span><span>4º Mês</span></button>
 
-    <button id="scroll-cue" class="scroll-cue" type="button">Deslize para descobrir mais ↓</button>
+    <button id="scroll-cue" class="scroll-cue" type="button">Desce pra ver o resto ↓</button>
   </section>
 
   <!-- Month Star Modal -->
@@ -1389,7 +1401,7 @@
     <section class="glass-section" aria-labelledby="counter-heading">
       <div class="section-eyebrow">✦ Nosso tempo juntos</div>
       <h2 id="counter-heading" class="section-title">Cada segundo ao seu lado</h2>
-      <p class="section-sub">Desde 7 de agosto de 2026, às 20h10, o tempo ganhou outro sentido comigo e você.</p>
+      <p class="section-sub">Contando cada segundo desde o dia 7 de agosto, às 20h10, quando a nossa história começou de verdade.</p>
 
       <div class="counter-grid">
         <div class="counter-tile">
@@ -1415,15 +1427,15 @@
       </div>
 
       <div class="counter-beats">
-        E aproximadamente <b id="cnt-beats">0</b> batidas do meu coração apaixonado por você ♥
+        Mais ou menos <b id="cnt-beats">0</b> vezes que meu coração bateu mais forte por sua causa ♥
       </div>
     </section>
 
     <!-- Section 3: Vitrola Pupila & Sintonia 20:10 FM -->
     <section class="glass-section" aria-labelledby="music-heading">
-      <div class="section-eyebrow">♪ Nossa trilha sonora</div>
-      <h2 id="music-heading" class="section-title">A pupila que dilata por você</h2>
-      <p class="section-sub">Toque no disco para pausar ou soltar o som, veja a pupila pulsar no ritmo de <em>Pupila</em> e sintonize o nosso horário mágico.</p>
+      <div class="section-eyebrow">♪ Nossa música</div>
+      <h2 id="music-heading" class="section-title">O som que tem a nossa cara</h2>
+      <p class="section-sub">Dá pra pausar ou tocar clicando no disco. Ali embaixo, tenta sintonizar o rádio na hora exata em que eu te pedi em namoro:</p>
 
       <div class="vinyl-stage">
         <div class="vinyl-deck-wrap">
@@ -1458,7 +1470,7 @@
       <!-- Radio 20:10 FM Tuner -->
       <div id="radio-box" class="radio-box">
         <div class="radio-top">
-          <div class="radio-prompt">Sintonize o dial até o horário exato em que nossa história começou (07/08):</div>
+          <div class="radio-prompt">Arrasta até o horário em que tudo começou no dia 07/08:</div>
           <div id="radio-readout" class="radio-readout">19:30 FM</div>
         </div>
         <input id="radio-slider" class="styled-range" type="range" min="0" max="240" value="90" step="1" aria-label="Dial de sintonia 20:10 FM" />
@@ -1470,26 +1482,26 @@
           <span>22:00 FM</span>
         </div>
         <div id="radio-secret" class="radio-secret">
-          <strong>✦ 20:10 FM · Sintonia Perfeita Encontrada!</strong><br />
-          "Viu, o nosso som é parecido — será que isso é obra do destino? Desde as 20h10 do dia 7 de agosto, só você faz minha pupila dilatar ♥"
+          <strong>✦ 20:10 FM · Na nossa sintonia!</strong><br />
+          7 de agosto, 20h10. Foi ali que eu tive certeza de que era você, e continua sendo todo dia ♥
         </div>
       </div>
 
       <div id="lyric-grid" class="lyric-grid"></div>
     </section>
 
-    <!-- Section 4: 9 Olhares que Fazem Minha Pupila Dilatar -->
+    <!-- Section 4: Fotos (8 no baralho/mural + Foto 8 exclusiva na raspadinha) -->
     <section class="glass-section" aria-labelledby="memories-heading">
-      <div class="section-eyebrow">♥ 9 olhares nossos</div>
-      <h2 id="memories-heading" class="section-title">Momentos que fazem minha pupila dilatar</h2>
-      <p class="section-sub">Sem ordem no calendário — porque em qualquer instante aleatório, você continua sendo a minha cena favorita.</p>
+      <div class="section-eyebrow">♥ Nossas fotos</div>
+      <h2 id="memories-heading" class="section-title">Alguns momentos nossos que eu amo</h2>
+      <p class="section-sub">Fora de ordem mesmo, porque qualquer momento com você já vira meu preferido. Toca na foto pra virar e ler o verso:</p>
 
       <div class="gallery-toolbar">
         <div class="toolbar-group">
-          <button id="mode-deck" class="tab-pill active" type="button">🃏 Baralho Interativo</button>
-          <button id="mode-mural" class="tab-pill" type="button">⊞ Mural Completo (9 fotos)</button>
+          <button id="mode-deck" class="tab-pill active" type="button">🃏 Ver uma por uma</button>
+          <button id="mode-mural" class="tab-pill" type="button">⊞ Ver todas (8 fotos)</button>
         </div>
-        <button id="btn-shuffle" class="tab-pill" type="button">✨ Embaralhar Olhares</button>
+        <button id="btn-shuffle" class="tab-pill" type="button">✨ Embaralhar</button>
       </div>
 
       <div id="deck-view" class="deck-view">
@@ -1500,18 +1512,19 @@
         </div>
         <div class="deck-controls">
           <button id="deck-prev" class="tab-pill" type="button">← Anterior</button>
-          <span id="deck-counter" class="deck-counter">Olhar 1 de 9</span>
+          <span id="deck-counter" class="deck-counter">Foto 1 de 8</span>
           <button id="deck-next" class="tab-pill" type="button">Próxima →</button>
         </div>
       </div>
 
       <div id="mural-grid" class="mural-grid" style="display:none;"></div>
 
-      <!-- Featured Raspadinha de Luz over Real Photo -->
+      <!-- Featured Raspadinha de Luz over Photo #8 exclusively -->
       <div class="scratch-spotlight">
         <div class="scratch-card-frame">
           <div class="scratch-stage">
-            <img id="scratch-img" class="scratch-secret-img" src="assets/fotos/foto-09.jpg" alt="Nosso olhar secreto" />
+            <img id="scratch-img" class="scratch-secret-img" src="assets/fotos/foto-08.jpg" alt="Foto secreta" />
+            <button id="scratch-zoom-btn" class="btn-zoom-photo" type="button" title="Ver foto inteira" style="display:none;">🔍 Ver inteira</button>
             <div class="scratch-secret-overlay">
               <div id="scratch-title" class="scratch-secret-title"></div>
               <div id="scratch-text" class="scratch-secret-text"></div>
@@ -1519,8 +1532,8 @@
             <canvas id="scratch-canvas" class="scratch-canvas"></canvas>
           </div>
           <div class="polaroid-foot">
-            <span id="scratch-caption" class="polaroid-caption">Raspadinha de luz</span>
-            <span class="polaroid-hint">Segredo ♥</span>
+            <span id="scratch-caption" class="polaroid-caption">Foto surpresa</span>
+            <span class="polaroid-hint">Raspe pra ver ✨</span>
           </div>
         </div>
       </div>
@@ -1529,12 +1542,12 @@
     <!-- Section 4.5: Living Monthly Next-Chapter Capsule -->
     <section class="glass-section capsule-card" aria-labelledby="capsule-heading">
       <div id="capsule-lock" class="capsule-lock-icon">🔒</div>
-      <div class="section-eyebrow">✦ Cápsula do tempo viva</div>
-      <h2 id="capsule-heading" class="section-title">Capítulo do 5º Mês · Em preparação...</h2>
-      <p class="section-sub" style="margin-bottom:10px;">Todo dia 7 às 20h10, essa página ganha um capítulo novo da nossa história.</p>
+      <div class="section-eyebrow">✦ Próximo mês</div>
+      <h2 id="capsule-heading" class="section-title">5º Mês · Ainda é segredo...</h2>
+      <p class="section-sub" style="margin-bottom:10px;">Guarda esse link: todo dia 7, às 20h10, vai ter uma novidade esperando por você aqui.</p>
       <div id="capsule-countdown" class="capsule-countdown">Calculando...</div>
       <div>
-        <button id="btn-peek" class="tab-pill" type="button">Tentar espiar 👀</button>
+        <button id="btn-peek" class="tab-pill" type="button">Tentar dar uma espiada 👀</button>
       </div>
       <div id="capsule-peek-msg" class="capsule-peek-msg"></div>
     </section>
@@ -1569,93 +1582,92 @@
         monthStars: [
           {
             label: "1º Mês",
-            title: "O começo de tudo",
-            text: "No nosso primeiro mês eu já percebi que o seu sorriso tinha virado o meu lugar favorito no mundo. Tudo ficou mais leve desde as 20h10 daquele 7 de agosto."
+            title: "Onde tudo começou",
+            text: "Logo no primeiro mês já parecia que a gente se conhecia há muito tempo. Ficar perto de você virou meu momento preferido da semana."
           },
           {
             label: "2º Mês",
-            title: "Nossas risadas e manias",
-            text: "No segundo mês eu descobri que até os dias comuns viram memórias incríveis quando passo eles conversando, rindo e sonhando ao seu lado."
+            title: "Nosso jeitinho",
+            text: "Entre risadas, conversas aleatórias e nossas manias, fui gostando cada vez mais de dividir os dias com você."
           },
           {
             label: "3º Mês",
-            title: "Certeza no coração",
-            text: "Com três meses eu já não tinha dúvida nenhuma: você é a pessoa para quem eu quero contar cada novidade boa e dividir cada abraço apertado."
+            title: "Minha melhor escolha",
+            text: "Três meses e aquela sensação boa de ter encontrado alguém que me entende no olhar e deixa tudo mais leve."
           },
           {
             label: "4º Mês",
-            title: "Hoje: 4 meses com você ♥",
-            text: "Quatro meses de nós dois — e a sensação mais bonita é saber que tudo isso é só o início de uma história gigante que ainda vamos viver."
+            title: "Nossos 4 meses ♥",
+            text: "Quatro meses juntos hoje! Passou rápido demais, e eu só quero viver muito mais coisas boas do seu lado."
           }
         ],
 
         pupilLyrics: [
           {
             quote: "“Que ela faz minha pupila dilatar...”",
-            note: "Basta você aparecer na minha frente — ou só mandar uma mensagem — que o meu coração já acelera e o meu sorriso entrega tudo."
+            note: "É sério: você chega perto ou manda mensagem e eu já abro aquele sorriso bobo na hora."
           },
           {
             quote: "“Eu fico aqui imaginando coisas com você”",
-            note: "Cada plano meu pro futuro passou a ter o seu nome, o seu abraço e as nossas conversas até tarde."
+            note: "Qualquer plano que eu faço hoje já tem você no meio, não tem nem como ser diferente."
           },
           {
             quote: "“Pensando bem, contigo até combino”",
-            note: "Combina até demais! A nossa sintonia desde as 20h10 do dia 7 de agosto é a minha certeza favorita."
+            note: "A gente combina demais. Estar com você é a parte mais leve e gostosa do meu dia."
           },
           {
-            quote: "“É bom demais querer alguém — e é você que eu quero”",
-            note: "Hoje nos nossos 4 meses, no próximo capítulo e em todos os anos que ainda vamos colecionar juntos ♥"
+            quote: "“É bom demais querer alguém, e é você que eu quero”",
+            note: "Hoje, mês que vem e em todos os outros que ainda vêm pela frente ♥"
           }
         ],
 
-        // Todas as 9 fotos em ordem livre (sem datas falsas)
+        // 8 fotos no baralho e no mural (foto-08 reservada só para a raspadinha)
         photos: [
-          { src: "assets/fotos/foto-01.jpg", orientation: "portrait", caption: "Meu lugar favorito", backMessage: "Só de olhar para essa foto já me dá vontade de te dar um abraço daqueles bem demorados ♥" },
-          { src: "assets/fotos/foto-02.jpg", orientation: "portrait", caption: "Olhar que ilumina", backMessage: "Você tem esse poder absurdo de deixar qualquer dia inteiro mais bonito só com o seu jeito." },
-          { src: "assets/fotos/foto-03.jpg", orientation: "portrait", caption: "Sorriso que desarma", backMessage: "Se alguém me perguntar o que faz minha pupila dilatar, eu só mostraria esse seu sorriso." },
-          { src: "assets/fotos/foto-04.jpg", orientation: "portrait", caption: "Nosso instante", backMessage: "Não importa o lugar nem a hora — quando estou com você, tudo vira memória boa." },
-          { src: "assets/fotos/foto-05.jpg", orientation: "portrait", caption: "Contigo eu combino", backMessage: "A gente tem um jeito único de se entender no olhar que eu não trocaria por nada nesse mundo." },
-          { src: "assets/fotos/foto-06.jpg", orientation: "landscape", caption: "Cena de filme", backMessage: "Se a nossa história fosse um filme, esse aqui com certeza seria um dos meus quadros favoritos." },
-          { src: "assets/fotos/foto-07.jpg", orientation: "landscape", caption: "Lado a lado", backMessage: "É tão bom saber que posso dividir a vida, as risadas e os sonhos bem assim, pertinho de você." },
-          { src: "assets/fotos/foto-08.jpg", orientation: "portrait", caption: "Minha paz", backMessage: "No meio de toda correria do mundo, o seu abraço é onde eu sempre encontro calma e casa." },
-          { src: "assets/fotos/foto-09.jpg", orientation: "portrait", caption: "Eu te amo ♥", backMessage: "Quatro meses passaram voando — e eu mal posso esperar por todas as próximas fotos que ainda vamos tirar juntos." }
+          { src: "assets/fotos/foto-01.jpg", orientation: "portrait", caption: "Nós dois", backMessage: "Essa foto sempre me faz sorrir. Gosto demais de estar assim pertinho de você ♥" },
+          { src: "assets/fotos/foto-02.jpg", orientation: "portrait", caption: "Esse seu jeito", backMessage: "Você consegue deixar qualquer dia comum muito melhor só por estar junto." },
+          { src: "assets/fotos/foto-03.jpg", orientation: "portrait", caption: "Sorriso lindo", backMessage: "Não tem como olhar pra você assim e não ficar completamente apaixonado." },
+          { src: "assets/fotos/foto-04.jpg", orientation: "portrait", caption: "Momento bom", backMessage: "Não importa onde a gente esteja, se for com você já valeu o dia inteiro." },
+          { src: "assets/fotos/foto-05.jpg", orientation: "portrait", caption: "Sintonia nossa", backMessage: "Amo como a gente se entende fácil e dá risada de qualquer besteira." },
+          { src: "assets/fotos/foto-06.jpg", orientation: "landscape", caption: "Um dia especial", backMessage: "Guardo esse momento com muito carinho. Quero colecionar mais mil dias assim com você." },
+          { src: "assets/fotos/foto-07.jpg", orientation: "landscape", caption: "Sempre juntos", backMessage: "Do seu lado tudo fica mais leve. Minha melhor companhia em qualquer lugar." },
+          { src: "assets/fotos/foto-09.jpg", orientation: "portrait", caption: "Meu amor ♥", backMessage: "Quatro meses que passaram voando. Que venham muitas outras fotos nossas pela frente!" }
         ],
 
         scratchCard: {
-          caption: "Olhar secreto ♥",
-          image: "assets/fotos/foto-09.jpg",
-          secretTitle: "Você é a minha música favorita ♥",
-          secretText: "Vale um beijo demorado, um abraço apertado e um date especial comemorando nossos 4 meses!"
+          caption: "Foto surpresa",
+          image: "assets/fotos/foto-08.jpg",
+          secretTitle: "Achou a foto secreta ♥",
+          secretText: "Deixei essa escondidinha só pra fechar com chave de ouro (e já vale um beijo e um abraço bem apertado hoje!)."
         },
 
         peekTeasers: [
-          "Ei, sem spoiler antes do dia 7 às 20h10! 👀♥",
-          "Guarde esse link com carinho — todo mês tem um capítulo novo aqui!",
-          "Curiosa! Falta pouco pro nosso próximo dia 7 às 20h10 ✨"
+          "Calma, curiosa! Só libera no dia 7 às 20h10 👀♥",
+          "Sem spoiler por enquanto! Mas prometo que você vai gostar.",
+          "Salva o link aí pra voltar no nosso próximo dia 7 ♥"
         ],
 
         proposal: {
-          badge: "Pergunta muito séria...",
-          question: "Você aceita renovar nosso namoro pelos próximos 4, 40 e 400 meses comigo?",
-          yesText: "Sim, óbvio! ♥",
+          badge: "Pergunta rápida...",
+          question: "Quer continuar vivendo tudo isso comigo pelos próximos 4, 40 e muitos outros meses?",
+          yesText: "Quero, óbvio! ♥",
           noTexts: [
             "Vou pensar...",
-            "Opa, escorregou!",
-            "Botão quebrado 👀",
-            "Tem certeza?!",
-            "Erro 404: opção inválida",
-            "Tenta o outro botão ♥"
+            "Opa, escapou!",
+            "Esse botão não funciona 👀",
+            "Para de tentar clicar aqui 😂",
+            "Só tem uma resposta certa!",
+            "Vai logo no outro ♥"
           ]
         },
 
         finalLetter: {
           title: "Feliz 4 meses, meu amor ♥",
           paragraphs: [
-            "Desde as 20h10 do dia 7 de agosto, você transformou a minha vida no lugar mais bonito onde eu já estive.",
-            "Obrigado por cada risada, cada carinho, cada olhar que faz minha pupila dilatar e por fazer o nosso som combinar tão bem.",
-            "Que essa seja só a primeira página de muitos capítulos juntos. Eu te amo mais do que consigo colocar em palavras!"
+            "Quatro meses desde aquele 7 de agosto, às 20h10, e cada dia que passa eu tenho mais certeza do quanto sou sortudo por ter você comigo.",
+            "Obrigado pelo seu carinho, pela parceria, pelas nossas risadas e por fazer tão bem pra mim. Você deixa a minha vida muito mais bonita.",
+            "Que esse seja só o começo de tudo que a gente ainda vai viver junto. Eu te amo demais!"
           ],
-          signature: "Com todo o meu amor, hoje e sempre ♥"
+          signature: "Com todo o meu amor ♥"
         }
       };
 
@@ -1678,7 +1690,7 @@
       document.title = `${milestone.shortLabel} com você ♥`;
       const introSubEl = document.getElementById("intro-sub");
       if (introSubEl) {
-        introSubEl.textContent = `Preparei uma surpresa com a nossa música e nossas memórias para celebrar os nossos ${milestone.shortLabel}.`;
+        introSubEl.textContent = `Fiz esse cantinho com a nossa música e alguns momentos nossos pra comemorar os nossos ${milestone.shortLabel} ♥`;
       }
 
       // =========================================================================
@@ -2801,8 +2813,8 @@
         const hLeft = Math.floor((diffSec % 86400) / 3600);
         const mLeft = Math.floor((diffSec % 3600) / 60);
 
-        capsuleHeading.textContent = `Capítulo do ${nextM}º Mês · Em preparação...`;
-        capsuleCountdown.textContent = `Desbloqueia em ${formatShortDateBR(nextDate)} às 20h10 (faltam ${dLeft}d ${hLeft}h ${mLeft}m)`;
+        capsuleHeading.textContent = `${nextM}º Mês · Ainda é segredo...`;
+        capsuleCountdown.textContent = `Libera em ${formatShortDateBR(nextDate)} às 20h10 (faltam ${dLeft}d ${hLeft}h ${mLeft}m)`;
       }
       updateCounter();
       setInterval(updateCounter, 1000);
@@ -3038,6 +3050,17 @@
         lightboxImg.src = item.src;
         lightboxImg.alt = item.caption;
         lightboxCaption.textContent = `${item.caption} · ${item.backMessage}`;
+        lbPrev.style.display = "inline-flex";
+        lbNext.style.display = "inline-flex";
+        photoLightbox.classList.add("open");
+      }
+
+      function openSingleLightbox(src, title) {
+        lightboxImg.src = src;
+        lightboxImg.alt = title;
+        lightboxCaption.textContent = title;
+        lbPrev.style.display = "none";
+        lbNext.style.display = "none";
         photoLightbox.classList.add("open");
       }
 
@@ -3097,7 +3120,7 @@
         deckActiveSlot.innerHTML = "";
         const item = photoOrder[deckIndex];
         deckActiveSlot.appendChild(createPolaroidElement(item, deckIndex, true));
-        deckCounter.textContent = `Olhar ${deckIndex + 1} de ${photoOrder.length}`;
+        deckCounter.textContent = `Foto ${deckIndex + 1} de ${photoOrder.length}`;
       }
 
       function renderMural() {
@@ -3167,8 +3190,9 @@
 
       renderDeck();
 
-      // Raspadinha de Luz over Real Photo (foto-09.jpg)
+      // Raspadinha de Luz exclusiva para foto-08.jpg
       const scratchImg = document.getElementById("scratch-img");
+      const scratchZoomBtn = document.getElementById("scratch-zoom-btn");
       const scratchTitle = document.getElementById("scratch-title");
       const scratchText = document.getElementById("scratch-text");
       const scratchCaption = document.getElementById("scratch-caption");
@@ -3179,6 +3203,10 @@
       scratchTitle.textContent = CONFIG.scratchCard.secretTitle;
       scratchText.textContent = CONFIG.scratchCard.secretText;
       scratchCaption.textContent = CONFIG.scratchCard.caption;
+      scratchZoomBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openSingleLightbox(CONFIG.scratchCard.image, CONFIG.scratchCard.secretTitle);
+      });
 
       let scratchInitialized = false;
       let scratchRevealed = false;
@@ -3208,7 +3236,7 @@
         sctx.font = '700 13.5px "Inter", sans-serif';
         sctx.textAlign = "center";
         sctx.textBaseline = "middle";
-        sctx.fillText("Passe o dedo para revelar ✨", w / 2, h / 2);
+        sctx.fillText("Passa o dedo aqui pra revelar ✨", w / 2, h / 2);
         scratchInitialized = true;
       }
 
@@ -3235,6 +3263,7 @@
           if (sampled > 0 && cleared / sampled > 0.52) {
             scratchRevealed = true;
             scratchCanvas.classList.add("revealed");
+            scratchZoomBtn.style.display = "inline-flex";
             pupilPulseBoost = 0.8;
           }
         }
@@ -3278,6 +3307,17 @@
       let dodges = 0;
       let accepted = false;
       let noConvertedToYes = false;
+      let convertedTimestamp = 0;
+      const consumedPointerIds = new Set();
+
+      function clearConsumedPointer(e) {
+        const pid = e.pointerId;
+        setTimeout(() => {
+          consumedPointerIds.delete(pid);
+        }, 0);
+      }
+      window.addEventListener("pointerup", clearConsumedPointer);
+      window.addEventListener("pointercancel", clearConsumedPointer);
 
       function dodgeNoButton(e) {
         if (accepted || noConvertedToYes) return;
@@ -3285,7 +3325,8 @@
         dodges++;
         if (dodges >= CONFIG.proposal.noTexts.length) {
           noConvertedToYes = true;
-          btnNo.textContent = "Sim, te amo! ♥";
+          convertedTimestamp = performance.now();
+          btnNo.textContent = "Quero demais! ♥";
           btnNo.style.transform = "translate(0px, 0px)";
           btnNo.style.background = "linear-gradient(135deg, #ff2e88, #b51758)";
           btnNo.style.color = "#fff";
@@ -3304,18 +3345,57 @@
         btnNo.style.transform = `translate(${dx.toFixed(0)}px, ${dy.toFixed(0)}px)`;
       }
 
-      btnNo.addEventListener("pointerenter", dodgeNoButton);
+      function bindDiscreteTap(btn, onValidTap, extraGuard) {
+        let tapDown = null;
+        btn.addEventListener("pointerdown", (e) => {
+          if (extraGuard && !extraGuard(e)) {
+            tapDown = null;
+            return;
+          }
+          if (consumedPointerIds.has(e.pointerId)) {
+            tapDown = null;
+            return;
+          }
+          tapDown = { id: e.pointerId, t: performance.now(), x: e.clientX, y: e.clientY };
+        });
+        btn.addEventListener("pointerup", (e) => {
+          if (!tapDown || tapDown.id !== e.pointerId) return;
+          const heldMs = performance.now() - tapDown.t;
+          const dist = Math.hypot(e.clientX - tapDown.x, e.clientY - tapDown.y);
+          tapDown = null;
+          if (heldMs < 420 && dist < 18) {
+            onValidTap();
+          }
+        });
+        btn.addEventListener("pointercancel", () => {
+          tapDown = null;
+        });
+        btn.addEventListener("click", (e) => {
+          // Somente acessibilidade por teclado (Enter/Espaço); toque/mouse passa pelo filtro discreto acima
+          if (e.detail === 0) {
+            if (!extraGuard || extraGuard(e)) onValidTap();
+          } else {
+            e.preventDefault();
+          }
+        });
+      }
+
+      btnNo.addEventListener("pointerenter", (e) => {
+        if (e.pointerType === "mouse" && e.buttons === 0 && !noConvertedToYes) {
+          dodgeNoButton(e);
+        }
+      });
       btnNo.addEventListener("pointerdown", (e) => {
         if (noConvertedToYes) return;
+        if (consumedPointerIds.has(e.pointerId)) return;
+        consumedPointerIds.add(e.pointerId);
         dodgeNoButton(e);
       });
-      btnNo.addEventListener("click", (e) => {
-        if (!noConvertedToYes) {
-          dodgeNoButton(e);
-          return;
-        }
-        acceptProposal();
-      });
+      bindDiscreteTap(
+        btnNo,
+        acceptProposal,
+        () => noConvertedToYes && performance.now() - convertedTimestamp > 250
+      );
 
       function launchHeartConfetti() {
         confettiCanvas.width = window.innerWidth;
@@ -3366,7 +3446,7 @@
         pupilPulseBoost = 1.0;
       }
 
-      btnYes.addEventListener("click", acceptProposal);
+      bindDiscreteTap(btnYes, acceptProposal);
 
       // Start Hero Engine
       rebuildGrid();
