@@ -1336,6 +1336,15 @@
       color: var(--sakura);
     }
 
+    #trail-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 68;
+    }
+
     #confetti-canvas {
       position: fixed;
       inset: 0;
@@ -1566,6 +1575,7 @@
     </section>
   </main>
 
+  <canvas id="trail-canvas"></canvas>
   <canvas id="confetti-canvas"></canvas>
 
   <script>
@@ -1748,8 +1758,8 @@
           radioFilter.frequency.value = isTunedTo2010 ? 20000 : 1850;
 
           analyser = audioCtx.createAnalyser();
-          analyser.fftSize = 128;
-          analyser.smoothingTimeConstant = 0.8;
+          analyser.fftSize = 512;
+          analyser.smoothingTimeConstant = 0.45;
           freqData = new Uint8Array(analyser.frequencyBinCount);
 
           if (!mediaSourceAttached) {
@@ -1792,15 +1802,23 @@
         syncPlayerControls();
       });
 
-      function getAudioEnergy() {
+      function getAudioBands() {
         if (!analyser || !freqData || !audioCtx || audioCtx.state !== "running" || bgSong.paused || userMuted) {
-          return 0;
+          return { energy: 0, bass: 0, mid: 0, active: false };
         }
         analyser.getByteFrequencyData(freqData);
-        let sum = 0;
-        const bins = Math.min(18, freqData.length);
-        for (let i = 0; i < bins; i++) sum += freqData[i];
-        return sum / (bins * 255);
+        let bassSum = 0;
+        for (let i = 1; i <= 3 && i < freqData.length; i++) bassSum += freqData[i];
+        const bass = bassSum / (3 * 255);
+
+        let midSum = 0;
+        const midEnd = Math.min(14, freqData.length - 1);
+        const midCount = Math.max(1, midEnd - 4 + 1);
+        for (let i = 4; i <= midEnd; i++) midSum += freqData[i];
+        const mid = midSum / (midCount * 255);
+
+        const energy = clamp(bass * 0.65 + mid * 0.35, 0, 1);
+        return { energy, bass, mid, active: (bass + mid) > 0.01 };
       }
 
       // =========================================================================
@@ -2226,11 +2244,18 @@
         initRisingHearts();
       }
 
-      // Touch & Hold Physics on Heart
-      const BASE_BPM = 72;
+      // Touch & Hold Physics on Heart + Pupila BPM Rhythm Engine
+      const PUPILA_BPM = 88.90;
+      const PUPILA_OFFSET = 0.377;
+      const BASE_BPM = PUPILA_BPM;
       let isOpened = false;
       let introOpenedAt = performance.now();
-      let beatPhase = 0;
+      let fallbackBeat = 0;
+      let excitementFlutter = 0;
+      let lastBeatFloor = -1;
+      let lastWaveTime = -10;
+      let bassAvg = 0;
+      let livePunch = 0;
       let excitement = 0;
       let holdCharge = 0;
       let isHolding = false;
@@ -2363,13 +2388,10 @@
         lastFrameMs = nowMs;
 
         const t = isOpened ? (nowMs - introOpenedAt) / 1000 : 0;
-        const audioEnergy = getAudioEnergy();
+        const bands = getAudioBands();
+        const audioEnergy = bands.energy;
 
         excitement = Math.max(0, excitement - 0.20 * dt);
-        const currentBpm = BASE_BPM + excitement * 58;
-        const prevFloor = Math.floor(beatPhase);
-        beatPhase += dt * (currentBpm / 60);
-        const curFloor = Math.floor(beatPhase);
 
         if (isHolding && !movedTooMuch && nowMs - holdDownTime > 220) {
           holdCharge = Math.min(1, holdCharge + dt * 0.95);
@@ -2392,14 +2414,50 @@
           }
         }
 
-        const p = beatPhase - curFloor;
-        const lub = Math.exp(-Math.pow((p - 0.14) / 0.065, 2));
-        const dub = 0.65 * Math.exp(-Math.pow((p - 0.30) / 0.075, 2));
-        const beat = clamp(lub + dub, 0, 1);
-        const beatScale = 1.0 + (0.055 + excitement * 0.03 + holdCharge * 0.06 + audioEnergy * 0.035) * beat;
+        // Dual-Lock Music Beat Engine: synced to Pupila's 88.90 BPM + Web Audio bass transients
+        let transient = 0;
+        if (bands.active) {
+          bassAvg = bassAvg * 0.88 + bands.bass * 0.12;
+          transient = Math.max(0, (bands.bass - bassAvg * 1.08) * 2.8);
+          livePunch = Math.max(transient, livePunch * Math.exp(-dt * 14));
+        } else {
+          bassAvg *= 0.92;
+          livePunch *= Math.exp(-dt * 10);
+        }
 
-        if (isOpened && t >= 5.2 && ((p >= 0.14 && (beatPhase - dt * (currentBpm / 60)) - prevFloor < 0.14) || curFloor > prevFloor && p >= 0.14)) {
-          extraWaves.push({ born: t, amp: 0.85 + excitement * 0.35 + audioEnergy * 0.2, gold: false });
+        let activeBeat = 0;
+        let dynamics = 0.78;
+        const songPlaying = !bgSong.paused && !userMuted && bgSong.currentTime > 0.05;
+
+        if (songPlaying) {
+          const songBeat = Math.max(0, (bgSong.currentTime - PUPILA_OFFSET) * (PUPILA_BPM / 60));
+          excitementFlutter += dt * excitement * 1.35;
+          activeBeat = songBeat + excitementFlutter;
+          if (bands.active) {
+            dynamics = clamp(0.36 + (bands.bass * 1.45 + bands.mid * 0.95) * 1.35, 0.36, 1.0);
+          } else {
+            dynamics = bgSong.currentTime < 14.8 ? 0.48 : 0.95;
+          }
+        } else {
+          fallbackBeat += dt * ((PUPILA_BPM + excitement * 55) / 60);
+          activeBeat = fallbackBeat;
+          dynamics = 0.72;
+        }
+
+        const curFloor = Math.floor(activeBeat);
+        const p = activeBeat - curFloor;
+        const downbeat = Math.exp(-Math.pow((p - 0.06) / 0.085, 2));
+        const rebound = 0.38 * Math.exp(-Math.pow((p - 0.50) / 0.09, 2));
+        const beat = clamp((Math.max(downbeat, rebound) * 0.78 + livePunch * 0.55) * dynamics, 0, 1);
+        const beatScale = 1.0 + (0.062 + excitement * 0.03 + holdCharge * 0.06) * beat;
+
+        const beatTicked = curFloor !== lastBeatFloor;
+        const transientHit = transient > 0.38 && t - lastWaveTime > 0.28;
+        if (beatTicked) lastBeatFloor = curFloor;
+
+        if (isOpened && t >= 5.2 && (beatTicked || transientHit) && t - lastWaveTime > 0.26) {
+          extraWaves.push({ born: t, amp: 0.48 + 0.52 * dynamics + excitement * 0.35, gold: false });
+          lastWaveTime = t;
         }
         while (extraWaves.length > 0 && t - extraWaves[0].born > 2.6) {
           extraWaves.shift();
@@ -3448,10 +3506,161 @@
 
       bindDiscreteTap(btnYes, acceptProposal);
 
+      // =========================================================================
+      // RASTRO CONTÍNUO DE CORAÇÕES AO DESLIZAR O DEDO PELA TELA
+      // =========================================================================
+      const trailCanvas = document.getElementById("trail-canvas");
+      const tctx = trailCanvas.getContext("2d");
+      const trailHearts = [];
+      const activeSlidePts = new Map();
+      let trailRafId = 0;
+      let lastTrailMs = performance.now();
+
+      function syncTrailCanvasSize() {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        if (trailCanvas.width !== w || trailCanvas.height !== h) {
+          trailCanvas.width = w;
+          trailCanvas.height = h;
+        }
+      }
+      syncTrailCanvasSize();
+
+      function renderTrail(nowMs) {
+        syncTrailCanvasSize();
+        const dt = Math.min(0.05, Math.max(0.001, (nowMs - lastTrailMs) / 1000));
+        lastTrailMs = nowMs;
+
+        tctx.clearRect(0, 0, trailCanvas.width, trailCanvas.height);
+
+        for (let i = trailHearts.length - 1; i >= 0; i--) {
+          const h = trailHearts[i];
+          h.x += (h.vx + Math.sin(nowMs * 0.005 + h.sway) * 14) * dt;
+          h.y += h.vy * dt;
+          h.vy -= 14 * dt;
+          h.life -= dt / h.maxLife;
+          if (h.life <= 0) {
+            trailHearts.splice(i, 1);
+            continue;
+          }
+          const alpha = clamp(h.life * 1.15, 0, 1);
+          tctx.save();
+          tctx.globalAlpha = alpha;
+          tctx.fillStyle = h.color;
+          tctx.shadowColor = h.color;
+          tctx.shadowBlur = 10;
+          tctx.font = `${h.size}px sans-serif`;
+          tctx.textAlign = "center";
+          tctx.textBaseline = "middle";
+          tctx.fillText(h.ch, h.x, h.y);
+          tctx.restore();
+        }
+
+        if (trailHearts.length > 0) {
+          trailRafId = requestAnimationFrame(renderTrail);
+        } else {
+          trailRafId = 0;
+        }
+      }
+
+      function spawnTrailHeart(clientX, clientY, count = 2) {
+        if (!isOpened) return;
+        const glyphs = ["♥", "♥", "♡", "✦"];
+        const colors = ["#ff2e88", "#ff8ec2", "#ffd494", "#fff4f9"];
+
+        for (let i = 0; i < count; i++) {
+          if (trailHearts.length >= 160) trailHearts.shift();
+          trailHearts.push({
+            x: clientX + (Math.random() - 0.5) * 20,
+            y: clientY + (Math.random() - 0.5) * 20,
+            vx: (Math.random() - 0.5) * 26,
+            vy: -32 - Math.random() * 44,
+            sway: Math.random() * Math.PI * 2,
+            size: 11 + Math.random() * 7,
+            life: 1.0,
+            maxLife: 0.9 + Math.random() * 0.3,
+            ch: glyphs[Math.floor(Math.random() * glyphs.length)],
+            color: colors[Math.floor(Math.random() * colors.length)]
+          });
+        }
+
+        // Also sparkle ASCII glyphs on the Hero heart when sliding over it
+        if (isHeroVisible) {
+          const rect = canvas.getBoundingClientRect();
+          if (clientY >= rect.top && clientY <= rect.bottom) {
+            spawnTouchHearts(clientX, clientY, 2, false);
+          }
+        }
+
+        if (!trailRafId) {
+          lastTrailMs = performance.now();
+          trailRafId = requestAnimationFrame(renderTrail);
+        }
+      }
+
+      function handleSlidePoint(key, clientX, clientY) {
+        const now = performance.now();
+        const prev = activeSlidePts.get(key);
+        if (!prev) {
+          activeSlidePts.set(key, { x: clientX, y: clientY, t: now });
+          spawnTrailHeart(clientX, clientY, 2);
+          return;
+        }
+        const dist = Math.hypot(clientX - prev.x, clientY - prev.y);
+        if (dist >= 10 || now - prev.t >= 28) {
+          activeSlidePts.set(key, { x: clientX, y: clientY, t: now });
+          spawnTrailHeart(clientX, clientY, 2);
+        }
+      }
+
+      // Passive touch listeners keep firing even during native vertical scrolling on mobile
+      window.addEventListener("touchstart", (e) => {
+        for (let i = 0; i < e.touches.length; i++) {
+          const tch = e.touches[i];
+          activeSlidePts.set(`t_${tch.identifier}`, { x: tch.clientX, y: tch.clientY, t: performance.now() });
+          spawnTrailHeart(tch.clientX, tch.clientY, 2);
+        }
+      }, { passive: true });
+
+      window.addEventListener("touchmove", (e) => {
+        for (let i = 0; i < e.touches.length; i++) {
+          const tch = e.touches[i];
+          handleSlidePoint(`t_${tch.identifier}`, tch.clientX, tch.clientY);
+        }
+      }, { passive: true });
+
+      window.addEventListener("touchend", (e) => {
+        for (let i = 0; i < e.changedTouches.length; i++) {
+          activeSlidePts.delete(`t_${e.changedTouches[i].identifier}`);
+        }
+      }, { passive: true });
+
+      window.addEventListener("touchcancel", (e) => {
+        for (let i = 0; i < e.changedTouches.length; i++) {
+          activeSlidePts.delete(`t_${e.changedTouches[i].identifier}`);
+        }
+      }, { passive: true });
+
+      // Mouse drag support on desktop
+      window.addEventListener("pointermove", (e) => {
+        if (e.pointerType !== "touch" && e.buttons > 0) {
+          handleSlidePoint(`p_${e.pointerId}`, e.clientX, e.clientY);
+        }
+      }, { passive: true });
+
+      window.addEventListener("pointerup", (e) => {
+        activeSlidePts.delete(`p_${e.pointerId}`);
+      }, { passive: true });
+
+      window.addEventListener("pointercancel", (e) => {
+        activeSlidePts.delete(`p_${e.pointerId}`);
+      }, { passive: true });
+
       // Start Hero Engine
       rebuildGrid();
       window.addEventListener("resize", () => {
         rebuildGrid();
+        syncTrailCanvasSize();
         if (!scratchRevealed) initScratchFoil();
       });
       rafId = requestAnimationFrame(renderHero);
