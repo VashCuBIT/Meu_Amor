@@ -8,11 +8,17 @@
   <meta property="og:description" content="Uma surpresa feita com carinho ao som de Pupila ♥" />
   <meta property="og:type" content="website" />
   <meta name="theme-color" content="#06020a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Meu Amor" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
   <link
     rel="icon"
     type="image/svg+xml"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='50%25' cy='40%25' r='60%25'%3E%3Cstop offset='0%25' stop-color='%23fff4f9'/%3E%3Cstop offset='45%25' stop-color='%23ff2e88'/%3E%3Cstop offset='100%25' stop-color='%233b0926'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%2306020a'/%3E%3Cpath d='M32 52S11 38.6 11 23.2C11 16 16.6 11 23.2 11c4 0 7.4 2 8.8 5 1.4-3 4.8-5 8.8-5C47.4 11 53 16 53 23.2 53 38.6 32 52 32 52Z' fill='url(%23g)'/%3E%3C/svg%3E"
   />
+  <link rel="stylesheet" href="css/hub.css" />
   <style>
     :root {
       --bg: #06020a;
@@ -1563,7 +1569,52 @@
     }
   </style>
 </head>
-<body>
+<body class="auth-locked">
+  <!-- Full-Screen Private Login Gate -->
+  <div id="auth-gate" class="auth-gate" role="dialog" aria-modal="true" aria-label="Acesso privado do casal">
+    <div class="auth-card">
+      <div class="auth-emblem">♥</div>
+      <div id="auth-login-step">
+        <h1 class="auth-title">Nosso cantinho ♥</h1>
+        <p class="auth-sub">Área privada feita só pra nós dois. Entre com sua conta pra abrir.</p>
+        <form id="auth-login-form" class="auth-form">
+          <label class="hub-label">
+            E-mail
+            <input id="auth-email" class="hub-input" type="email" autocomplete="email" required placeholder="seu@email.com" />
+          </label>
+          <label class="hub-label">
+            Senha
+            <input id="auth-password" class="hub-input" type="password" autocomplete="current-password" required placeholder="••••••••" />
+          </label>
+          <div id="auth-error" class="auth-error" aria-live="polite"></div>
+          <button id="auth-submit-btn" class="hub-btn-primary" type="submit">Entrar no nosso cantinho ♥</button>
+        </form>
+      </div>
+
+      <div id="auth-claim-step" style="display:none;">
+        <h1 class="auth-title">Quem é você? ♥</h1>
+        <p class="auth-sub">Só na primeira vez neste celular: escolhe o seu perfil pra gente identificar seus sinais e presentes.</p>
+        <div class="partner-pick-grid">
+          <button class="partner-pick-btn selected" data-claim-partner="ela" type="button">
+            <span>Ela ♥</span>
+            <span class="sub">Minha namorada</span>
+          </button>
+          <button class="partner-pick-btn" data-claim-partner="ele" type="button">
+            <span>Ele ♥</span>
+            <span class="sub">Seu namorado</span>
+          </button>
+        </div>
+        <label class="hub-label" style="text-align:left;margin-bottom:10px;">
+          Como quer aparecer aqui
+          <input id="claim-display-name" class="hub-input" type="text" maxlength="24" placeholder="Ex: Meu Amor" />
+        </label>
+        <div id="claim-error" class="auth-error" aria-live="polite"></div>
+        <button id="auth-claim-btn" class="hub-btn-primary" type="button" style="width:100%;">Confirmar perfil ♥</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="saudade-live-banner" class="saudade-live-banner" aria-live="polite"></div>
   <audio id="bg-song" src="assets/musica/pupila.mp3" loop preload="auto" playsinline></audio>
   <button id="btn-mute" class="btn-mute" type="button" aria-label="Alternar música" title="Alternar som">♪</button>
   <div id="test-mode-pill" class="test-mode-pill">Modo teste ♥</div>
@@ -1578,6 +1629,8 @@
     <button id="intro-open-btn" class="intro-open-btn" type="button">Toque para abrir ♥</button>
   </div>
 
+  <div id="app-shell">
+    <div id="tab-nos" class="app-tab-panel active">
   <!-- Section 1: Interactive Fullscreen ASCII Heart -->
   <section id="hero-section" aria-label="Coração interativo">
     <canvas id="stage"></canvas>
@@ -1818,6 +1871,383 @@
       <article id="final-letter" class="final-letter" aria-live="polite"></article>
     </section>
   </main>
+    </div>
+
+    <!-- Tab 2: Encontros -->
+    <div id="tab-encontros" class="app-tab-panel">
+      <div class="hub-container">
+        <section id="encontros-hero-card" class="glass-section" aria-label="Contagem regressiva do encontro"></section>
+
+        <section id="encontros-checklists-card" class="glass-section" aria-label="Listas compartilhadas do encontro" style="display:none;">
+          <div class="section-eyebrow">✦ Organizando juntos</div>
+          <h2 class="section-title" style="margin-bottom:14px;">Planos &amp; Mala do encontro</h2>
+          <div class="checklists-grid">
+            <div class="checklist-box">
+              <h3>📍 Planos juntos</h3>
+              <form id="form-add-plano" class="checklist-add-row">
+                <input id="input-add-plano" class="hub-input" type="text" placeholder="Ex: Jantar no lugar..." required />
+                <button class="hub-btn-primary" type="submit" style="padding:10px 16px;">+</button>
+              </form>
+              <div id="list-planos" class="checklist-items"></div>
+            </div>
+            <div class="checklist-box">
+              <h3>🧳 Mala &amp; Logística</h3>
+              <form id="form-add-mala" class="checklist-add-row">
+                <input id="input-add-mala" class="hub-input" type="text" placeholder="Ex: Carregador, presente..." required />
+                <button class="hub-btn-primary" type="submit" style="padding:10px 16px;">+</button>
+              </form>
+              <div id="list-mala" class="checklist-items"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="glass-section" aria-label="Histórico de encontros">
+          <div class="hub-header-row">
+            <div>
+              <div class="section-eyebrow">♥ Nossos momentos presenciais</div>
+              <h2 class="section-title" style="margin-bottom:4px;">Histórico de encontros</h2>
+            </div>
+            <span id="meetups-history-stats" class="hub-pill-badge gold">0 encontros vividos</span>
+          </div>
+          <div id="meetups-history-list" class="meetup-history-list"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Tab 3: Medidas -->
+    <div id="tab-medidas" class="app-tab-panel">
+      <div class="hub-container">
+        <section class="glass-section" aria-label="Manequim de medidas">
+          <div class="hub-header-row">
+            <div>
+              <div class="section-eyebrow">👗 Manequim &amp; Estilo</div>
+              <h2 class="section-title" style="margin-bottom:4px;">Nossas medidas</h2>
+              <div id="medidas-updated-at" style="font-size:12px;color:rgba(255,212,232,0.72);"></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <div class="partner-switch" role="tablist" aria-label="Selecionar pessoa">
+                <button id="switch-med-ela" class="partner-switch-btn active" type="button">Dela</button>
+                <button id="switch-med-ele" class="partner-switch-btn" type="button">Dele</button>
+              </div>
+              <button id="btn-edit-all-medidas" class="hub-btn-ghost" type="button">✏️ Editar tudo</button>
+            </div>
+          </div>
+
+          <div class="mannequin-layout">
+            <div class="mannequin-stage">
+              <div id="mannequin-svg-wrap" style="width:100%;height:100%;"></div>
+              <button class="mannequin-pin left-label" data-pin="ombros" data-label="Ombros" style="top:24%;left:41%;" type="button">1</button>
+              <button class="mannequin-pin active" data-pin="topo" data-label="Blusa" style="top:32%;left:55%;" type="button">2</button>
+              <button class="mannequin-pin" data-pin="cintura" data-label="Cintura" style="top:45%;left:53%;" type="button">3</button>
+              <button class="mannequin-pin left-label" data-pin="quadril" data-label="Quadril" style="top:57%;left:42%;" type="button">4</button>
+              <button class="mannequin-pin left-label" data-pin="pulso" data-label="Pulso / Anel" style="top:42%;left:34%;" type="button">5</button>
+              <button class="mannequin-pin" data-pin="calcado" data-label="Calçado" style="top:87%;left:44%;" type="button">6</button>
+            </div>
+
+            <div>
+              <div id="mannequin-callout" class="mannequin-callout"></div>
+              <div style="font-size:12px;color:rgba(255,212,232,0.72);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.08em;">Guia rápido de compras</div>
+              <div id="sizes-quick-grid" class="sizes-quick-grid"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="glass-section" aria-label="Estilo e preferências">
+          <div class="section-eyebrow">✦ Pra acertar no presente</div>
+          <h2 class="section-title" style="margin-bottom:14px;">Preferências &amp; Gostos</h2>
+          <div id="style-notes-grid" class="style-notes-grid"></div>
+        </section>
+
+        <section class="glass-section" aria-label="Lista de desejos">
+          <div class="section-eyebrow">♥ Wishlist</div>
+          <h2 class="section-title" style="margin-bottom:6px;">Ideias do que gostaria de ganhar</h2>
+          <p class="section-sub" style="margin-bottom:14px;">Vale colocar links de roupas, acessórios, livros ou mimos.</p>
+          <form id="wishlist-form" class="hub-form-grid" style="margin-bottom:14px;">
+            <input id="wish-title-in" class="hub-input" type="text" placeholder="O que você queria..." required />
+            <input id="wish-link-in" class="hub-input" type="url" placeholder="Link opcional (https://...)" />
+            <input id="wish-note-in" class="hub-input hub-form-full" type="text" placeholder="Cor, tamanho ou detalhe (opcional)" />
+            <div class="hub-form-full" style="display:flex;justify-content:flex-end;">
+              <button class="hub-btn-primary" type="submit">+ Adicionar à wishlist</button>
+            </div>
+          </form>
+          <div id="wishlist-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Tab 4: A a Z Showcase -->
+    <div id="tab-az" class="app-tab-panel">
+      <div class="hub-container">
+        <section class="glass-section" aria-label="Desafio dos presentes de A a Z">
+          <div class="hub-header-row">
+            <div>
+              <div class="section-eyebrow">🎁 Nosso desafio</div>
+              <h2 class="section-title" style="margin-bottom:4px;">Presentes de A a Z</h2>
+              <div id="az-stats-by-partner" style="font-size:12.5px;color:rgba(255,212,232,0.76);">Ele deu: 0 · Ela deu: 0</div>
+            </div>
+            <span id="az-progress-label" class="hub-pill-badge gold">0 / 26 letras completas</span>
+          </div>
+          <div class="az-progress-track">
+            <div id="az-progress-fill" class="az-progress-fill"></div>
+          </div>
+          <div class="az-filter-row">
+            <button class="tab-pill active" data-az-filter="all" type="button">Todas (26)</button>
+            <button class="tab-pill" data-az-filter="done" type="button">Já dados</button>
+            <button class="tab-pill" data-az-filter="pending" type="button">Faltam</button>
+            <button class="tab-pill" data-az-filter="ele" type="button">Ele deu</button>
+            <button class="tab-pill" data-az-filter="ela" type="button">Ela deu</button>
+          </div>
+        </section>
+
+        <section class="glass-section" aria-label="Vitrine das letras">
+          <div id="az-grid" class="az-grid"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigation Bar & Saudade Floating Button -->
+  <nav id="app-nav" class="app-nav" aria-label="Navegação do aplicativo">
+    <button class="nav-tab-btn active" data-tab="nos" type="button"><span class="nav-ico">♥</span><span>Nós</span></button>
+    <button class="nav-tab-btn" data-tab="encontros" type="button"><span class="nav-ico">✈️</span><span>Encontros</span></button>
+    <button class="nav-tab-btn" data-tab="medidas" type="button"><span class="nav-ico">👗</span><span>Medidas</span></button>
+    <button class="nav-tab-btn" data-tab="az" type="button"><span class="nav-ico">🎁</span><span>A a Z</span></button>
+    <button id="btn-account-menu" class="nav-account-btn" type="button" title="Conta e App" aria-label="Conta e configurações">⚙</button>
+  </nav>
+
+  <button id="saudade-fab" class="saudade-fab" type="button">♥ Tô com Saudade</button>
+
+  <!-- Saudade Drawer / Modal -->
+  <div id="saudade-sheet" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Enviar sinal de carinho">
+    <div class="hub-modal-card">
+      <div class="hub-modal-head">
+        <div>
+          <h2 class="hub-modal-title">Mandar carinho agora ♥</h2>
+          <div id="ping-today-count" style="font-size:12px;color:#ffd494;margin-top:2px;">0 sinais hoje</div>
+        </div>
+        <button id="saudade-close-btn" class="hub-btn-ghost" type="button">Fechar</button>
+      </div>
+      <div class="saudade-preset-grid">
+        <button class="saudade-preset-btn" data-ping-kind="saudade" type="button">♥ Tô com saudade</button>
+        <button class="saudade-preset-btn" data-ping-kind="pensei" type="button">✨ Pensei em você</button>
+        <button class="saudade-preset-btn" data-ping-kind="abraco" type="button">🫂 Quero um abraço</button>
+        <button class="saudade-preset-btn" data-ping-kind="te_amo" type="button">💗 Te amo muito</button>
+      </div>
+      <form id="saudade-custom-form" class="checklist-add-row">
+        <input id="saudade-custom-input" class="hub-input" type="text" maxlength="140" placeholder="Ou escreve um recadinho rápido..." />
+        <button class="hub-btn-primary" type="submit">Enviar</button>
+      </form>
+      <div style="font-size:12px;color:rgba(255,212,232,0.72);margin-top:12px;">Últimos sinais</div>
+      <div id="ping-history-list" class="ping-history-list"></div>
+    </div>
+  </div>
+
+  <!-- Meetup Modal -->
+  <div id="meetup-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="meetup-modal-title">
+    <div class="hub-modal-card">
+      <div class="hub-modal-head">
+        <h2 id="meetup-modal-title" class="hub-modal-title">Encontro ♥</h2>
+        <button id="meetup-close-btn" class="hub-btn-ghost" type="button">Fechar</button>
+      </div>
+      <form id="meetup-form" class="hub-form-grid">
+        <input id="meetup-id" type="hidden" />
+        <label class="hub-label hub-form-full">
+          Nome do encontro
+          <input id="meetup-title-in" class="hub-input" type="text" required placeholder="Ex: Fim de semana juntos ♥" />
+        </label>
+        <label class="hub-label">
+          Data de chegada
+          <input id="meetup-start-in" class="hub-input" type="date" required />
+        </label>
+        <label class="hub-label">
+          Data de volta (opcional)
+          <input id="meetup-end-in" class="hub-input" type="date" />
+        </label>
+        <label class="hub-label">
+          Cidade
+          <input id="meetup-city-in" class="hub-input" type="text" placeholder="Ex: São Paulo" />
+        </label>
+        <label class="hub-label">
+          Quem viaja?
+          <select id="meetup-traveler-in" class="hub-select">
+            <option value="nos">Nós dois</option>
+            <option value="ele">Ele vai até ela</option>
+            <option value="ela">Ela vai até ele</option>
+          </select>
+        </label>
+        <label class="hub-label hub-form-full">
+          Anotações / horários
+          <textarea id="meetup-notes-in" class="hub-textarea" placeholder="Horário de voo, ideias especiais..."></textarea>
+        </label>
+        <div class="hub-modal-actions hub-form-full">
+          <button id="meetup-delete-btn" class="hub-btn-danger" type="button" style="display:none;margin-right:auto;">Excluir</button>
+          <button class="hub-btn-primary" type="submit">Salvar encontro ♥</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Measurements Modal -->
+  <div id="measure-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="measure-modal-title">
+    <div class="hub-modal-card">
+      <div class="hub-modal-head">
+        <h2 id="measure-modal-title" class="hub-modal-title">Editar medidas ♥</h2>
+        <button id="measure-close-btn" class="hub-btn-ghost" type="button">Fechar</button>
+      </div>
+      <form id="measure-form" class="hub-form-grid">
+        <label class="hub-label hub-form-full">
+          Nome / Apelido
+          <input id="med-display-name" class="hub-input" type="text" />
+        </label>
+        <label class="hub-label">
+          Blusa / Camiseta
+          <input id="med-top-size" class="hub-input" type="text" placeholder="Ex: P, M, 38" />
+        </label>
+        <label class="hub-label">
+          Casaco / Jaqueta
+          <input id="med-jacket-size" class="hub-input" type="text" placeholder="Ex: P, M, G" />
+        </label>
+        <label class="hub-label">
+          Calça / Short
+          <input id="med-bottom-size" class="hub-input" type="text" placeholder="Ex: 36, 40" />
+        </label>
+        <label class="hub-label">
+          Vestido / Camisa social
+          <input id="med-dress-size" class="hub-input" type="text" placeholder="Ex: P, 38, M" />
+        </label>
+        <label class="hub-label">
+          Calçado (nº)
+          <input id="med-shoe-size" class="hub-input" type="text" placeholder="Ex: 36, 41" />
+        </label>
+        <label class="hub-label">
+          Anel / Aliança
+          <input id="med-ring-size" class="hub-input" type="text" placeholder="Ex: 14, 19" />
+        </label>
+        <label class="hub-label hub-form-full">
+          Obs. do calçado
+          <input id="med-shoe-notes" class="hub-input" type="text" placeholder="Ex: Forma pequena, prefere 37 em bota..." />
+        </label>
+        <label class="hub-label">
+          Altura (cm)
+          <input id="med-height-cm" class="hub-input" type="number" placeholder="165" />
+        </label>
+        <label class="hub-label">
+          Ombros (cm)
+          <input id="med-shoulder-cm" class="hub-input" type="number" />
+        </label>
+        <label class="hub-label">
+          Busto / Tórax (cm)
+          <input id="med-bust-cm" class="hub-input" type="number" />
+        </label>
+        <label class="hub-label">
+          Cintura (cm)
+          <input id="med-waist-cm" class="hub-input" type="number" />
+        </label>
+        <label class="hub-label">
+          Quadril (cm)
+          <input id="med-hip-cm" class="hub-input" type="number" />
+        </label>
+        <label class="hub-label">
+          Pulso (cm)
+          <input id="med-wrist-cm" class="hub-input" type="number" step="0.5" />
+        </label>
+        <label class="hub-label">
+          Pé (cm)
+          <input id="med-foot-cm" class="hub-input" type="number" step="0.5" />
+        </label>
+        <label class="hub-label">
+          Metal favorito (joias)
+          <input id="med-metal" class="hub-input" type="text" placeholder="Prata, Ouro, Rosé..." />
+        </label>
+        <label class="hub-label hub-form-full">
+          Cores que ama
+          <input id="med-fav-colors" class="hub-input" type="text" />
+        </label>
+        <label class="hub-label hub-form-full">
+          Cores que evita
+          <input id="med-avoid-colors" class="hub-input" type="text" />
+        </label>
+        <label class="hub-label hub-form-full">
+          Perfumes favoritos
+          <input id="med-perfumes" class="hub-input" type="text" />
+        </label>
+        <label class="hub-label hub-form-full">
+          Marcas / Lojas preferidas
+          <input id="med-brands" class="hub-input" type="text" />
+        </label>
+        <label class="hub-label hub-form-full">
+          Observações extras / alergias
+          <textarea id="med-extra" class="hub-textarea"></textarea>
+        </label>
+        <div class="hub-modal-actions hub-form-full">
+          <button class="hub-btn-primary" type="submit">Salvar medidas ♥</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- A-Z Gift Modal -->
+  <div id="az-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="az-modal-title">
+    <div class="hub-modal-card">
+      <div class="hub-modal-head">
+        <h2 id="az-modal-title" class="hub-modal-title">Letra A ♥</h2>
+        <button id="az-close-btn" class="hub-btn-ghost" type="button">Fechar</button>
+      </div>
+      <form id="az-form" class="hub-form-grid">
+        <label class="hub-label hub-form-full">
+          Qual foi o presente?
+          <input id="az-gift-name" class="hub-input" type="text" required placeholder="Ex: Anel, Chocolate, Livro..." />
+        </label>
+        <label class="hub-label">
+          Quem deu?
+          <select id="az-given-by" class="hub-select">
+            <option value="ele">Ele deu</option>
+            <option value="ela">Ela deu</option>
+          </select>
+        </label>
+        <label class="hub-label">
+          Data
+          <input id="az-given-date" class="hub-input" type="date" />
+        </label>
+        <label class="hub-label hub-form-full">
+          Foto do presente
+          <input id="az-photo-input" class="hub-input" type="file" accept="image/*" />
+          <img id="az-photo-preview" class="az-preview-img" alt="Prévia da foto do presente" />
+          <div>
+            <button id="az-remove-photo-btn" class="hub-btn-danger" type="button" style="display:none;margin-top:8px;">Remover foto</button>
+          </div>
+        </label>
+        <label class="hub-label hub-form-full">
+          Memória / recadinho desse presente
+          <textarea id="az-memory-note" class="hub-textarea" placeholder="Como foi entregar ou abrir esse presente..."></textarea>
+        </label>
+        <div class="hub-modal-actions hub-form-full">
+          <button id="az-reset-letter-btn" class="hub-btn-danger" type="button" style="display:none;margin-right:auto;">Limpar letra</button>
+          <button id="az-save-btn" class="hub-btn-primary" type="submit">Salvar presente ♥</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Account & PWA Settings Modal -->
+  <div id="account-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Conta e aplicativo">
+    <div class="hub-modal-card" style="max-width:400px;">
+      <div class="hub-modal-head">
+        <h2 class="hub-modal-title">Nosso App ♥</h2>
+        <button id="btn-account-close" class="hub-btn-ghost" type="button">Fechar</button>
+      </div>
+      <p style="font-size:14px;margin:0 0 12px;color:rgba(255,212,232,0.86);">
+        Conectado como: <strong id="account-who-label" style="color:#ffd494;">—</strong>
+      </p>
+      <p style="font-size:12.5px;line-height:1.5;margin:0 0 16px;color:rgba(255,212,232,0.72);">
+        Dica no iPhone: toque em <strong>Compartilhar → Adicionar à Tela de Início</strong> pra usar em tela cheia como aplicativo!
+      </p>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <button id="btn-pwa-install" class="hub-btn-primary" type="button" style="display:none;">📲 Instalar App no Celular</button>
+        <button id="btn-signout" class="hub-btn-danger" type="button">Sair desta conta</button>
+      </div>
+    </div>
+  </div>
 
   <canvas id="trail-canvas"></canvas>
   <canvas id="confetti-canvas"></canvas>
@@ -4723,6 +5153,13 @@
         activeSlidePts.delete(`p_${e.pointerId}`);
       }, { passive: true });
 
+      // Expose core helpers for Couple Hub tabs (Live banner confetti + hero canvas rebuild)
+      window.__MEU_AMOR_CORE__ = {
+        launchHeartConfetti,
+        rebuildGrid,
+        getIsOpened: () => isOpened
+      };
+
       // Start Hero Engine
       rebuildGrid();
       if (unlockedMonth >= 5) {
@@ -4735,6 +5172,17 @@
       });
       rafId = requestAnimationFrame(renderHero);
     })();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/app-hub.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
