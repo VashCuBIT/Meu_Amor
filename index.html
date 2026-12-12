@@ -289,6 +289,22 @@
     .star-tr { top: 12%; right: 6%; animation-delay: 0.9s; }
     .star-bl { bottom: 16%; left: 6%; animation-delay: 1.8s; }
     .star-br { bottom: 16%; right: 6%; animation-delay: 2.7s; }
+    .star-m5 {
+      top: 62px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-color: rgba(255, 212, 148, 0.72);
+      color: #fff3da;
+      box-shadow: 0 0 22px rgba(255, 212, 148, 0.35);
+      white-space: nowrap;
+      animation-delay: 0.4s;
+    }
+    .star-m5 .star-glyph {
+      color: var(--gold);
+    }
+    .star-m5:hover {
+      transform: translateX(-50%) scale(1.07);
+    }
 
     @media (max-width: 560px) {
       .hero-hint {
@@ -303,6 +319,7 @@
       .star-tr { top: 12.5%; right: 4%; }
       .star-bl { bottom: 15%; left: 4%; }
       .star-br { bottom: 15%; right: 4%; }
+      .star-m5 { top: 68px; }
     }
 
     @keyframes star-float {
@@ -1353,11 +1370,204 @@
       pointer-events: none;
       z-index: 70;
     }
+
+    /* Test mode indicator & Live Turnover Toast */
+    .test-mode-pill {
+      display: none;
+      position: fixed;
+      top: max(14px, env(safe-area-inset-top));
+      left: max(14px, env(safe-area-inset-left));
+      z-index: 56;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 212, 148, 0.18);
+      border: 1px solid rgba(255, 212, 148, 0.5);
+      color: var(--gold);
+      font-family: var(--mono);
+      font-size: 10.5px;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .turnover-toast {
+      position: fixed;
+      top: max(56px, calc(env(safe-area-inset-top) + 42px));
+      left: 50%;
+      transform: translate(-50%, -14px);
+      z-index: 58;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(58, 12, 48, 0.94), rgba(22, 5, 24, 0.96));
+      border: 1px solid rgba(255, 212, 148, 0.65);
+      color: #fff4f9;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 32px rgba(255, 46, 136, 0.35), 0 0 24px rgba(255, 212, 148, 0.25);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease, transform 0.4s ease;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .turnover-toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+      pointer-events: auto;
+    }
+
+    .turnover-toast-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 212, 148, 0.6);
+      background: rgba(255, 212, 148, 0.2);
+      color: var(--gold);
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Chapter Tabs & Placeholder */
+    .chapter-tabs {
+      display: none;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .month5-empty-card {
+      padding: 36px 22px;
+      border-radius: 18px;
+      border: 1px dashed rgba(255, 212, 148, 0.38);
+      background: rgba(28, 7, 32, 0.56);
+      text-align: center;
+      color: rgba(255, 224, 240, 0.9);
+      font-size: 14.5px;
+      line-height: 1.65;
+    }
+
+    /* Month 5 Unlocked Section: Date Roulette + Coupon + Mini Letter */
+    .month5-section {
+      border-color: rgba(255, 212, 148, 0.42);
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.48), 0 0 36px rgba(255, 212, 148, 0.12);
+      animation: unfold-letter 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .roulette-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      margin: 10px 0 26px;
+    }
+
+    .roulette-stage {
+      position: relative;
+      width: 300px;
+      height: 300px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @media (max-width: 400px) {
+      .roulette-stage {
+        width: 268px;
+        height: 268px;
+      }
+      #roulette-canvas {
+        width: 268px !important;
+        height: 268px !important;
+      }
+    }
+
+    .roulette-pointer {
+      position: absolute;
+      top: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 11px solid transparent;
+      border-right: 11px solid transparent;
+      border-top: 20px solid var(--gold);
+      filter: drop-shadow(0 2px 8px rgba(255, 212, 148, 0.9));
+      z-index: 4;
+    }
+
+    #roulette-canvas {
+      width: 300px;
+      height: 300px;
+      border-radius: 50%;
+      box-shadow: 0 0 36px rgba(255, 46, 136, 0.28), 0 0 0 3px rgba(255, 212, 148, 0.35);
+    }
+
+    .date-coupon {
+      display: none;
+      width: min(100%, 440px);
+      padding: 20px 22px;
+      border-radius: 18px;
+      border: 2px dashed rgba(255, 212, 148, 0.72);
+      background: linear-gradient(155deg, rgba(52, 13, 44, 0.92), rgba(20, 5, 24, 0.96));
+      text-align: center;
+      box-shadow: 0 0 32px rgba(255, 212, 148, 0.22);
+      animation: unfold-letter 0.5s ease forwards;
+    }
+
+    .date-coupon.open {
+      display: block;
+    }
+
+    .coupon-kicker {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .coupon-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #fff4f9;
+      margin-bottom: 6px;
+    }
+
+    .coupon-desc {
+      font-size: 14px;
+      line-height: 1.55;
+      color: rgba(255, 224, 240, 0.9);
+      margin-bottom: 10px;
+    }
+
+    .coupon-foot {
+      font-size: 11.5px;
+      color: var(--sakura);
+    }
+
+    .capsule-countdown.imminent {
+      background: rgba(255, 212, 148, 0.24);
+      border-color: rgba(255, 212, 148, 0.85);
+      box-shadow: 0 0 22px rgba(255, 212, 148, 0.42);
+      animation: pad-pulse 0.8s ease-in-out infinite;
+    }
   </style>
 </head>
 <body>
   <audio id="bg-song" src="assets/musica/pupila.mp3" loop preload="auto" playsinline></audio>
   <button id="btn-mute" class="btn-mute" type="button" aria-label="Alternar música" title="Alternar som">♪</button>
+  <div id="test-mode-pill" class="test-mode-pill">Modo teste ♥</div>
+  <div id="turnover-toast" class="turnover-toast" aria-live="polite"></div>
 
   <!-- Envelope / Gift Opener -->
   <div id="intro-veil" class="intro-veil" role="button" tabindex="0" aria-label="Abrir presente">
@@ -1377,6 +1587,7 @@
     <button class="month-star star-tr" data-star="1" type="button"><span class="star-glyph">✦</span><span>2º Mês</span></button>
     <button class="month-star star-bl" data-star="2" type="button"><span class="star-glyph">✦</span><span>3º Mês</span></button>
     <button class="month-star star-br" data-star="3" type="button"><span class="star-glyph">✦</span><span>4º Mês</span></button>
+    <button id="star-m5" class="month-star star-m5" data-star="4" type="button" style="display:none;"><span class="star-glyph">✦</span><span>5º Mês · Novo!</span></button>
 
     <button id="scroll-cue" class="scroll-cue" type="button">Desce pra ver o resto ↓</button>
   </section>
@@ -1505,12 +1716,22 @@
       <h2 id="memories-heading" class="section-title">Alguns momentos nossos que eu amo</h2>
       <p class="section-sub">Fora de ordem mesmo, porque qualquer momento com você já vira meu preferido. Toca na foto pra virar e ler o verso:</p>
 
-      <div class="gallery-toolbar">
+      <div id="chapter-tabs" class="chapter-tabs">
+        <button id="chap-4" class="tab-pill active" type="button">4º Mês (8 fotos)</button>
+        <button id="chap-5" class="tab-pill" type="button">✨ 5º Mês</button>
+      </div>
+
+      <div class="gallery-toolbar" id="gallery-toolbar">
         <div class="toolbar-group">
           <button id="mode-deck" class="tab-pill active" type="button">🃏 Ver uma por uma</button>
           <button id="mode-mural" class="tab-pill" type="button">⊞ Ver todas (8 fotos)</button>
         </div>
         <button id="btn-shuffle" class="tab-pill" type="button">✨ Embaralhar</button>
+      </div>
+
+      <div id="month5-empty-card" class="month5-empty-card" style="display:none;">
+        Espaço reservado para as fotos novas do nosso 5º mês ♥<br />
+        Assim que você colocar as fotos de Natal e Ano Novo em <code>assets/fotos/mes-5/</code>, elas aparecem aqui!
       </div>
 
       <div id="deck-view" class="deck-view">
@@ -1546,6 +1767,29 @@
           </div>
         </div>
       </div>
+    </section>
+
+    <!-- Section 4.2: Unlocked 5th-Month Chapter (Date Roulette + Coupon + Mini Letter) -->
+    <section id="month5-chapter" class="glass-section month5-section" aria-labelledby="month5-heading" style="display:none;">
+      <div class="section-eyebrow">✨ Capítulo do 5º mês desbloqueado</div>
+      <h2 id="month5-heading" class="section-title">Roleta do nosso próximo date ♥</h2>
+      <p class="section-sub">Gira a roleta pra sortear o nosso próximo encontro comemorando 5 meses juntos (depois tira print do cupom pra me cobrar!).</p>
+
+      <div class="roulette-wrap">
+        <div class="roulette-stage">
+          <div class="roulette-pointer"></div>
+          <canvas id="roulette-canvas" width="300" height="300"></canvas>
+        </div>
+        <button id="btn-spin-roulette" class="btn-yes" type="button">🎰 Girar a roleta ♥</button>
+        <div id="date-coupon" class="date-coupon">
+          <div class="coupon-kicker">Cupom Oficial · 5º Mês ♥</div>
+          <div id="coupon-title" class="coupon-title"></div>
+          <div id="coupon-desc" class="coupon-desc"></div>
+          <div class="coupon-foot">Válido com direito a muitos beijos · Tira print pra me cobrar! ♥</div>
+        </div>
+      </div>
+
+      <article id="month5-letter" class="final-letter open" style="margin-top: 8px;"></article>
     </section>
 
     <!-- Section 4.5: Living Monthly Next-Chapter Capsule -->
@@ -1609,8 +1853,32 @@
             label: "4º Mês",
             title: "Nossos 4 meses ♥",
             text: "Quatro meses juntos hoje! Passou rápido demais, e eu só quero viver muito mais coisas boas do seu lado."
+          },
+          {
+            label: "5º Mês",
+            title: "Nossos 5 meses ♥",
+            text: "Cinco meses juntos, nossa primeira virada de ano lado a lado e cada vez mais certeza de que eu quero viver todos os próximos capítulos com você."
           }
         ],
+
+        songsByMonth: {
+          4: {
+            url: "assets/musica/pupila.mp3",
+            title: "Pupila",
+            artist: "ANAVITÓRIA & Vitor Kley",
+            bpm: 88.90,
+            offset: 0.377,
+            cover: "assets/fotos/foto-01.jpg"
+          },
+          5: {
+            url: "", // Quando tiver o MP3 do 5º mês, coloque "assets/musica/mes-5.mp3" aqui
+            title: "Música do 5º Mês",
+            artist: "ANAVITÓRIA & Vitor Kley · Pupila (até colocar a nova faixa)",
+            bpm: 88.90,
+            offset: 0.377,
+            cover: "assets/fotos/foto-01.jpg"
+          }
+        },
 
         pupilLyrics: [
           {
@@ -1650,6 +1918,34 @@
           secretText: "Deixei essa escondidinha só pra fechar com chave de ouro (e já vale um beijo e um abraço bem apertado hoje!)."
         },
 
+        // Fotos novas do 5º mês (colocar em assets/fotos/mes-5/ quando estiverem prontas)
+        month5Photos: [],
+        month5ScratchCard: {
+          caption: "Foto surpresa · 5º Mês",
+          image: "assets/fotos/foto-08.jpg",
+          secretTitle: "Nosso 5º mês ♥",
+          secretText: "Esse espaço vai ganhar a nossa foto favorita desse mês! Já vale um beijo demorado e um date especial."
+        },
+
+        rouletteDates: [
+          { short: "Cinema", label: "Noite de cinema + pipoca", icon: "🎬", desc: "Filme escolhido por você, pipoca grande e mão dada a sessão inteira." },
+          { short: "Jantar", label: "Jantar especial", icon: "🍝", desc: "Um jantar bem gostoso por minha conta pra comemorar nossos 5 meses." },
+          { short: "Sobremesa", label: "Passeio + sobremesa", icon: "🍨", desc: "Aquele passeio sem pressa terminando com a sua sobremesa favorita." },
+          { short: "Série", label: "Maratona abraçadinhos", icon: "🛋️", desc: "Noite preguiçosa, cobertor, comidinha boa e série juntinhos." },
+          { short: "Pôr do sol", label: "Pôr do sol juntos", icon: "🌅", desc: "Um fim de tarde só nosso pra conversar, rir e tirar fotos novas." },
+          { short: "Você escolhe!", label: "Vale-date livre ♥", icon: "✨", desc: "Você manda: escolhe o lugar, a hora e o que quiser fazer!" }
+        ],
+
+        month5Letter: {
+          title: "Feliz 5 meses, meu amor ♥",
+          paragraphs: [
+            "Cinco meses desde aquele 7 de agosto, às 20h10, e o meu primeiro mês novo do ano já começa com você do meu lado.",
+            "Obrigado por continuar tornando meus dias mais leves, por cada risada juntos e por fazer cada mês valer tanto a pena.",
+            "Gira a roleta ali em cima, tira print do cupom e vem comemorar mais um mês lindo comigo. Eu te amo!"
+          ],
+          signature: "Te amo cada dia mais ♥"
+        },
+
         peekTeasers: [
           "Calma, curiosa! Só libera no dia 7 às 20h10 👀♥",
           "Sem spoiler por enquanto! Mas prometo que você vai gostar.",
@@ -1681,9 +1977,40 @@
         }
       };
 
-      function getMilestoneInfo() {
+      const MONTH5_UNLOCK_ISO = "2027-01-07T20:10:00-03:00";
+      const testParam = new URLSearchParams(window.location.search).get("teste");
+      let virtualBaseMs = null;
+      let virtualTickStartPerf = null;
+      let testModeActive = false;
+
+      if (testParam === "mes5") {
+        virtualBaseMs = new Date(MONTH5_UNLOCK_ISO).getTime() + 5000;
+        virtualTickStartPerf = performance.now();
+        testModeActive = true;
+      } else if (testParam && !Number.isNaN(Number(testParam)) && Number(testParam) > 0) {
+        const secAhead = Math.min(300, Math.max(1, Number(testParam)));
+        virtualBaseMs = new Date(MONTH5_UNLOCK_ISO).getTime() - secAhead * 1000;
+        virtualTickStartPerf = null;
+        testModeActive = true;
+      }
+
+      const testModePill = document.getElementById("test-mode-pill");
+      if (testModeActive && testModePill) {
+        testModePill.style.display = "inline-block";
+        testModePill.textContent = testParam === "mes5" ? "Modo teste · 5º mês ♥" : `Modo teste · virada em ${testParam}s ♥`;
+      }
+
+      function getEffectiveNow() {
+        if (virtualBaseMs !== null) {
+          if (virtualTickStartPerf === null) return new Date(virtualBaseMs);
+          return new Date(virtualBaseMs + (performance.now() - virtualTickStartPerf));
+        }
+        return new Date();
+      }
+
+      function getMilestoneInfo(nowDate = getEffectiveNow()) {
         const start = new Date(CONFIG.coupleStartDate);
-        const now = new Date();
+        const now = nowDate;
         let months = (now.getFullYear() - start.getFullYear()) * 12 + (now.getMonth() - start.getMonth());
         const anchor = new Date(start.getTime());
         anchor.setMonth(anchor.getMonth() + months);
@@ -1696,7 +2023,8 @@
         return { months: m, shortLabel, nextMonths: nextM, nextDate };
       }
 
-      const milestone = getMilestoneInfo();
+      let milestone = getMilestoneInfo();
+      let unlockedMonth = milestone.months;
       document.title = `${milestone.shortLabel} com você ♥`;
       const introSubEl = document.getElementById("intro-sub");
       if (introSubEl) {
@@ -2244,10 +2572,10 @@
         initRisingHearts();
       }
 
-      // Touch & Hold Physics on Heart + Pupila BPM Rhythm Engine
-      const PUPILA_BPM = 88.90;
-      const PUPILA_OFFSET = 0.377;
-      const BASE_BPM = PUPILA_BPM;
+      // Touch & Hold Physics on Heart + Dynamic Song BPM Rhythm Engine
+      let activeSongBpm = 88.90;
+      let activeSongOffset = 0.377;
+      const BASE_BPM = 88.90;
       let isOpened = false;
       let introOpenedAt = performance.now();
       let fallbackBeat = 0;
@@ -2430,7 +2758,7 @@
         const songPlaying = !bgSong.paused && !userMuted && bgSong.currentTime > 0.05;
 
         if (songPlaying) {
-          const songBeat = Math.max(0, (bgSong.currentTime - PUPILA_OFFSET) * (PUPILA_BPM / 60));
+          const songBeat = Math.max(0, (bgSong.currentTime - activeSongOffset) * (activeSongBpm / 60));
           excitementFlutter += dt * excitement * 1.35;
           activeBeat = songBeat + excitementFlutter;
           if (bands.active) {
@@ -2439,7 +2767,7 @@
             dynamics = bgSong.currentTime < 14.8 ? 0.48 : 0.95;
           }
         } else {
-          fallbackBeat += dt * ((PUPILA_BPM + excitement * 55) / 60);
+          fallbackBeat += dt * ((activeSongBpm + excitement * 55) / 60);
           activeBeat = fallbackBeat;
           dynamics = 0.72;
         }
@@ -2798,6 +3126,9 @@
         if (isOpened) return;
         isOpened = true;
         introOpenedAt = performance.now();
+        if (virtualBaseMs !== null && virtualTickStartPerf === null) {
+          virtualTickStartPerf = performance.now();
+        }
         introVeil.classList.add("hidden");
         playSongNow();
       }
@@ -2824,6 +3155,10 @@
       const capsuleLock = document.getElementById("capsule-lock");
       const btnPeek = document.getElementById("btn-peek");
       const capsulePeekMsg = document.getElementById("capsule-peek-msg");
+      const turnoverToast = document.getElementById("turnover-toast");
+      const starM5 = document.getElementById("star-m5");
+      const chapterTabsEl = document.getElementById("chapter-tabs");
+      const month5ChapterEl = document.getElementById("month5-chapter");
 
       function formatShortDateBR(d) {
         const dd = String(d.getDate()).padStart(2, "0");
@@ -2832,19 +3167,119 @@
         return `${dd}/${mm}/${yyyy}`;
       }
 
-      function updateCounter() {
-        const start = new Date(CONFIG.coupleStartDate);
-        const now = new Date();
-        if (now < start) return;
+      function showTurnoverToast(html, autoHideMs = 0) {
+        if (!turnoverToast) return;
+        turnoverToast.innerHTML = html;
+        turnoverToast.classList.add("show");
+        if (autoHideMs > 0) {
+          clearTimeout(showTurnoverToast._tmr);
+          showTurnoverToast._tmr = setTimeout(() => {
+            turnoverToast.classList.remove("show");
+          }, autoHideMs);
+        }
+      }
 
-        let months = (now.getFullYear() - start.getFullYear()) * 12 + (now.getMonth() - start.getMonth());
-        const anchor = new Date(start.getTime());
-        anchor.setMonth(anchor.getMonth() + months);
-        if (anchor > now) {
-          months -= 1;
-          anchor.setMonth(start.getMonth() + months);
+      function crossfadeToSongConfig(songCfg) {
+        if (!songCfg || !songCfg.url) return;
+        activeSongBpm = songCfg.bpm || 88.90;
+        activeSongOffset = songCfg.offset || 0;
+        if (songTitleEl) songTitleEl.textContent = songCfg.title;
+        if (songArtistEl) songArtistEl.textContent = songCfg.artist;
+        const doSwap = () => {
+          bgSong.src = songCfg.url;
+          bgSong.load();
+          if (!userMuted && isOpened) {
+            bgSong.play().catch(() => {});
+          }
+          if (masterGain && audioCtx) {
+            masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+            masterGain.gain.linearRampToValueAtTime(0.92, audioCtx.currentTime + 0.9);
+          }
+        };
+        if (masterGain && audioCtx && !userMuted) {
+          masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+          masterGain.gain.linearRampToValueAtTime(0.02, audioCtx.currentTime + 0.65);
+          setTimeout(doSwap, 680);
+        } else {
+          doSwap();
+        }
+      }
+
+      function applyUnlockedMonthUI(newMonth, isLiveEvent = false) {
+        milestone = getMilestoneInfo();
+        document.title = `${milestone.shortLabel} com você ♥`;
+        if (introSubEl) {
+          introSubEl.textContent = `Fiz esse cantinho com a nossa música e alguns momentos nossos pra comemorar os nossos ${milestone.shortLabel} ♥`;
         }
 
+        // Rebuild core heart text mask in memory so "Feliz 5 meses" renders immediately
+        if (cssW > 0 && cssH > 0) {
+          coreAnnivMask = sampleTextMask(["Feliz", milestone.shortLabel], {
+            wFrac: Math.min(0.66, (scale * 1.42) / cssW),
+            hFrac: Math.min(0.34, (scale * 0.78) / cssH),
+            lineGap: 1.24,
+            yOffsetPx: -scale * 0.04
+          });
+          coreAnnivHalo = computeHalo(coreAnnivMask, cols, rows);
+        }
+
+        if (newMonth >= 5) {
+          if (starM5) {
+            starM5.style.display = "inline-flex";
+            if (uiRevealed || isLiveEvent) starM5.classList.add("visible");
+          }
+          if (chapterTabsEl) chapterTabsEl.style.display = "flex";
+          if (month5ChapterEl) {
+            month5ChapterEl.style.display = "block";
+            drawRouletteWheel(rouletteAngle);
+          }
+          if (CONFIG.month5Photos.length > 0 && typeof setGalleryChapter === "function") {
+            setGalleryChapter("5");
+          }
+          if (CONFIG.songsByMonth[5] && CONFIG.songsByMonth[5].url) {
+            crossfadeToSongConfig(CONFIG.songsByMonth[5]);
+          }
+        }
+
+        if (isLiveEvent) {
+          const heroT = isOpened ? (performance.now() - introOpenedAt) / 1000 : 8.0;
+          extraWaves.push({ born: heroT, amp: 1.35, gold: true });
+          extraWaves.push({ born: heroT + 0.18, amp: 1.15, gold: true });
+          excitement = 0.85;
+          pupilPulseBoost = 1.0;
+          launchHeartConfetti();
+
+          if (capsuleLock) {
+            capsuleLock.textContent = "🔓";
+            setTimeout(() => {
+              capsuleLock.textContent = "🔒";
+            }, 2200);
+          }
+
+          showTurnoverToast(
+            `<span>🎉 Feliz ${milestone.shortLabel}, meu amor! Novo capítulo desbloqueado ♥</span><button id="toast-go-m5" class="turnover-toast-btn" type="button">Ver surpresa ↓</button>`,
+            9000
+          );
+          const goBtn = document.getElementById("toast-go-m5");
+          if (goBtn) {
+            goBtn.addEventListener("click", () => {
+              turnoverToast.classList.remove("show");
+              if (month5ChapterEl) month5ChapterEl.scrollIntoView({ behavior: "smooth" });
+            });
+          }
+        }
+      }
+
+      function updateCounterAndTurnover() {
+        const start = new Date(CONFIG.coupleStartDate);
+        const now = getEffectiveNow();
+        if (now < start) return;
+
+        const curInfo = getMilestoneInfo(now);
+        const months = curInfo.months;
+
+        const anchor = new Date(start.getTime());
+        anchor.setMonth(anchor.getMonth() + months);
         const remMs = Math.max(0, now.getTime() - anchor.getTime());
         const totalRemSec = Math.floor(remMs / 1000);
         const days = Math.floor(totalRemSec / 86400);
@@ -2862,20 +3297,39 @@
         const totalBeats = Math.floor(totalElapsedSec * (BASE_BPM / 60));
         cntBeats.textContent = totalBeats.toLocaleString("pt-BR");
 
+        // Live turnover detection!
+        if (months > unlockedMonth) {
+          unlockedMonth = months;
+          applyUnlockedMonthUI(unlockedMonth, true);
+        }
+
         // Next chapter countdown
-        const nextM = months + 1;
-        const nextDate = new Date(start.getTime());
-        nextDate.setMonth(start.getMonth() + nextM);
-        const diffSec = Math.max(0, Math.floor((nextDate.getTime() - now.getTime()) / 1000));
+        const nextM = curInfo.nextMonths;
+        const nextDate = curInfo.nextDate;
+        const msLeft = Math.max(0, nextDate.getTime() - now.getTime());
+        const diffSec = Math.floor(msLeft / 1000);
         const dLeft = Math.floor(diffSec / 86400);
         const hLeft = Math.floor((diffSec % 86400) / 3600);
         const mLeft = Math.floor((diffSec % 3600) / 60);
 
-        capsuleHeading.textContent = `${nextM}º Mês · Ainda é segredo...`;
-        capsuleCountdown.textContent = `Libera em ${formatShortDateBR(nextDate)} às 20h10 (faltam ${dLeft}d ${hLeft}h ${mLeft}m)`;
+        capsuleHeading.textContent = nextM === 6
+          ? "6º Mês (Meio Ano!) · Ainda é segredo..."
+          : `${nextM}º Mês · Ainda é segredo...`;
+
+        if (msLeft > 0 && msLeft <= 10500) {
+          const secLeft = Math.ceil(msLeft / 1000);
+          capsuleCountdown.classList.add("imminent");
+          capsuleCountdown.textContent = `Virada em 00:00:${String(secLeft).padStart(2, "0")} ✨`;
+          if (isOpened) {
+            showTurnoverToast(`<span>✨ Faltam ${secLeft}s para o nosso ${nextM}º mês... ♥</span>`);
+          }
+        } else {
+          capsuleCountdown.classList.remove("imminent");
+          capsuleCountdown.textContent = `Libera em ${formatShortDateBR(nextDate)} às 20h10 (faltam ${dLeft}d ${hLeft}h ${mLeft}m)`;
+        }
       }
-      updateCounter();
-      setInterval(updateCounter, 1000);
+      updateCounterAndTurnover();
+      setInterval(updateCounterAndTurnover, 250);
 
       let peekIdx = 0;
       btnPeek.addEventListener("click", () => {
@@ -3082,7 +3536,12 @@
       let photoOrder = CONFIG.photos.map((p, i) => ({ ...p, id: i }));
       let deckIndex = 0;
       let currentMode = "deck";
+      let activeChapter = "4";
 
+      const chap4Btn = document.getElementById("chap-4");
+      const chap5Btn = document.getElementById("chap-5");
+      const galleryToolbar = document.getElementById("gallery-toolbar");
+      const month5EmptyCard = document.getElementById("month5-empty-card");
       const modeDeckBtn = document.getElementById("mode-deck");
       const modeMuralBtn = document.getElementById("mode-mural");
       const btnShuffle = document.getElementById("btn-shuffle");
@@ -3204,11 +3663,315 @@
       deckPrevBtn.addEventListener("click", () => {
         deckIndex = (deckIndex - 1 + photoOrder.length) % photoOrder.length;
         renderDeck();
+
+      function setGalleryChapter(ch) {
+        activeChapter = ch;
+        if (chap4Btn) chap4Btn.classList.toggle("active", ch === "4");
+        if (chap5Btn) chap5Btn.classList.toggle("active", ch === "5");
+
+        if (ch === "5" && CONFIG.month5Photos.length === 0) {
+          galleryToolbar.style.display = "none";
+          deckView.style.display = "none";
+          muralGrid.style.display = "none";
+          month5EmptyCard.style.display = "block";
+          return;
+        }
+
+        month5EmptyCard.style.display = "none";
+        galleryToolbar.style.display = "flex";
+        const list = ch === "5" ? CONFIG.month5Photos : CONFIG.photos;
+        photoOrder = list.map((p, i) => ({ ...p, id: i }));
+        deckIndex = 0;
+        setGalleryMode(currentMode);
+      }
+
+      if (chap4Btn) chap4Btn.addEventListener("click", () => setGalleryChapter("4"));
+      if (chap5Btn) chap5Btn.addEventListener("click", () => setGalleryChapter("5"));
+
+      // =========================================================================
+      // SEÇÃO 4.2: ROLETA DO PRÓXIMO DATE + CUPOM + CARTINHA DO 5º MÊS
+      // =========================================================================
+      const rouletteCanvas = document.getElementById("roulette-canvas");
+      const rctx = rouletteCanvas ? rouletteCanvas.getContext("2d") : null;
+      const btnSpinRoulette = document.getElementById("btn-spin-roulette");
+      const dateCouponEl = document.getElementById("date-coupon");
+      const couponTitleEl = document.getElementById("coupon-title");
+      const couponDescEl = document.getElementById("coupon-desc");
+      const month5LetterEl = document.getElementById("month5-letter");
+
+      if (month5LetterEl) {
+        month5LetterEl.innerHTML = `
+          <h3>${CONFIG.month5Letter.title}</h3>
+          ${CONFIG.month5Letter.paragraphs.map((p) => `<p>${p}</p>`).join("")}
+          <div class="letter-sign">${CONFIG.month5Letter.signature}</div>
+        `;
+      }
+
+      let rouletteAngle = 0;
+      let isSpinningRoulette = false;
+      let lastWonIdx = -1;
+
+      function drawRouletteWheel(angle) {
+        if (!rctx || !rouletteCanvas) return;
+        const w = rouletteCanvas.width;
+        const h = rouletteCanvas.height;
+        const cx = w / 2;
+        const cy = h / 2;
+        const radius = w * 0.46;
+        const slices = CONFIG.rouletteDates;
+        const arc = (Math.PI * 2) / slices.length;
+        const sliceColors = ["#3b0926", "#7a1044", "#510d35", "#a11555", "#430a2b", "#8c134b"];
+
+        rctx.clearRect(0, 0, w, h);
+
+        for (let i = 0; i < slices.length; i++) {
+          const startA = angle + i * arc;
+          const endA = startA + arc;
+          rctx.beginPath();
+          rctx.moveTo(cx, cy);
+          rctx.arc(cx, cy, radius, startA, endA);
+          rctx.closePath();
+          rctx.fillStyle = sliceColors[i % sliceColors.length];
+          rctx.fill();
+          rctx.lineWidth = 2;
+          rctx.strokeStyle = "rgba(255, 212, 148, 0.52)";
+          rctx.stroke();
+
+          // Draw emoji + crisp short label along slice bisector
+          const midA = startA + arc / 2;
+          rctx.save();
+          rctx.translate(cx, cy);
+          rctx.rotate(midA);
+          rctx.textAlign = "right";
+          rctx.textBaseline = "middle";
+          rctx.fillStyle = "#fff4f9";
+          rctx.font = '600 12px "Inter", sans-serif';
+          rctx.fillText(`${slices[i].icon} ${slices[i].short}`, radius - 14, 0);
+          rctx.restore();
+        }
+
+        // Center heart hub
+        rctx.beginPath();
+        rctx.arc(cx, cy, 24, 0, Math.PI * 2);
+        rctx.fillStyle = "#190518";
+        rctx.fill();
+        rctx.lineWidth = 2.5;
+        rctx.strokeStyle = "#ffd494";
+        rctx.stroke();
+
+        rctx.fillStyle = "#ff8ec2";
+        rctx.font = "16px sans-serif";
+        rctx.textAlign = "center";
+        rctx.textBaseline = "middle";
+        rctx.fillText("♥", cx, cy + 1);
+      }
+
+      if (btnSpinRoulette) {
+        btnSpinRoulette.addEventListener("click", () => {
+          if (isSpinningRoulette) return;
+          isSpinningRoulette = true;
+          btnSpinRoulette.disabled = true;
+
+          const slices = CONFIG.rouletteDates;
+          const n = slices.length;
+          const arc = (Math.PI * 2) / n;
+
+          let targetIdx = Math.floor(Math.random() * n);
+          if (targetIdx === lastWonIdx) targetIdx = (targetIdx + 1) % n;
+          lastWonIdx = targetIdx;
+
+          // Pointer is at -PI/2 (top 12 o'clock). We want mid-angle of targetIdx to land at -PI/2.
+          const targetMid = -Math.PI / 2 - (targetIdx + 0.5) * arc;
+          const currentMod = ((rouletteAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+          let delta = targetMid - currentMod;
+          while (delta < 0) delta += Math.PI * 2;
+          const totalDelta = delta + (5 + Math.floor(Math.random() * 2)) * Math.PI * 2;
+
+          const startAngle = rouletteAngle;
+          const startAt = performance.now();
+          const durMs = 4200;
+
+          function stepSpin(now) {
+            const p = clamp((now - startAt) / durMs, 0, 1);
+            const eased = 1 - Math.pow(1 - p, 4);
+            rouletteAngle = startAngle + totalDelta * eased;
+            drawRouletteWheel(rouletteAngle);
+            if (p < 1) {
+              requestAnimationFrame(stepSpin);
+            } else {
+              isSpinningRoulette = false;
+              btnSpinRoulette.disabled = false;
+              btnSpinRoulette.textContent = "Girar de novo ↻";
+              const prize = slices[targetIdx];
+              couponTitleEl.textContent = `${prize.icon} ${prize.label}`;
+              couponDescEl.textContent = prize.desc;
+              dateCouponEl.classList.remove("open");
+              void dateCouponEl.offsetWidth;
+              dateCouponEl.classList.add("open");
+              launchHeartConfetti();
+              pupilPulseBoost = 1.0;
+            }
+          }
+          requestAnimationFrame(stepSpin);
+        });
+      }
       });
 
       deckNextBtn.addEventListener("click", () => {
         deckIndex = (deckIndex + 1) % photoOrder.length;
         renderDeck();
+
+      function setGalleryChapter(ch) {
+        activeChapter = ch;
+        if (chap4Btn) chap4Btn.classList.toggle("active", ch === "4");
+        if (chap5Btn) chap5Btn.classList.toggle("active", ch === "5");
+
+        if (ch === "5" && CONFIG.month5Photos.length === 0) {
+          galleryToolbar.style.display = "none";
+          deckView.style.display = "none";
+          muralGrid.style.display = "none";
+          month5EmptyCard.style.display = "block";
+          return;
+        }
+
+        month5EmptyCard.style.display = "none";
+        galleryToolbar.style.display = "flex";
+        const list = ch === "5" ? CONFIG.month5Photos : CONFIG.photos;
+        photoOrder = list.map((p, i) => ({ ...p, id: i }));
+        deckIndex = 0;
+        setGalleryMode(currentMode);
+      }
+
+      if (chap4Btn) chap4Btn.addEventListener("click", () => setGalleryChapter("4"));
+      if (chap5Btn) chap5Btn.addEventListener("click", () => setGalleryChapter("5"));
+
+      // =========================================================================
+      // SEÇÃO 4.2: ROLETA DO PRÓXIMO DATE + CUPOM + CARTINHA DO 5º MÊS
+      // =========================================================================
+      const rouletteCanvas = document.getElementById("roulette-canvas");
+      const rctx = rouletteCanvas ? rouletteCanvas.getContext("2d") : null;
+      const btnSpinRoulette = document.getElementById("btn-spin-roulette");
+      const dateCouponEl = document.getElementById("date-coupon");
+      const couponTitleEl = document.getElementById("coupon-title");
+      const couponDescEl = document.getElementById("coupon-desc");
+      const month5LetterEl = document.getElementById("month5-letter");
+
+      if (month5LetterEl) {
+        month5LetterEl.innerHTML = `
+          <h3>${CONFIG.month5Letter.title}</h3>
+          ${CONFIG.month5Letter.paragraphs.map((p) => `<p>${p}</p>`).join("")}
+          <div class="letter-sign">${CONFIG.month5Letter.signature}</div>
+        `;
+      }
+
+      let rouletteAngle = 0;
+      let isSpinningRoulette = false;
+      let lastWonIdx = -1;
+
+      function drawRouletteWheel(angle) {
+        if (!rctx || !rouletteCanvas) return;
+        const w = rouletteCanvas.width;
+        const h = rouletteCanvas.height;
+        const cx = w / 2;
+        const cy = h / 2;
+        const radius = w * 0.46;
+        const slices = CONFIG.rouletteDates;
+        const arc = (Math.PI * 2) / slices.length;
+        const sliceColors = ["#3b0926", "#7a1044", "#510d35", "#a11555", "#430a2b", "#8c134b"];
+
+        rctx.clearRect(0, 0, w, h);
+
+        for (let i = 0; i < slices.length; i++) {
+          const startA = angle + i * arc;
+          const endA = startA + arc;
+          rctx.beginPath();
+          rctx.moveTo(cx, cy);
+          rctx.arc(cx, cy, radius, startA, endA);
+          rctx.closePath();
+          rctx.fillStyle = sliceColors[i % sliceColors.length];
+          rctx.fill();
+          rctx.lineWidth = 2;
+          rctx.strokeStyle = "rgba(255, 212, 148, 0.52)";
+          rctx.stroke();
+
+          // Draw emoji + crisp short label along slice bisector
+          const midA = startA + arc / 2;
+          rctx.save();
+          rctx.translate(cx, cy);
+          rctx.rotate(midA);
+          rctx.textAlign = "right";
+          rctx.textBaseline = "middle";
+          rctx.fillStyle = "#fff4f9";
+          rctx.font = '600 12px "Inter", sans-serif';
+          rctx.fillText(`${slices[i].icon} ${slices[i].short}`, radius - 14, 0);
+          rctx.restore();
+        }
+
+        // Center heart hub
+        rctx.beginPath();
+        rctx.arc(cx, cy, 24, 0, Math.PI * 2);
+        rctx.fillStyle = "#190518";
+        rctx.fill();
+        rctx.lineWidth = 2.5;
+        rctx.strokeStyle = "#ffd494";
+        rctx.stroke();
+
+        rctx.fillStyle = "#ff8ec2";
+        rctx.font = "16px sans-serif";
+        rctx.textAlign = "center";
+        rctx.textBaseline = "middle";
+        rctx.fillText("♥", cx, cy + 1);
+      }
+
+      if (btnSpinRoulette) {
+        btnSpinRoulette.addEventListener("click", () => {
+          if (isSpinningRoulette) return;
+          isSpinningRoulette = true;
+          btnSpinRoulette.disabled = true;
+
+          const slices = CONFIG.rouletteDates;
+          const n = slices.length;
+          const arc = (Math.PI * 2) / n;
+
+          let targetIdx = Math.floor(Math.random() * n);
+          if (targetIdx === lastWonIdx) targetIdx = (targetIdx + 1) % n;
+          lastWonIdx = targetIdx;
+
+          // Pointer is at -PI/2 (top 12 o'clock). We want mid-angle of targetIdx to land at -PI/2.
+          const targetMid = -Math.PI / 2 - (targetIdx + 0.5) * arc;
+          const currentMod = ((rouletteAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+          let delta = targetMid - currentMod;
+          while (delta < 0) delta += Math.PI * 2;
+          const totalDelta = delta + (5 + Math.floor(Math.random() * 2)) * Math.PI * 2;
+
+          const startAngle = rouletteAngle;
+          const startAt = performance.now();
+          const durMs = 4200;
+
+          function stepSpin(now) {
+            const p = clamp((now - startAt) / durMs, 0, 1);
+            const eased = 1 - Math.pow(1 - p, 4);
+            rouletteAngle = startAngle + totalDelta * eased;
+            drawRouletteWheel(rouletteAngle);
+            if (p < 1) {
+              requestAnimationFrame(stepSpin);
+            } else {
+              isSpinningRoulette = false;
+              btnSpinRoulette.disabled = false;
+              btnSpinRoulette.textContent = "Girar de novo ↻";
+              const prize = slices[targetIdx];
+              couponTitleEl.textContent = `${prize.icon} ${prize.label}`;
+              couponDescEl.textContent = prize.desc;
+              dateCouponEl.classList.remove("open");
+              void dateCouponEl.offsetWidth;
+              dateCouponEl.classList.add("open");
+              launchHeartConfetti();
+              pupilPulseBoost = 1.0;
+            }
+          }
+          requestAnimationFrame(stepSpin);
+        });
+      }
       });
 
       btnShuffle.addEventListener("click", () => {
@@ -3243,10 +4006,314 @@
             ? (deckIndex + 1) % photoOrder.length
             : (deckIndex - 1 + photoOrder.length) % photoOrder.length;
           renderDeck();
+
+      function setGalleryChapter(ch) {
+        activeChapter = ch;
+        if (chap4Btn) chap4Btn.classList.toggle("active", ch === "4");
+        if (chap5Btn) chap5Btn.classList.toggle("active", ch === "5");
+
+        if (ch === "5" && CONFIG.month5Photos.length === 0) {
+          galleryToolbar.style.display = "none";
+          deckView.style.display = "none";
+          muralGrid.style.display = "none";
+          month5EmptyCard.style.display = "block";
+          return;
+        }
+
+        month5EmptyCard.style.display = "none";
+        galleryToolbar.style.display = "flex";
+        const list = ch === "5" ? CONFIG.month5Photos : CONFIG.photos;
+        photoOrder = list.map((p, i) => ({ ...p, id: i }));
+        deckIndex = 0;
+        setGalleryMode(currentMode);
+      }
+
+      if (chap4Btn) chap4Btn.addEventListener("click", () => setGalleryChapter("4"));
+      if (chap5Btn) chap5Btn.addEventListener("click", () => setGalleryChapter("5"));
+
+      // =========================================================================
+      // SEÇÃO 4.2: ROLETA DO PRÓXIMO DATE + CUPOM + CARTINHA DO 5º MÊS
+      // =========================================================================
+      const rouletteCanvas = document.getElementById("roulette-canvas");
+      const rctx = rouletteCanvas ? rouletteCanvas.getContext("2d") : null;
+      const btnSpinRoulette = document.getElementById("btn-spin-roulette");
+      const dateCouponEl = document.getElementById("date-coupon");
+      const couponTitleEl = document.getElementById("coupon-title");
+      const couponDescEl = document.getElementById("coupon-desc");
+      const month5LetterEl = document.getElementById("month5-letter");
+
+      if (month5LetterEl) {
+        month5LetterEl.innerHTML = `
+          <h3>${CONFIG.month5Letter.title}</h3>
+          ${CONFIG.month5Letter.paragraphs.map((p) => `<p>${p}</p>`).join("")}
+          <div class="letter-sign">${CONFIG.month5Letter.signature}</div>
+        `;
+      }
+
+      let rouletteAngle = 0;
+      let isSpinningRoulette = false;
+      let lastWonIdx = -1;
+
+      function drawRouletteWheel(angle) {
+        if (!rctx || !rouletteCanvas) return;
+        const w = rouletteCanvas.width;
+        const h = rouletteCanvas.height;
+        const cx = w / 2;
+        const cy = h / 2;
+        const radius = w * 0.46;
+        const slices = CONFIG.rouletteDates;
+        const arc = (Math.PI * 2) / slices.length;
+        const sliceColors = ["#3b0926", "#7a1044", "#510d35", "#a11555", "#430a2b", "#8c134b"];
+
+        rctx.clearRect(0, 0, w, h);
+
+        for (let i = 0; i < slices.length; i++) {
+          const startA = angle + i * arc;
+          const endA = startA + arc;
+          rctx.beginPath();
+          rctx.moveTo(cx, cy);
+          rctx.arc(cx, cy, radius, startA, endA);
+          rctx.closePath();
+          rctx.fillStyle = sliceColors[i % sliceColors.length];
+          rctx.fill();
+          rctx.lineWidth = 2;
+          rctx.strokeStyle = "rgba(255, 212, 148, 0.52)";
+          rctx.stroke();
+
+          // Draw emoji + crisp short label along slice bisector
+          const midA = startA + arc / 2;
+          rctx.save();
+          rctx.translate(cx, cy);
+          rctx.rotate(midA);
+          rctx.textAlign = "right";
+          rctx.textBaseline = "middle";
+          rctx.fillStyle = "#fff4f9";
+          rctx.font = '600 12px "Inter", sans-serif';
+          rctx.fillText(`${slices[i].icon} ${slices[i].short}`, radius - 14, 0);
+          rctx.restore();
+        }
+
+        // Center heart hub
+        rctx.beginPath();
+        rctx.arc(cx, cy, 24, 0, Math.PI * 2);
+        rctx.fillStyle = "#190518";
+        rctx.fill();
+        rctx.lineWidth = 2.5;
+        rctx.strokeStyle = "#ffd494";
+        rctx.stroke();
+
+        rctx.fillStyle = "#ff8ec2";
+        rctx.font = "16px sans-serif";
+        rctx.textAlign = "center";
+        rctx.textBaseline = "middle";
+        rctx.fillText("♥", cx, cy + 1);
+      }
+
+      if (btnSpinRoulette) {
+        btnSpinRoulette.addEventListener("click", () => {
+          if (isSpinningRoulette) return;
+          isSpinningRoulette = true;
+          btnSpinRoulette.disabled = true;
+
+          const slices = CONFIG.rouletteDates;
+          const n = slices.length;
+          const arc = (Math.PI * 2) / n;
+
+          let targetIdx = Math.floor(Math.random() * n);
+          if (targetIdx === lastWonIdx) targetIdx = (targetIdx + 1) % n;
+          lastWonIdx = targetIdx;
+
+          // Pointer is at -PI/2 (top 12 o'clock). We want mid-angle of targetIdx to land at -PI/2.
+          const targetMid = -Math.PI / 2 - (targetIdx + 0.5) * arc;
+          const currentMod = ((rouletteAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+          let delta = targetMid - currentMod;
+          while (delta < 0) delta += Math.PI * 2;
+          const totalDelta = delta + (5 + Math.floor(Math.random() * 2)) * Math.PI * 2;
+
+          const startAngle = rouletteAngle;
+          const startAt = performance.now();
+          const durMs = 4200;
+
+          function stepSpin(now) {
+            const p = clamp((now - startAt) / durMs, 0, 1);
+            const eased = 1 - Math.pow(1 - p, 4);
+            rouletteAngle = startAngle + totalDelta * eased;
+            drawRouletteWheel(rouletteAngle);
+            if (p < 1) {
+              requestAnimationFrame(stepSpin);
+            } else {
+              isSpinningRoulette = false;
+              btnSpinRoulette.disabled = false;
+              btnSpinRoulette.textContent = "Girar de novo ↻";
+              const prize = slices[targetIdx];
+              couponTitleEl.textContent = `${prize.icon} ${prize.label}`;
+              couponDescEl.textContent = prize.desc;
+              dateCouponEl.classList.remove("open");
+              void dateCouponEl.offsetWidth;
+              dateCouponEl.classList.add("open");
+              launchHeartConfetti();
+              pupilPulseBoost = 1.0;
+            }
+          }
+          requestAnimationFrame(stepSpin);
+        });
+      }
         }
       });
 
       renderDeck();
+
+      function setGalleryChapter(ch) {
+        activeChapter = ch;
+        if (chap4Btn) chap4Btn.classList.toggle("active", ch === "4");
+        if (chap5Btn) chap5Btn.classList.toggle("active", ch === "5");
+
+        if (ch === "5" && CONFIG.month5Photos.length === 0) {
+          galleryToolbar.style.display = "none";
+          deckView.style.display = "none";
+          muralGrid.style.display = "none";
+          month5EmptyCard.style.display = "block";
+          return;
+        }
+
+        month5EmptyCard.style.display = "none";
+        galleryToolbar.style.display = "flex";
+        const list = ch === "5" ? CONFIG.month5Photos : CONFIG.photos;
+        photoOrder = list.map((p, i) => ({ ...p, id: i }));
+        deckIndex = 0;
+        setGalleryMode(currentMode);
+      }
+
+      if (chap4Btn) chap4Btn.addEventListener("click", () => setGalleryChapter("4"));
+      if (chap5Btn) chap5Btn.addEventListener("click", () => setGalleryChapter("5"));
+
+      // =========================================================================
+      // SEÇÃO 4.2: ROLETA DO PRÓXIMO DATE + CUPOM + CARTINHA DO 5º MÊS
+      // =========================================================================
+      const rouletteCanvas = document.getElementById("roulette-canvas");
+      const rctx = rouletteCanvas ? rouletteCanvas.getContext("2d") : null;
+      const btnSpinRoulette = document.getElementById("btn-spin-roulette");
+      const dateCouponEl = document.getElementById("date-coupon");
+      const couponTitleEl = document.getElementById("coupon-title");
+      const couponDescEl = document.getElementById("coupon-desc");
+      const month5LetterEl = document.getElementById("month5-letter");
+
+      if (month5LetterEl) {
+        month5LetterEl.innerHTML = `
+          <h3>${CONFIG.month5Letter.title}</h3>
+          ${CONFIG.month5Letter.paragraphs.map((p) => `<p>${p}</p>`).join("")}
+          <div class="letter-sign">${CONFIG.month5Letter.signature}</div>
+        `;
+      }
+
+      let rouletteAngle = 0;
+      let isSpinningRoulette = false;
+      let lastWonIdx = -1;
+
+      function drawRouletteWheel(angle) {
+        if (!rctx || !rouletteCanvas) return;
+        const w = rouletteCanvas.width;
+        const h = rouletteCanvas.height;
+        const cx = w / 2;
+        const cy = h / 2;
+        const radius = w * 0.46;
+        const slices = CONFIG.rouletteDates;
+        const arc = (Math.PI * 2) / slices.length;
+        const sliceColors = ["#3b0926", "#7a1044", "#510d35", "#a11555", "#430a2b", "#8c134b"];
+
+        rctx.clearRect(0, 0, w, h);
+
+        for (let i = 0; i < slices.length; i++) {
+          const startA = angle + i * arc;
+          const endA = startA + arc;
+          rctx.beginPath();
+          rctx.moveTo(cx, cy);
+          rctx.arc(cx, cy, radius, startA, endA);
+          rctx.closePath();
+          rctx.fillStyle = sliceColors[i % sliceColors.length];
+          rctx.fill();
+          rctx.lineWidth = 2;
+          rctx.strokeStyle = "rgba(255, 212, 148, 0.52)";
+          rctx.stroke();
+
+          // Draw emoji + crisp short label along slice bisector
+          const midA = startA + arc / 2;
+          rctx.save();
+          rctx.translate(cx, cy);
+          rctx.rotate(midA);
+          rctx.textAlign = "right";
+          rctx.textBaseline = "middle";
+          rctx.fillStyle = "#fff4f9";
+          rctx.font = '600 12px "Inter", sans-serif';
+          rctx.fillText(`${slices[i].icon} ${slices[i].short}`, radius - 14, 0);
+          rctx.restore();
+        }
+
+        // Center heart hub
+        rctx.beginPath();
+        rctx.arc(cx, cy, 24, 0, Math.PI * 2);
+        rctx.fillStyle = "#190518";
+        rctx.fill();
+        rctx.lineWidth = 2.5;
+        rctx.strokeStyle = "#ffd494";
+        rctx.stroke();
+
+        rctx.fillStyle = "#ff8ec2";
+        rctx.font = "16px sans-serif";
+        rctx.textAlign = "center";
+        rctx.textBaseline = "middle";
+        rctx.fillText("♥", cx, cy + 1);
+      }
+
+      if (btnSpinRoulette) {
+        btnSpinRoulette.addEventListener("click", () => {
+          if (isSpinningRoulette) return;
+          isSpinningRoulette = true;
+          btnSpinRoulette.disabled = true;
+
+          const slices = CONFIG.rouletteDates;
+          const n = slices.length;
+          const arc = (Math.PI * 2) / n;
+
+          let targetIdx = Math.floor(Math.random() * n);
+          if (targetIdx === lastWonIdx) targetIdx = (targetIdx + 1) % n;
+          lastWonIdx = targetIdx;
+
+          // Pointer is at -PI/2 (top 12 o'clock). We want mid-angle of targetIdx to land at -PI/2.
+          const targetMid = -Math.PI / 2 - (targetIdx + 0.5) * arc;
+          const currentMod = ((rouletteAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+          let delta = targetMid - currentMod;
+          while (delta < 0) delta += Math.PI * 2;
+          const totalDelta = delta + (5 + Math.floor(Math.random() * 2)) * Math.PI * 2;
+
+          const startAngle = rouletteAngle;
+          const startAt = performance.now();
+          const durMs = 4200;
+
+          function stepSpin(now) {
+            const p = clamp((now - startAt) / durMs, 0, 1);
+            const eased = 1 - Math.pow(1 - p, 4);
+            rouletteAngle = startAngle + totalDelta * eased;
+            drawRouletteWheel(rouletteAngle);
+            if (p < 1) {
+              requestAnimationFrame(stepSpin);
+            } else {
+              isSpinningRoulette = false;
+              btnSpinRoulette.disabled = false;
+              btnSpinRoulette.textContent = "Girar de novo ↻";
+              const prize = slices[targetIdx];
+              couponTitleEl.textContent = `${prize.icon} ${prize.label}`;
+              couponDescEl.textContent = prize.desc;
+              dateCouponEl.classList.remove("open");
+              void dateCouponEl.offsetWidth;
+              dateCouponEl.classList.add("open");
+              launchHeartConfetti();
+              pupilPulseBoost = 1.0;
+            }
+          }
+          requestAnimationFrame(stepSpin);
+        });
+      }
 
       // Raspadinha de Luz exclusiva para foto-08.jpg
       const scratchImg = document.getElementById("scratch-img");
@@ -3658,6 +4725,9 @@
 
       // Start Hero Engine
       rebuildGrid();
+      if (unlockedMonth >= 5) {
+        applyUnlockedMonthUI(unlockedMonth, false);
+      }
       window.addEventListener("resize", () => {
         rebuildGrid();
         syncTrailCanvasSize();
