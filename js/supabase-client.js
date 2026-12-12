@@ -20,22 +20,25 @@
     });
   }
 
-  const DEMO_STORAGE_KEY = "meu_amor_demo_db_v1";
+  const DEMO_STORAGE_KEY = "meu_amor_demo_db_v2";
   const demoListeners = new Set();
 
   function buildInitialDemoDb() {
     const letters = [];
-    for (let c = 65; c <= 90; c++) {
-      letters.push({
-        letter: String.fromCharCode(c),
-        gift_name: "",
-        given_by: null,
-        given_date: null,
-        memory_note: "",
-        photo_path: null,
-        is_completed: false,
-        updated_at: new Date().toISOString()
-      });
+    for (const ownerKey of ["ele", "ela"]) {
+      for (let c = 65; c <= 90; c++) {
+        letters.push({
+          owner_key: ownerKey,
+          letter: String.fromCharCode(c),
+          gift_name: "",
+          given_by: ownerKey,
+          given_date: null,
+          memory_note: "",
+          photo_path: null,
+          is_completed: false,
+          updated_at: new Date().toISOString()
+        });
+      }
     }
     const nextMonth = new Date(Date.now() + 18 * 86400000);
     const endNext = new Date(Date.now() + 21 * 86400000);
@@ -65,15 +68,6 @@
           hip_cm: 94,
           wrist_cm: 15.0,
           foot_cm: 23.5,
-          jewelry_metal: "Prata / Ouro branco",
-          fav_colors: "Rosa claro, preto, vinho, branco",
-          avoid_colors: "Laranja neon",
-          fav_perfumes: "Florais doces suaves",
-          fav_brands: "Farm, Zara, Renner",
-          extra_notes: "Ama peças acinturadas e tecidos confortáveis ♥",
-          wishlist: [
-            { id: "w1", title: "Vestido midi florido", link: "", note: "Para o nosso próximo jantar", done: false }
-          ],
           updated_at: new Date().toISOString()
         },
         {
@@ -93,13 +87,6 @@
           hip_cm: 96,
           wrist_cm: 17.5,
           foot_cm: 26.5,
-          jewelry_metal: "Prata",
-          fav_colors: "Preto, azul marinho, vinho, off-white",
-          avoid_colors: "Amarelo forte",
-          fav_perfumes: "Amadeirados frescos",
-          fav_brands: "Nike, Levi's, Zara",
-          extra_notes: "Prefere camisetas básicas sem estampa gigante",
-          wishlist: [],
           updated_at: new Date().toISOString()
         }
       ],
@@ -434,18 +421,21 @@
       const { data, error } = await sb
         .from("az_gifts")
         .select("*")
+        .order("owner_key", { ascending: true })
         .order("letter", { ascending: true });
       if (error) throw error;
       return data || [];
     },
 
-    async saveAzGift(letter, payload) {
+    async saveAzGift(ownerKey, letter, payload) {
       if (isLocalDemo) {
         const db = loadDemoDb();
-        const idx = db.az_gifts.findIndex((g) => g.letter === letter);
+        const idx = db.az_gifts.findIndex((g) => g.owner_key === ownerKey && g.letter === letter);
         const updated = {
-          ...(idx >= 0 ? db.az_gifts[idx] : { letter }),
+          ...(idx >= 0 ? db.az_gifts[idx] : { owner_key: ownerKey, letter }),
           ...payload,
+          owner_key: ownerKey,
+          given_by: ownerKey,
           letter,
           updated_at: new Date().toISOString()
         };
@@ -461,11 +451,13 @@
         .upsert(
           {
             ...payload,
+            owner_key: ownerKey,
+            given_by: ownerKey,
             letter,
             updated_by: uid,
             updated_at: new Date().toISOString()
           },
-          { onConflict: "letter" }
+          { onConflict: "owner_key,letter" }
         )
         .select()
         .single();
@@ -473,7 +465,7 @@
       return data;
     },
 
-    async uploadAzPhoto(letter, blob) {
+    async uploadAzPhoto(ownerKey, letter, blob) {
       if (isLocalDemo) {
         const dataUrl = await new Promise((resolve, reject) => {
           const reader = new FileReader();
@@ -482,12 +474,12 @@
           reader.readAsDataURL(blob);
         });
         const db = loadDemoDb();
-        const path = `demo/az/${letter}-${Date.now()}.jpg`;
+        const path = `demo/az/${ownerKey}-${letter}-${Date.now()}.jpg`;
         db.demo_photos[path] = dataUrl;
         saveDemoDb(db);
         return path;
       }
-      const path = `az/${letter}-${Date.now()}.jpg`;
+      const path = `az/${ownerKey}-${letter}-${Date.now()}.jpg`;
       const { error } = await sb.storage
         .from("couple-media")
         .upload(path, blob, {

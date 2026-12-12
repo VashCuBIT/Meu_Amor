@@ -18,7 +18,10 @@
     meetupItems: [],
     selectedMeetupId: null,
     azGifts: [],
+    activeAzOwner: "ele",
+    activeAzOwnerSet: false,
     azFilter: "all",
+    editingOwner: null,
     editingLetter: null,
     pendingAzBlob: null,
     removeAzPhotoFlag: false,
@@ -38,16 +41,6 @@
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;")
       .replace(/'/g, "&#39;");
-  }
-
-  function safeExternalUrl(raw) {
-    const val = (raw || "").trim();
-    if (!val) return "";
-    try {
-      const u = new URL(val);
-      if (u.protocol === "https:" || u.protocol === "http:") return u.href;
-    } catch (_) {}
-    return "";
   }
 
   function formatDateBR(isoDate) {
@@ -167,6 +160,10 @@
       }
 
       state.member = member;
+      if (!state.activeAzOwnerSet && member?.partner_key) {
+        state.activeAzOwner = member.partner_key;
+        state.activeAzOwnerSet = true;
+      }
       setLockedUI(false);
       updateAccountBadge();
       await loadAllHubData();
@@ -351,25 +348,21 @@
     if (!active) {
       heroBox.innerHTML = `
         <div class="hub-header-row">
-          <div>
-            <div class="section-eyebrow">✈️ Próximo encontro</div>
-            <h2 class="section-title" style="margin-bottom:6px;">Quando vamos nos ver?</h2>
-            <p class="section-sub" style="margin:0;">Cadastra a próxima data pra gente começar a contagem regressiva e montar os planos juntos ♥</p>
-          </div>
+          <h2 class="section-title" style="margin-bottom:0;">Próximo encontro</h2>
         </div>
-        <button id="btn-add-meetup-empty" class="hub-btn-primary" type="button">+ Planejar próximo encontro</button>
+        <button id="btn-add-meetup-empty" class="hub-btn-primary" type="button">+ Planejar encontro</button>
       `;
       $("btn-add-meetup-empty")?.addEventListener("click", () => openMeetupModal(null));
       if (checklistsCard) checklistsCard.style.display = "none";
     } else {
       const travelerLabel =
         active.traveler === "ele"
-          ? "Ele vai até ela ✈️"
+          ? "Ele viaja ✈️"
           : active.traveler === "ela"
-          ? "Ela vai até ele ✈️"
-          : "Encontro dos dois ♥";
+          ? "Ela viaja ✈️"
+          : "Nós dois ♥";
       const dateStr = active.end_date
-        ? `${formatDateBR(active.start_date)} até ${formatDateBR(active.end_date)}`
+        ? `${formatDateBR(active.start_date)} – ${formatDateBR(active.end_date)}`
         : formatDateBR(active.start_date);
 
       const switcherHtml =
@@ -386,11 +379,8 @@
 
       heroBox.innerHTML = `
         <div class="hub-header-row">
-          <div>
-            <div class="section-eyebrow">✈️ Próximo reencontro</div>
-            <h2 class="section-title" style="margin-bottom:4px;">${escapeHtml(active.title)}</h2>
-          </div>
-          <button id="btn-new-meetup-top" class="hub-btn-ghost" type="button">+ Novo encontro</button>
+          <h2 class="section-title" style="margin-bottom:0;">${escapeHtml(active.title)}</h2>
+          <button id="btn-new-meetup-top" class="hub-btn-ghost" type="button">+ Novo</button>
         </div>
         ${switcherHtml}
         <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px;">
@@ -405,8 +395,8 @@
         </div>
         ${active.notes ? `<p class="section-sub" style="margin:6px 0 14px;">${escapeHtml(active.notes)}</p>` : ""}
         <div style="display:flex;flex-wrap:wrap;gap:8px;">
-          <button id="btn-edit-active-meetup" class="hub-btn-ghost" type="button">✏️ Editar</button>
-          <button id="btn-complete-active-meetup" class="hub-btn-primary" type="button">✓ Já nos vimos!</button>
+          <button id="btn-edit-active-meetup" class="hub-btn-ghost" type="button">Editar</button>
+          <button id="btn-complete-active-meetup" class="hub-btn-primary" type="button">✓ Já nos vimos</button>
         </div>
       `;
 
@@ -438,11 +428,11 @@
     // History section
     const totalDays = completed.reduce((acc, m) => acc + daysInclusive(m.start_date, m.end_date), 0);
     if (historyStats) {
-      historyStats.textContent = `${completed.length} ${completed.length === 1 ? "encontro vivido" : "encontros vividos"} · ${totalDays} ${totalDays === 1 ? "dia juntinhos" : "dias juntinhos"} ♥`;
+      historyStats.textContent = `${completed.length} ${completed.length === 1 ? "encontro" : "encontros"} · ${totalDays} ${totalDays === 1 ? "dia juntos" : "dias juntos"} ♥`;
     }
     if (historyList) {
       if (!completed.length) {
-        historyList.innerHTML = `<p class="section-sub" style="margin:0;">Quando um encontro terminar e vocês marcarem como vivido, ele fica guardado aqui ♥</p>`;
+        historyList.innerHTML = `<p class="section-sub" style="margin:0;">Nenhum encontro concluído ainda ♥</p>`;
       } else {
         historyList.innerHTML = completed
           .map((m) => {
@@ -505,7 +495,7 @@
       (i) => i.meetup_id === meetupId && i.category === category
     );
     if (!items.length) {
-      container.innerHTML = `<div style="font-size:12.5px;color:rgba(255,212,232,0.6);">Nada adicionado ainda ♥</div>`;
+      container.innerHTML = `<div style="font-size:12.5px;color:rgba(241,207,150,0.62);">Lista vazia</div>`;
       return;
     }
     container.innerHTML = items
@@ -551,15 +541,14 @@
   }
 
   // =========================================================================
-  // Tab: Medidas (Interactive Mannequin + Guide + Wishlist)
+  // Tab: Medidas (Interactive Mannequin + Quick Guide Only)
   // =========================================================================
   function getActiveMeasurement() {
     const found = state.measurements.find((m) => m.id === state.activeMeasureTab);
     return (
       found || {
         id: state.activeMeasureTab,
-        display_name: state.activeMeasureTab === "ela" ? "Ela" : "Ele",
-        wishlist: []
+        display_name: state.activeMeasureTab === "ela" ? "Ela" : "Ele"
       }
     );
   }
@@ -570,17 +559,17 @@
         <svg class="mannequin-svg" viewBox="0 0 260 410" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <linearGradient id="mGlow" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#ffd494" stop-opacity="0.9"/>
-              <stop offset="45%" stop-color="#ff2e88" stop-opacity="0.95"/>
-              <stop offset="100%" stop-color="#ff8ec2" stop-opacity="0.7"/>
+              <stop offset="0%" stop-color="#f1cf96" stop-opacity="0.95"/>
+              <stop offset="50%" stop-color="#e86a92" stop-opacity="0.92"/>
+              <stop offset="100%" stop-color="#8da2fb" stop-opacity="0.72"/>
             </linearGradient>
           </defs>
-          <circle cx="130" cy="46" r="21" fill="rgba(255,46,136,0.12)" stroke="url(#mGlow)" stroke-width="2.2"/>
+          <circle cx="130" cy="46" r="21" fill="rgba(241,207,150,0.06)" stroke="url(#mGlow)" stroke-width="2.1"/>
           <path d="M120 67 L120 82 C104 85 84 93 77 109 L62 184 C60 192 68 197 73 189 L88 128 L93 158 C95 170 98 181 95 196 C90 212 80 227 83 250 L98 362 C99 370 112 370 113 362 L126 254 L130 250 L134 254 L147 362 C148 370 161 370 162 362 L177 250 C180 227 170 212 165 196 C162 181 165 170 167 158 L172 128 L187 189 C192 197 200 192 198 184 L183 109 C176 93 156 85 140 82 L140 67"
-            fill="rgba(255,46,136,0.09)" stroke="url(#mGlow)" stroke-width="2.2" stroke-linejoin="round"/>
-          <line x1="88" y1="138" x2="172" y2="138" stroke="rgba(255,212,148,0.28)" stroke-dasharray="4 4"/>
-          <line x1="96" y1="186" x2="164" y2="186" stroke="rgba(255,212,148,0.28)" stroke-dasharray="4 4"/>
-          <line x1="85" y1="226" x2="175" y2="226" stroke="rgba(255,212,148,0.28)" stroke-dasharray="4 4"/>
+            fill="rgba(241,207,150,0.05)" stroke="url(#mGlow)" stroke-width="2.1" stroke-linejoin="round"/>
+          <line x1="88" y1="138" x2="172" y2="138" stroke="rgba(241,207,150,0.28)" stroke-dasharray="4 4"/>
+          <line x1="96" y1="186" x2="164" y2="186" stroke="rgba(241,207,150,0.28)" stroke-dasharray="4 4"/>
+          <line x1="85" y1="226" x2="175" y2="226" stroke="rgba(241,207,150,0.28)" stroke-dasharray="4 4"/>
         </svg>
       `;
     }
@@ -588,17 +577,17 @@
       <svg class="mannequin-svg" viewBox="0 0 260 410" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <linearGradient id="mGlow" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stop-color="#ffd494" stop-opacity="0.9"/>
-            <stop offset="45%" stop-color="#ff2e88" stop-opacity="0.95"/>
-            <stop offset="100%" stop-color="#ff8ec2" stop-opacity="0.7"/>
+            <stop offset="0%" stop-color="#f1cf96" stop-opacity="0.95"/>
+            <stop offset="50%" stop-color="#e86a92" stop-opacity="0.92"/>
+            <stop offset="100%" stop-color="#8da2fb" stop-opacity="0.72"/>
           </linearGradient>
         </defs>
-        <circle cx="130" cy="44" r="21" fill="rgba(255,46,136,0.12)" stroke="url(#mGlow)" stroke-width="2.2"/>
+        <circle cx="130" cy="44" r="21" fill="rgba(241,207,150,0.06)" stroke="url(#mGlow)" stroke-width="2.1"/>
         <path d="M119 65 L119 80 C97 84 74 91 67 110 L56 190 C55 198 65 201 69 192 L83 125 L89 192 L90 232 L98 364 C99 372 113 372 115 364 L128 248 L132 248 L145 364 C147 372 161 372 162 364 L170 232 L171 192 L177 125 L191 192 C195 201 205 198 204 190 L193 110 C186 91 163 84 141 80 L141 65"
-          fill="rgba(255,46,136,0.09)" stroke="url(#mGlow)" stroke-width="2.2" stroke-linejoin="round"/>
-        <line x1="81" y1="134" x2="179" y2="134" stroke="rgba(255,212,148,0.28)" stroke-dasharray="4 4"/>
-        <line x1="90" y1="186" x2="170" y2="186" stroke="rgba(255,212,148,0.28)" stroke-dasharray="4 4"/>
-        <line x1="89" y1="224" x2="171" y2="224" stroke="rgba(255,212,148,0.28)" stroke-dasharray="4 4"/>
+          fill="rgba(241,207,150,0.05)" stroke="url(#mGlow)" stroke-width="2.1" stroke-linejoin="round"/>
+        <line x1="81" y1="134" x2="179" y2="134" stroke="rgba(241,207,150,0.28)" stroke-dasharray="4 4"/>
+        <line x1="90" y1="186" x2="170" y2="186" stroke="rgba(241,207,150,0.28)" stroke-dasharray="4 4"/>
+        <line x1="89" y1="224" x2="171" y2="224" stroke="rgba(241,207,150,0.28)" stroke-dasharray="4 4"/>
       </svg>
     `;
   }
@@ -633,17 +622,16 @@
         ]
       },
       pulso: {
-        title: "Anel, Pulso & Joias",
+        title: "Anel & Pulso",
         lines: [
-          `Tamanho do anel / aliança: ${val(m.ring_size)}`,
-          `Pulso: ${val(m.wrist_cm, " cm")}`,
-          `Metal preferido: ${val(m.jewelry_metal)}`
+          `Anel / Aliança: ${val(m.ring_size)}`,
+          `Pulso: ${val(m.wrist_cm, " cm")}`
         ]
       },
       calcado: {
         title: "Calçado & Altura",
         lines: [
-          `Número do calçado: ${val(m.shoe_size)}`,
+          `Número: ${val(m.shoe_size)}`,
           `Pé: ${val(m.foot_cm, " cm")}`,
           `Altura: ${val(m.height_cm, " cm")}`,
           m.shoe_notes ? `Obs.: ${m.shoe_notes}` : null
@@ -677,10 +665,10 @@
       const info = getPinSummary(state.activePin, m);
       callout.innerHTML = `
         <div class="hub-header-row" style="margin-bottom:8px;">
-          <strong style="font-size:15.5px;color:#ffd494;">${escapeHtml(info.title)}</strong>
-          <button id="btn-edit-pin-area" class="hub-btn-ghost" type="button">✏️ Editar</button>
+          <strong style="font-size:15.5px;color:#f1cf96;">${escapeHtml(info.title)}</strong>
+          <button id="btn-edit-pin-area" class="hub-btn-ghost" type="button">Editar</button>
         </div>
-        <div style="display:flex;flex-direction:column;gap:4px;font-size:13.5px;color:#fff4f9;">
+        <div style="display:flex;flex-direction:column;gap:4px;font-size:13.5px;color:#faf6f0;">
           ${info.lines.map((l) => `<div>${escapeHtml(l)}</div>`).join("")}
         </div>
       `;
@@ -700,7 +688,12 @@
         ["Calçado", valOrDash(m.shoe_size)],
         ["Anel / Aliança", valOrDash(m.ring_size)],
         ["Altura", valOrDash(m.height_cm, " cm")],
-        ["Cintura / Quadril", `${valOrDash(m.waist_cm, "cm")} / ${valOrDash(m.hip_cm, "cm")}`]
+        ["Ombros", valOrDash(m.shoulder_cm, " cm")],
+        [m.id === "ela" ? "Busto" : "Tórax / Peito", valOrDash(m.bust_chest_cm, " cm")],
+        ["Cintura", valOrDash(m.waist_cm, " cm")],
+        ["Quadril", valOrDash(m.hip_cm, " cm")],
+        ["Pulso", valOrDash(m.wrist_cm, " cm")],
+        ["Pé", valOrDash(m.foot_cm, " cm")]
       ];
       quickGrid.innerHTML = chips
         .map(
@@ -713,81 +706,11 @@
         )
         .join("");
     }
-
-    const styleGrid = $("style-notes-grid");
-    if (styleGrid) {
-      const notes = [
-        ["Metal favorito", valOrDash(m.jewelry_metal)],
-        ["Cores que ama", valOrDash(m.fav_colors)],
-        ["Cores que evita", valOrDash(m.avoid_colors)],
-        ["Perfumes favoritos", valOrDash(m.fav_perfumes)],
-        ["Marcas / Lojas", valOrDash(m.fav_brands)],
-        ["Observações", valOrDash(m.extra_notes)]
-      ];
-      styleGrid.innerHTML = notes
-        .map(
-          ([lbl, v]) => `
-            <div class="size-chip">
-              <div class="size-chip-label">${escapeHtml(lbl)}</div>
-              <div style="font-size:13.5px;line-height:1.4;color:#fff4f9;">${escapeHtml(v)}</div>
-            </div>
-          `
-        )
-        .join("");
-    }
-
-    renderWishlist(m);
-  }
-
-  function renderWishlist(m) {
-    const listEl = $("wishlist-list");
-    if (!listEl) return;
-    const items = Array.isArray(m.wishlist) ? m.wishlist : [];
-    if (!items.length) {
-      listEl.innerHTML = `<div style="font-size:13px;color:rgba(255,212,232,0.65);">Nenhum desejo anotado ainda. Adiciona uma ideia de presente aqui ♥</div>`;
-      return;
-    }
-    listEl.innerHTML = items
-      .map((w) => {
-        const href = safeExternalUrl(w.link);
-        return `
-          <div class="wishlist-row ${w.done ? "done" : ""}">
-            <input type="checkbox" ${w.done ? "checked" : ""} data-wish-toggle="${escapeHtml(w.id)}" aria-label="${escapeHtml(w.title)}" />
-            <div style="flex:1;min-width:0;">
-              <div class="wishlist-title" style="font-weight:600;font-size:14px;">${escapeHtml(w.title)}</div>
-              ${w.note ? `<div style="font-size:12px;color:rgba(255,212,232,0.72);">${escapeHtml(w.note)}</div>` : ""}
-              ${href ? `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" style="font-size:12px;color:#ffd494;">Abrir link ↗</a>` : ""}
-            </div>
-            <button class="icon-trash-btn" data-wish-del="${escapeHtml(w.id)}" type="button" title="Remover">✕</button>
-          </div>
-        `;
-      })
-      .join("");
-
-    listEl.querySelectorAll("[data-wish-toggle]").forEach((chk) => {
-      chk.addEventListener("change", async () => {
-        const cur = getActiveMeasurement();
-        const nextList = (cur.wishlist || []).map((w) =>
-          w.id === chk.dataset.wishToggle ? { ...w, done: chk.checked } : w
-        );
-        await api.saveMeasurement(cur.id, { wishlist: nextList });
-        await loadMeasurementsOnly();
-      });
-    });
-
-    listEl.querySelectorAll("[data-wish-del]").forEach((btn) => {
-      btn.addEventListener("click", async () => {
-        const cur = getActiveMeasurement();
-        const nextList = (cur.wishlist || []).filter((w) => w.id !== btn.dataset.wishDel);
-        await api.saveMeasurement(cur.id, { wishlist: nextList });
-        await loadMeasurementsOnly();
-      });
-    });
   }
 
   function openMeasureModal() {
     const m = getActiveMeasurement();
-    $("measure-modal-title").textContent = `Medidas · ${m.id === "ela" ? "Dela" : "Dele"} ♥`;
+    $("measure-modal-title").textContent = `Medidas · ${m.id === "ela" ? "Dela" : "Dele"}`;
     $("med-display-name").value = m.display_name || (m.id === "ela" ? "Ela" : "Ele");
     $("med-top-size").value = m.top_size || "";
     $("med-jacket-size").value = m.jacket_size || "";
@@ -803,41 +726,51 @@
     $("med-hip-cm").value = m.hip_cm ?? "";
     $("med-wrist-cm").value = m.wrist_cm ?? "";
     $("med-foot-cm").value = m.foot_cm ?? "";
-    $("med-metal").value = m.jewelry_metal || "";
-    $("med-fav-colors").value = m.fav_colors || "";
-    $("med-avoid-colors").value = m.avoid_colors || "";
-    $("med-perfumes").value = m.fav_perfumes || "";
-    $("med-brands").value = m.fav_brands || "";
-    $("med-extra").value = m.extra_notes || "";
     $("measure-modal").classList.add("open");
   }
 
   // =========================================================================
-  // Tab: A a Z Showcase
+  // Tab: A a Z Showcase (Separate Alphabets for Ele & Ela)
   // =========================================================================
+  function getEmptyAlphabet(ownerKey) {
+    return Array.from({ length: 26 }, (_, i) => ({
+      owner_key: ownerKey,
+      letter: String.fromCharCode(65 + i),
+      gift_name: "",
+      given_by: ownerKey,
+      is_completed: false
+    }));
+  }
+
   function renderAzTab() {
     const grid = $("az-grid");
     const countLabel = $("az-progress-label");
     const fill = $("az-progress-fill");
-    const statsLabel = $("az-stats-by-partner");
+    const btnEle = $("switch-az-ele");
+    const btnEla = $("switch-az-ela");
     if (!grid) return;
 
-    const gifts = state.azGifts.length
-      ? state.azGifts
-      : Array.from({ length: 26 }, (_, i) => ({
-          letter: String.fromCharCode(65 + i),
-          gift_name: "",
-          is_completed: false
-        }));
+    const allGifts = state.azGifts || [];
+    const eleDone = allGifts.filter((g) => g.owner_key === "ele" && g.is_completed).length;
+    const elaDone = allGifts.filter((g) => g.owner_key === "ela" && g.is_completed).length;
 
-    const completed = gifts.filter((g) => g.is_completed);
-    const eleCount = completed.filter((g) => g.given_by === "ele").length;
-    const elaCount = completed.filter((g) => g.given_by === "ela").length;
-    const pct = Math.round((completed.length / 26) * 100);
+    if (btnEle) {
+      btnEle.classList.toggle("active", state.activeAzOwner === "ele");
+      btnEle.textContent = `Dele · ${eleDone}/26`;
+    }
+    if (btnEla) {
+      btnEla.classList.toggle("active", state.activeAzOwner === "ela");
+      btnEla.textContent = `Dela · ${elaDone}/26`;
+    }
 
-    if (countLabel) countLabel.textContent = `${completed.length} / 26 letras completas`;
+    const ownerGiftsRaw = allGifts.filter((g) => g.owner_key === state.activeAzOwner);
+    const gifts = ownerGiftsRaw.length === 26 ? ownerGiftsRaw : getEmptyAlphabet(state.activeAzOwner);
+    const completed = gifts.filter((g) => g.is_completed).length;
+    const pct = Math.round((completed / 26) * 100);
+
+    const ownerTitle = state.activeAzOwner === "ele" ? "Alfabeto Dele" : "Alfabeto Dela";
+    if (countLabel) countLabel.textContent = `${ownerTitle} · ${completed} / 26`;
     if (fill) fill.style.width = `${pct}%`;
-    if (statsLabel) statsLabel.textContent = `Ele deu: ${eleCount} · Ela deu: ${elaCount}`;
 
     document.querySelectorAll("[data-az-filter]").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.azFilter === state.azFilter);
@@ -846,8 +779,6 @@
     const filtered = gifts.filter((g) => {
       if (state.azFilter === "done") return g.is_completed;
       if (state.azFilter === "pending") return !g.is_completed;
-      if (state.azFilter === "ele") return g.is_completed && g.given_by === "ele";
-      if (state.azFilter === "ela") return g.is_completed && g.given_by === "ela";
       return true;
     });
 
@@ -860,23 +791,22 @@
       .map((g) => {
         if (!g.is_completed) {
           return `
-            <button class="az-card pending" data-az-letter="${escapeHtml(g.letter)}" type="button">
+            <button class="az-card pending" data-az-letter="${escapeHtml(g.letter)}" data-az-owner="${escapeHtml(state.activeAzOwner)}" type="button">
               <div class="az-big-letter">${escapeHtml(g.letter)}</div>
-              <div style="font-size:12px;opacity:0.85;">+ Registrar</div>
+              <div style="font-size:12px;opacity:0.8;">+ Adicionar</div>
             </button>
           `;
         }
-        const whoBadge = g.given_by === "ela" ? "Ela deu" : g.given_by === "ele" ? "Ele deu" : "Nós";
         return `
-          <button class="az-card filled" data-az-letter="${escapeHtml(g.letter)}" type="button">
-            <div class="az-photo-box" data-az-photo-box="${escapeHtml(g.letter)}">
-              <span style="font-size:32px;opacity:0.65;">🎁</span>
+          <button class="az-card filled" data-az-letter="${escapeHtml(g.letter)}" data-az-owner="${escapeHtml(state.activeAzOwner)}" type="button">
+            <div class="az-photo-box" data-az-photo-box="${escapeHtml(state.activeAzOwner)}-${escapeHtml(g.letter)}">
+              <span style="font-size:30px;opacity:0.65;">🎁</span>
               <span class="az-letter-badge">${escapeHtml(g.letter)}</span>
             </div>
             <div>
               <div class="az-gift-title">${escapeHtml(g.gift_name || "Presente")}</div>
               <div class="az-gift-meta">
-                <span>${escapeHtml(whoBadge)}</span>
+                <span>${state.activeAzOwner === "ele" ? "Dele" : "Dela"}</span>
                 <span>${escapeHtml(formatDateBR(g.given_date) || "")}</span>
               </div>
             </div>
@@ -887,8 +817,10 @@
 
     grid.querySelectorAll("[data-az-letter]").forEach((card) => {
       card.addEventListener("click", () => {
-        const g = gifts.find((item) => item.letter === card.dataset.azLetter);
-        openAzModal(g || { letter: card.dataset.azLetter });
+        const letter = card.dataset.azLetter;
+        const ownerKey = card.dataset.azOwner || state.activeAzOwner;
+        const g = gifts.find((item) => item.letter === letter);
+        openAzModal(g || { owner_key: ownerKey, letter });
       });
     });
 
@@ -897,7 +829,7 @@
       if (!g.is_completed || !g.photo_path) return;
       const url = await api.getSignedPhotoUrl(g.photo_path);
       if (!url) return;
-      const box = grid.querySelector(`[data-az-photo-box="${g.letter}"]`);
+      const box = grid.querySelector(`[data-az-photo-box="${state.activeAzOwner}-${g.letter}"]`);
       if (!box) return;
       const img = document.createElement("img");
       img.src = url;
@@ -913,13 +845,15 @@
   }
 
   async function openAzModal(gift) {
+    const ownerKey = gift.owner_key || state.activeAzOwner;
+    state.editingOwner = ownerKey;
     state.editingLetter = gift.letter;
     state.pendingAzBlob = null;
     state.removeAzPhotoFlag = false;
 
-    $("az-modal-title").textContent = `Letra ${gift.letter} ♥`;
+    const whoTitle = ownerKey === "ele" ? "Dele" : "Dela";
+    $("az-modal-title").textContent = `Letra ${gift.letter} · ${whoTitle}`;
     $("az-gift-name").value = gift.gift_name || "";
-    $("az-given-by").value = gift.given_by || state.member?.partner_key || "ele";
     $("az-given-date").value = gift.given_date || new Date().toISOString().slice(0, 10);
     $("az-memory-note").value = gift.memory_note || "";
     $("az-photo-input").value = "";
@@ -937,7 +871,7 @@
 
     if (gift.photo_path) {
       const url = await api.getSignedPhotoUrl(gift.photo_path);
-      if (url && state.editingLetter === gift.letter) {
+      if (url && state.editingLetter === gift.letter && state.editingOwner === ownerKey) {
         preview.src = url;
         preview.style.display = "block";
       }
@@ -968,7 +902,7 @@
             : err?.message || "Erro ao entrar.";
       } finally {
         btn.disabled = false;
-        btn.textContent = "Entrar no nosso cantinho ♥";
+        btn.textContent = "Entrar ♥";
       }
     });
 
@@ -1146,13 +1080,7 @@
         waist_cm: intOrNull($("med-waist-cm").value),
         hip_cm: intOrNull($("med-hip-cm").value),
         wrist_cm: numOrNull($("med-wrist-cm").value),
-        foot_cm: numOrNull($("med-foot-cm").value),
-        jewelry_metal: $("med-metal").value.trim(),
-        fav_colors: $("med-fav-colors").value.trim(),
-        avoid_colors: $("med-avoid-colors").value.trim(),
-        fav_perfumes: $("med-perfumes").value.trim(),
-        fav_brands: $("med-brands").value.trim(),
-        extra_notes: $("med-extra").value.trim()
+        foot_cm: numOrNull($("med-foot-cm").value)
       };
       await api.saveMeasurement(state.activeMeasureTab, payload);
       $("measure-modal").classList.remove("open");
@@ -1160,25 +1088,16 @@
       showLiveBanner("✓ Medidas atualizadas!", false);
     });
 
-    $("wishlist-form")?.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const title = $("wish-title-in").value.trim();
-      const link = $("wish-link-in").value.trim();
-      const note = $("wish-note-in").value.trim();
-      if (!title) return;
-      const cur = getActiveMeasurement();
-      const nextList = [
-        ...(Array.isArray(cur.wishlist) ? cur.wishlist : []),
-        { id: `w_${Date.now()}`, title, link, note, done: false }
-      ];
-      $("wish-title-in").value = "";
-      $("wish-link-in").value = "";
-      $("wish-note-in").value = "";
-      await api.saveMeasurement(cur.id, { wishlist: nextList });
-      await loadMeasurementsOnly();
+    // 7. A-Z Events
+    $("switch-az-ele")?.addEventListener("click", () => {
+      state.activeAzOwner = "ele";
+      renderAzTab();
+    });
+    $("switch-az-ela")?.addEventListener("click", () => {
+      state.activeAzOwner = "ela";
+      renderAzTab();
     });
 
-    // 7. A-Z Events
     document.querySelectorAll("[data-az-filter]").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.azFilter = btn.dataset.azFilter;
@@ -1214,13 +1133,13 @@
     $("az-close-btn")?.addEventListener("click", () => $("az-modal").classList.remove("open"));
 
     $("az-reset-letter-btn")?.addEventListener("click", async () => {
+      const ownerKey = state.editingOwner;
       const letter = state.editingLetter;
-      if (!letter) return;
-      const existing = state.azGifts.find((g) => g.letter === letter);
+      if (!ownerKey || !letter) return;
+      const existing = state.azGifts.find((g) => g.owner_key === ownerKey && g.letter === letter);
       if (existing?.photo_path) await api.removePhoto(existing.photo_path);
-      await api.saveAzGift(letter, {
+      await api.saveAzGift(ownerKey, letter, {
         gift_name: "",
-        given_by: null,
         given_date: null,
         memory_note: "",
         photo_path: null,
@@ -1232,13 +1151,14 @@
 
     $("az-form")?.addEventListener("submit", async (e) => {
       e.preventDefault();
+      const ownerKey = state.editingOwner || state.activeAzOwner;
       const letter = state.editingLetter;
-      if (!letter) return;
+      if (!ownerKey || !letter) return;
       const saveBtn = $("az-save-btn");
       saveBtn.disabled = true;
       saveBtn.textContent = "Salvando...";
       try {
-        const existing = state.azGifts.find((g) => g.letter === letter);
+        const existing = state.azGifts.find((g) => g.owner_key === ownerKey && g.letter === letter);
         let photoPath = existing?.photo_path || null;
 
         if (state.removeAzPhotoFlag && photoPath) {
@@ -1247,16 +1167,15 @@
         }
         if (state.pendingAzBlob) {
           const oldPath = photoPath;
-          photoPath = await api.uploadAzPhoto(letter, state.pendingAzBlob);
+          photoPath = await api.uploadAzPhoto(ownerKey, letter, state.pendingAzBlob);
           if (oldPath && oldPath !== photoPath) {
             await api.removePhoto(oldPath);
           }
         }
 
         const giftName = $("az-gift-name").value.trim();
-        await api.saveAzGift(letter, {
+        await api.saveAzGift(ownerKey, letter, {
           gift_name: giftName,
-          given_by: $("az-given-by").value,
           given_date: $("az-given-date").value || null,
           memory_note: $("az-memory-note").value.trim(),
           photo_path: photoPath,
@@ -1264,12 +1183,12 @@
         });
         $("az-modal").classList.remove("open");
         await loadAzOnly();
-        showLiveBanner(`🎁 Letra ${letter} salva no álbum!`, true);
+        showLiveBanner(`🎁 Letra ${letter} salva!`, true);
       } catch (err) {
         showLiveBanner(err?.message || "Erro ao salvar presente.", false);
       } finally {
         saveBtn.disabled = false;
-        saveBtn.textContent = "Salvar presente ♥";
+        saveBtn.textContent = "Salvar";
       }
     });
 

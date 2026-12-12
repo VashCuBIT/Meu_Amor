@@ -7,30 +7,34 @@
   <meta property="og:title" content="Para você ♥ · Nossa história" />
   <meta property="og:description" content="Uma surpresa feita com carinho ao som de Pupila ♥" />
   <meta property="og:type" content="website" />
-  <meta name="theme-color" content="#06020a" />
+  <meta name="theme-color" content="#050814" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Meu Amor" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link
     rel="icon"
     type="image/svg+xml"
-    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='50%25' cy='40%25' r='60%25'%3E%3Cstop offset='0%25' stop-color='%23fff4f9'/%3E%3Cstop offset='45%25' stop-color='%23ff2e88'/%3E%3Cstop offset='100%25' stop-color='%233b0926'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%2306020a'/%3E%3Cpath d='M32 52S11 38.6 11 23.2C11 16 16.6 11 23.2 11c4 0 7.4 2 8.8 5 1.4-3 4.8-5 8.8-5C47.4 11 53 16 53 23.2 53 38.6 32 52 32 52Z' fill='url(%23g)'/%3E%3C/svg%3E"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='50%25' cy='40%25' r='60%25'%3E%3Cstop offset='0%25' stop-color='%23f6d7a7'/%3E%3Cstop offset='55%25' stop-color='%23e86a92'/%3E%3Cstop offset='100%25' stop-color='%231b2244'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%23050814'/%3E%3Cpath d='M32 52S11 38.6 11 23.2C11 16 16.6 11 23.2 11c4 0 7.4 2 8.8 5 1.4-3 4.8-5 8.8-5C47.4 11 53 16 53 23.2 53 38.6 32 52 32 52Z' fill='url(%23g)'/%3E%3C/svg%3E"
   />
   <link rel="stylesheet" href="css/hub.css" />
   <style>
     :root {
-      --bg: #06020a;
-      --rose: #ff2e88;
-      --sakura: #ff8ec2;
-      --gold: #ffd494;
-      --white-rose: #fff4f9;
-      --wine: #3b0926;
-      --card-bg: rgba(18, 6, 24, 0.74);
-      --card-border: rgba(255, 110, 178, 0.22);
+      --bg: #050814;
+      --rose: #e86a92;
+      --sakura: #f5b3c9;
+      --gold: #f1cf96;
+      --white-rose: #faf6f0;
+      --wine: #1b2244;
+      --card-bg: rgba(11, 16, 36, 0.72);
+      --card-border: rgba(241, 207, 150, 0.2);
       --mono: ui-monospace, "JetBrains Mono", "Fira Code", "SFMono-Regular", Menlo, Consolas, monospace;
-      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      --serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+      --sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
     * {
@@ -52,8 +56,8 @@
       overflow-x: hidden;
       overflow-y: auto;
       background:
-        radial-gradient(circle at 50% 14%, #1d061c 0%, #0b0311 44%, #06020a 100%),
-        #06020a;
+        radial-gradient(ellipse at 50% 8%, #161f42 0%, #090e22 48%, #050814 100%),
+        #050814;
       color: var(--white-rose);
       font-family: var(--sans);
     }
@@ -102,7 +106,7 @@
       padding: 24px;
       text-align: center;
       background:
-        radial-gradient(circle at 50% 42%, rgba(62, 11, 46, 0.94) 0%, rgba(11, 3, 17, 0.98) 58%, #06020a 100%);
+        radial-gradient(circle at 50% 40%, rgba(28, 38, 78, 0.94) 0%, rgba(8, 12, 28, 0.98) 58%, #050814 100%);
       transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.9s;
       cursor: pointer;
     }
@@ -162,11 +166,12 @@
     }
 
     .intro-title {
-      font-size: clamp(28px, 6vw, 42px);
-      font-weight: 700;
-      letter-spacing: -0.01em;
-      color: #fff4f9;
-      text-shadow: 0 0 24px rgba(255, 46, 136, 0.55);
+      font-family: var(--serif);
+      font-size: clamp(34px, 7vw, 50px);
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      color: #faf6f0;
+      text-shadow: 0 0 28px rgba(241, 207, 150, 0.35);
       margin: 0;
     }
 
@@ -175,21 +180,21 @@
       max-width: 370px;
       font-size: clamp(14px, 3vw, 16px);
       line-height: 1.5;
-      color: rgba(255, 212, 232, 0.86);
+      color: rgba(241, 207, 150, 0.86);
     }
 
     .intro-open-btn {
       appearance: none;
-      border: 1px solid rgba(255, 142, 194, 0.65);
-      background: linear-gradient(135deg, rgba(255, 46, 136, 0.88), rgba(181, 23, 88, 0.92));
-      color: #fff;
+      border: 1px solid rgba(241, 207, 150, 0.55);
+      background: linear-gradient(135deg, #e86a92, #b84a72);
+      color: #fffaf5;
       font-family: var(--sans);
       font-size: 15px;
       font-weight: 600;
       padding: 13px 28px;
       border-radius: 999px;
       cursor: pointer;
-      box-shadow: 0 8px 30px rgba(255, 46, 136, 0.44);
+      box-shadow: 0 8px 30px rgba(232, 106, 146, 0.36);
       transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
 
@@ -393,9 +398,9 @@
       width: min(92vw, 420px);
       padding: 28px 24px 24px;
       border-radius: 22px;
-      background: linear-gradient(160deg, rgba(35, 10, 38, 0.96), rgba(14, 4, 20, 0.98));
-      border: 1px solid rgba(255, 142, 194, 0.4);
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65), 0 0 36px rgba(255, 46, 136, 0.22);
+      background: linear-gradient(160deg, rgba(16, 22, 48, 0.98), rgba(8, 12, 28, 0.99));
+      border: 1px solid rgba(241, 207, 150, 0.36);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.72), 0 0 36px rgba(241, 207, 150, 0.14);
       text-align: center;
       transform: scale(0.94);
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
@@ -518,16 +523,18 @@
 
     .section-title {
       margin: 0 0 8px;
-      font-size: clamp(22px, 4vw, 30px);
-      font-weight: 700;
-      color: #fff4f9;
+      font-family: var(--serif);
+      font-size: clamp(26px, 4.5vw, 34px);
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      color: #faf6f0;
     }
 
     .section-sub {
-      margin: 0 0 26px;
-      font-size: 14.5px;
-      line-height: 1.6;
-      color: rgba(255, 214, 234, 0.82);
+      margin: 0 0 22px;
+      font-size: 14px;
+      line-height: 1.55;
+      color: rgba(241, 207, 150, 0.76);
     }
 
     /* Section 2: Live Time Counter */
@@ -546,25 +553,25 @@
     .counter-tile {
       padding: 16px 10px;
       border-radius: 16px;
-      background: rgba(34, 9, 36, 0.62);
-      border: 1px solid rgba(255, 142, 194, 0.24);
+      background: rgba(14, 20, 44, 0.72);
+      border: 1px solid rgba(241, 207, 150, 0.22);
       text-align: center;
-      box-shadow: 0 6px 20px rgba(255, 46, 136, 0.08);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
     }
 
     .counter-num {
       font-family: var(--mono);
       font-size: clamp(24px, 4.5vw, 34px);
       font-weight: 700;
-      color: #fff;
-      text-shadow: 0 0 18px rgba(255, 46, 136, 0.65);
+      color: var(--gold);
+      text-shadow: 0 0 18px rgba(241, 207, 150, 0.4);
       line-height: 1.1;
     }
 
     .counter-label {
       margin-top: 6px;
       font-size: 12px;
-      color: rgba(255, 185, 220, 0.84);
+      color: rgba(250, 246, 240, 0.76);
       letter-spacing: 0.03em;
     }
 
@@ -573,11 +580,11 @@
       text-align: center;
       font-size: 14px;
       line-height: 1.5;
-      color: rgba(255, 224, 240, 0.9);
+      color: rgba(250, 246, 240, 0.88);
       padding: 12px 16px;
       border-radius: 14px;
-      background: rgba(255, 46, 136, 0.09);
-      border: 1px solid rgba(255, 142, 194, 0.16);
+      background: rgba(241, 207, 150, 0.07);
+      border: 1px solid rgba(241, 207, 150, 0.16);
     }
 
     .counter-beats b {
@@ -763,15 +770,15 @@
     .radio-box {
       padding: 20px;
       border-radius: 18px;
-      background: rgba(12, 4, 18, 0.62);
-      border: 1px solid rgba(255, 142, 194, 0.22);
+      background: rgba(8, 12, 28, 0.72);
+      border: 1px solid rgba(241, 207, 150, 0.2);
       margin-bottom: 24px;
       transition: border-color 0.4s ease, box-shadow 0.4s ease;
     }
 
     .radio-box.tuned {
-      border-color: rgba(255, 212, 148, 0.68);
-      box-shadow: 0 0 28px rgba(255, 212, 148, 0.2);
+      border-color: rgba(241, 207, 150, 0.68);
+      box-shadow: 0 0 28px rgba(241, 207, 150, 0.18);
     }
 
     .radio-top {
@@ -785,7 +792,7 @@
 
     .radio-prompt {
       font-size: 13.5px;
-      color: rgba(255, 224, 240, 0.9);
+      color: rgba(250, 246, 240, 0.86);
       line-height: 1.45;
     }
 
@@ -795,9 +802,9 @@
       font-weight: 700;
       padding: 6px 14px;
       border-radius: 10px;
-      background: rgba(34, 8, 36, 0.9);
-      border: 1px solid rgba(255, 142, 194, 0.35);
-      color: var(--sakura);
+      background: rgba(16, 22, 48, 0.92);
+      border: 1px solid rgba(241, 207, 150, 0.32);
+      color: var(--gold);
       letter-spacing: 0.04em;
       white-space: nowrap;
     }
@@ -915,9 +922,9 @@
 
     .tab-pill {
       appearance: none;
-      border: 1px solid rgba(255, 142, 194, 0.28);
-      background: rgba(24, 7, 32, 0.72);
-      color: rgba(255, 218, 236, 0.86);
+      border: 1px solid rgba(241, 207, 150, 0.26);
+      background: rgba(12, 17, 38, 0.76);
+      color: rgba(250, 246, 240, 0.84);
       font-family: var(--sans);
       font-size: 12.5px;
       font-weight: 600;
@@ -928,15 +935,15 @@
     }
 
     .tab-pill.active {
-      background: linear-gradient(135deg, rgba(255, 46, 136, 0.75), rgba(181, 23, 88, 0.85));
-      border-color: rgba(255, 165, 208, 0.8);
-      color: #fff;
-      box-shadow: 0 4px 18px rgba(255, 46, 136, 0.35);
+      background: linear-gradient(135deg, #e86a92, #b84a72);
+      border-color: rgba(241, 207, 150, 0.62);
+      color: #fffaf5;
+      box-shadow: 0 4px 18px rgba(232, 106, 146, 0.28);
     }
 
     .tab-pill:hover:not(.active) {
-      border-color: rgba(255, 142, 194, 0.65);
-      color: #fff;
+      border-color: rgba(241, 207, 150, 0.65);
+      color: #f1cf96;
     }
 
     /* Deck Mode */
@@ -1575,8 +1582,7 @@
     <div class="auth-card">
       <div class="auth-emblem">♥</div>
       <div id="auth-login-step">
-        <h1 class="auth-title">Nosso cantinho ♥</h1>
-        <p class="auth-sub">Área privada feita só pra nós dois. Entre com sua conta pra abrir.</p>
+        <h1 class="auth-title">Nosso cantinho</h1>
         <form id="auth-login-form" class="auth-form">
           <label class="hub-label">
             E-mail
@@ -1587,29 +1593,22 @@
             <input id="auth-password" class="hub-input" type="password" autocomplete="current-password" required placeholder="••••••••" />
           </label>
           <div id="auth-error" class="auth-error" aria-live="polite"></div>
-          <button id="auth-submit-btn" class="hub-btn-primary" type="submit">Entrar no nosso cantinho ♥</button>
+          <button id="auth-submit-btn" class="hub-btn-primary" type="submit">Entrar ♥</button>
         </form>
       </div>
 
       <div id="auth-claim-step" style="display:none;">
-        <h1 class="auth-title">Quem é você? ♥</h1>
-        <p class="auth-sub">Só na primeira vez neste celular: escolhe o seu perfil pra gente identificar seus sinais e presentes.</p>
+        <h1 class="auth-title">Quem é você?</h1>
         <div class="partner-pick-grid">
-          <button class="partner-pick-btn selected" data-claim-partner="ela" type="button">
-            <span>Ela ♥</span>
-            <span class="sub">Minha namorada</span>
-          </button>
-          <button class="partner-pick-btn" data-claim-partner="ele" type="button">
-            <span>Ele ♥</span>
-            <span class="sub">Seu namorado</span>
-          </button>
+          <button class="partner-pick-btn selected" data-claim-partner="ela" type="button">Ela ♥</button>
+          <button class="partner-pick-btn" data-claim-partner="ele" type="button">Ele ♥</button>
         </div>
         <label class="hub-label" style="text-align:left;margin-bottom:10px;">
-          Como quer aparecer aqui
+          Seu nome
           <input id="claim-display-name" class="hub-input" type="text" maxlength="24" placeholder="Ex: Meu Amor" />
         </label>
         <div id="claim-error" class="auth-error" aria-live="polite"></div>
-        <button id="auth-claim-btn" class="hub-btn-primary" type="button" style="width:100%;">Confirmar perfil ♥</button>
+        <button id="auth-claim-btn" class="hub-btn-primary" type="button" style="width:100%;">Continuar ♥</button>
       </div>
     </div>
   </div>
@@ -1624,9 +1623,9 @@
   <div id="intro-veil" class="intro-veil" role="button" tabindex="0" aria-label="Abrir presente">
     <div id="intro-stars" class="intro-stars"></div>
     <div class="intro-heart-badge">♥</div>
-    <h1 class="intro-title">Para você ♥</h1>
-    <p id="intro-sub" class="intro-sub">Fiz esse cantinho com a nossa música e alguns momentos nossos pra comemorar os nossos 4 meses ♥</p>
-    <button id="intro-open-btn" class="intro-open-btn" type="button">Toque para abrir ♥</button>
+    <h1 class="intro-title">Para você</h1>
+    <p id="intro-sub" class="intro-sub">Ao som de Pupila ♥</p>
+    <button id="intro-open-btn" class="intro-open-btn" type="button">Abrir ♥</button>
   </div>
 
   <div id="app-shell">
@@ -1672,9 +1671,8 @@
   <main class="story-container">
     <!-- Section 2: Live Counter -->
     <section class="glass-section" aria-labelledby="counter-heading">
-      <div class="section-eyebrow">✦ Nosso tempo juntos</div>
-      <h2 id="counter-heading" class="section-title">Cada segundo ao seu lado</h2>
-      <p class="section-sub">Contando cada segundo desde o dia 7 de agosto, às 20h10, quando a nossa história começou de verdade.</p>
+      <h2 id="counter-heading" class="section-title">Nosso tempo</h2>
+      <p class="section-sub">Desde 07/08 às 20h10 ♥</p>
 
       <div class="counter-grid">
         <div class="counter-tile">
@@ -1706,9 +1704,7 @@
 
     <!-- Section 3: Vitrola Pupila & Sintonia 20:10 FM -->
     <section class="glass-section" aria-labelledby="music-heading">
-      <div class="section-eyebrow">♪ Nossa música</div>
-      <h2 id="music-heading" class="section-title">O som que tem a nossa cara</h2>
-      <p class="section-sub">Dá pra pausar ou tocar clicando no disco. Ali embaixo, tenta sintonizar o rádio na hora exata em que eu te pedi em namoro:</p>
+      <h2 id="music-heading" class="section-title" style="margin-bottom:20px;">Nossa música</h2>
 
       <div class="vinyl-stage">
         <div class="vinyl-deck-wrap">
@@ -1743,7 +1739,7 @@
       <!-- Radio 20:10 FM Tuner -->
       <div id="radio-box" class="radio-box">
         <div class="radio-top">
-          <div class="radio-prompt">Arrasta até o horário em que tudo começou no dia 07/08:</div>
+          <div class="radio-prompt">Sintonize 07/08:</div>
           <div id="radio-readout" class="radio-readout">19:30 FM</div>
         </div>
         <input id="radio-slider" class="styled-range" type="range" min="0" max="240" value="90" step="1" aria-label="Dial de sintonia 20:10 FM" />
@@ -1765,9 +1761,7 @@
 
     <!-- Section 4: Fotos (8 no baralho/mural + Foto 8 exclusiva na raspadinha) -->
     <section class="glass-section" aria-labelledby="memories-heading">
-      <div class="section-eyebrow">♥ Nossas fotos</div>
-      <h2 id="memories-heading" class="section-title">Alguns momentos nossos que eu amo</h2>
-      <p class="section-sub">Fora de ordem mesmo, porque qualquer momento com você já vira meu preferido. Toca na foto pra virar e ler o verso:</p>
+      <h2 id="memories-heading" class="section-title" style="margin-bottom:20px;">Nossos momentos</h2>
 
       <div id="chapter-tabs" class="chapter-tabs">
         <button id="chap-4" class="tab-pill active" type="button">4º Mês (8 fotos)</button>
@@ -1848,9 +1842,8 @@
     <!-- Section 4.5: Living Monthly Next-Chapter Capsule -->
     <section class="glass-section capsule-card" aria-labelledby="capsule-heading">
       <div id="capsule-lock" class="capsule-lock-icon">🔒</div>
-      <div class="section-eyebrow">✦ Próximo mês</div>
-      <h2 id="capsule-heading" class="section-title">5º Mês · Ainda é segredo...</h2>
-      <p class="section-sub" style="margin-bottom:10px;">Guarda esse link: todo dia 7, às 20h10, vai ter uma novidade esperando por você aqui.</p>
+      <h2 id="capsule-heading" class="section-title">5º Mês · Em breve</h2>
+      <p class="section-sub" style="margin-bottom:10px;">Todo dia 7, às 20h10.</p>
       <div id="capsule-countdown" class="capsule-countdown">Calculando...</div>
       <div>
         <button id="btn-peek" class="tab-pill" type="button">Tentar dar uma espiada 👀</button>
@@ -1879,21 +1872,20 @@
         <section id="encontros-hero-card" class="glass-section" aria-label="Contagem regressiva do encontro"></section>
 
         <section id="encontros-checklists-card" class="glass-section" aria-label="Listas compartilhadas do encontro" style="display:none;">
-          <div class="section-eyebrow">✦ Organizando juntos</div>
-          <h2 class="section-title" style="margin-bottom:14px;">Planos &amp; Mala do encontro</h2>
+          <h2 class="section-title" style="margin-bottom:16px;">Planos &amp; Mala</h2>
           <div class="checklists-grid">
             <div class="checklist-box">
-              <h3>📍 Planos juntos</h3>
+              <h3>Planos</h3>
               <form id="form-add-plano" class="checklist-add-row">
-                <input id="input-add-plano" class="hub-input" type="text" placeholder="Ex: Jantar no lugar..." required />
+                <input id="input-add-plano" class="hub-input" type="text" placeholder="Adicionar plano..." required />
                 <button class="hub-btn-primary" type="submit" style="padding:10px 16px;">+</button>
               </form>
               <div id="list-planos" class="checklist-items"></div>
             </div>
             <div class="checklist-box">
-              <h3>🧳 Mala &amp; Logística</h3>
+              <h3>Mala</h3>
               <form id="form-add-mala" class="checklist-add-row">
-                <input id="input-add-mala" class="hub-input" type="text" placeholder="Ex: Carregador, presente..." required />
+                <input id="input-add-mala" class="hub-input" type="text" placeholder="Adicionar item..." required />
                 <button class="hub-btn-primary" type="submit" style="padding:10px 16px;">+</button>
               </form>
               <div id="list-mala" class="checklist-items"></div>
@@ -1903,11 +1895,8 @@
 
         <section class="glass-section" aria-label="Histórico de encontros">
           <div class="hub-header-row">
-            <div>
-              <div class="section-eyebrow">♥ Nossos momentos presenciais</div>
-              <h2 class="section-title" style="margin-bottom:4px;">Histórico de encontros</h2>
-            </div>
-            <span id="meetups-history-stats" class="hub-pill-badge gold">0 encontros vividos</span>
+            <h2 class="section-title" style="margin-bottom:0;">Encontros passados</h2>
+            <span id="meetups-history-stats" class="hub-pill-badge gold">0 encontros</span>
           </div>
           <div id="meetups-history-list" class="meetup-history-list"></div>
         </section>
@@ -1920,16 +1909,15 @@
         <section class="glass-section" aria-label="Manequim de medidas">
           <div class="hub-header-row">
             <div>
-              <div class="section-eyebrow">👗 Manequim &amp; Estilo</div>
-              <h2 class="section-title" style="margin-bottom:4px;">Nossas medidas</h2>
-              <div id="medidas-updated-at" style="font-size:12px;color:rgba(255,212,232,0.72);"></div>
+              <h2 class="section-title" style="margin-bottom:4px;">Medidas</h2>
+              <div id="medidas-updated-at" style="font-size:12px;color:rgba(241,207,150,0.72);"></div>
             </div>
             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
               <div class="partner-switch" role="tablist" aria-label="Selecionar pessoa">
                 <button id="switch-med-ela" class="partner-switch-btn active" type="button">Dela</button>
                 <button id="switch-med-ele" class="partner-switch-btn" type="button">Dele</button>
               </div>
-              <button id="btn-edit-all-medidas" class="hub-btn-ghost" type="button">✏️ Editar tudo</button>
+              <button id="btn-edit-all-medidas" class="hub-btn-ghost" type="button">Editar</button>
             </div>
           </div>
 
@@ -1946,46 +1934,26 @@
 
             <div>
               <div id="mannequin-callout" class="mannequin-callout"></div>
-              <div style="font-size:12px;color:rgba(255,212,232,0.72);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.08em;">Guia rápido de compras</div>
               <div id="sizes-quick-grid" class="sizes-quick-grid"></div>
             </div>
           </div>
         </section>
-
-        <section class="glass-section" aria-label="Estilo e preferências">
-          <div class="section-eyebrow">✦ Pra acertar no presente</div>
-          <h2 class="section-title" style="margin-bottom:14px;">Preferências &amp; Gostos</h2>
-          <div id="style-notes-grid" class="style-notes-grid"></div>
-        </section>
-
-        <section class="glass-section" aria-label="Lista de desejos">
-          <div class="section-eyebrow">♥ Wishlist</div>
-          <h2 class="section-title" style="margin-bottom:6px;">Ideias do que gostaria de ganhar</h2>
-          <p class="section-sub" style="margin-bottom:14px;">Vale colocar links de roupas, acessórios, livros ou mimos.</p>
-          <form id="wishlist-form" class="hub-form-grid" style="margin-bottom:14px;">
-            <input id="wish-title-in" class="hub-input" type="text" placeholder="O que você queria..." required />
-            <input id="wish-link-in" class="hub-input" type="url" placeholder="Link opcional (https://...)" />
-            <input id="wish-note-in" class="hub-input hub-form-full" type="text" placeholder="Cor, tamanho ou detalhe (opcional)" />
-            <div class="hub-form-full" style="display:flex;justify-content:flex-end;">
-              <button class="hub-btn-primary" type="submit">+ Adicionar à wishlist</button>
-            </div>
-          </form>
-          <div id="wishlist-list" style="display:flex;flex-direction:column;gap:8px;"></div>
-        </section>
       </div>
     </div>
 
-    <!-- Tab 4: A a Z Showcase -->
+    <!-- Tab 4: A a Z Showcase (Separate Alphabets for Dele & Dela) -->
     <div id="tab-az" class="app-tab-panel">
       <div class="hub-container">
         <section class="glass-section" aria-label="Desafio dos presentes de A a Z">
           <div class="hub-header-row">
-            <div>
-              <div class="section-eyebrow">🎁 Nosso desafio</div>
-              <h2 class="section-title" style="margin-bottom:4px;">Presentes de A a Z</h2>
-              <div id="az-stats-by-partner" style="font-size:12.5px;color:rgba(255,212,232,0.76);">Ele deu: 0 · Ela deu: 0</div>
+            <h2 class="section-title" style="margin-bottom:0;">Presentes A – Z</h2>
+            <div class="partner-switch" role="tablist" aria-label="Selecionar alfabeto">
+              <button id="switch-az-ele" class="partner-switch-btn active" type="button">Dele · 0/26</button>
+              <button id="switch-az-ela" class="partner-switch-btn" type="button">Dela · 0/26</button>
             </div>
-            <span id="az-progress-label" class="hub-pill-badge gold">0 / 26 letras completas</span>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+            <span id="az-progress-label" class="hub-pill-badge gold">0 / 26</span>
           </div>
           <div class="az-progress-track">
             <div id="az-progress-fill" class="az-progress-fill"></div>
@@ -1994,8 +1962,6 @@
             <button class="tab-pill active" data-az-filter="all" type="button">Todas (26)</button>
             <button class="tab-pill" data-az-filter="done" type="button">Já dados</button>
             <button class="tab-pill" data-az-filter="pending" type="button">Faltam</button>
-            <button class="tab-pill" data-az-filter="ele" type="button">Ele deu</button>
-            <button class="tab-pill" data-az-filter="ela" type="button">Ela deu</button>
           </div>
         </section>
 
@@ -2006,24 +1972,38 @@
     </div>
   </div>
 
-  <!-- Navigation Bar & Saudade Floating Button -->
+  <!-- Minimalist SVG Bottom/Top Navigation Bar & Saudade Floating Button -->
   <nav id="app-nav" class="app-nav" aria-label="Navegação do aplicativo">
-    <button class="nav-tab-btn active" data-tab="nos" type="button"><span class="nav-ico">♥</span><span>Nós</span></button>
-    <button class="nav-tab-btn" data-tab="encontros" type="button"><span class="nav-ico">✈️</span><span>Encontros</span></button>
-    <button class="nav-tab-btn" data-tab="medidas" type="button"><span class="nav-ico">👗</span><span>Medidas</span></button>
-    <button class="nav-tab-btn" data-tab="az" type="button"><span class="nav-ico">🎁</span><span>A a Z</span></button>
-    <button id="btn-account-menu" class="nav-account-btn" type="button" title="Conta e App" aria-label="Conta e configurações">⚙</button>
+    <button class="nav-tab-btn active" data-tab="nos" type="button">
+      <svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5S4 15.2 4 9.6A4.6 4.6 0 0 1 8.6 5c1.6 0 2.9.8 3.4 2 .5-1.2 1.8-2 3.4-2A4.6 4.6 0 0 1 20 9.6c0 5.6-8 10.9-8 10.9Z"/></svg>
+      <span>Nós</span>
+    </button>
+    <button class="nav-tab-btn" data-tab="encontros" type="button">
+      <svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5Z"/></svg>
+      <span>Encontros</span>
+    </button>
+    <button class="nav-tab-btn" data-tab="medidas" type="button">
+      <svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l2 5-3 2v11H7V10L4 8l2-5Z"/><path d="M9.5 3a2.5 2.5 0 0 0 5 0"/></svg>
+      <span>Medidas</span>
+    </button>
+    <button class="nav-tab-btn" data-tab="az" type="button">
+      <svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C9 3 12 8 12 8s3-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>
+      <span>A a Z</span>
+    </button>
+    <button id="btn-account-menu" class="nav-account-btn" type="button" title="Conta" aria-label="Conta e configurações">
+      <svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+    </button>
   </nav>
 
-  <button id="saudade-fab" class="saudade-fab" type="button">♥ Tô com Saudade</button>
+  <button id="saudade-fab" class="saudade-fab" type="button">♥ Saudade</button>
 
   <!-- Saudade Drawer / Modal -->
   <div id="saudade-sheet" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Enviar sinal de carinho">
     <div class="hub-modal-card">
       <div class="hub-modal-head">
         <div>
-          <h2 class="hub-modal-title">Mandar carinho agora ♥</h2>
-          <div id="ping-today-count" style="font-size:12px;color:#ffd494;margin-top:2px;">0 sinais hoje</div>
+          <h2 class="hub-modal-title">Mandar carinho ♥</h2>
+          <div id="ping-today-count" style="font-size:12px;color:#f1cf96;margin-top:2px;">0 sinais hoje</div>
         </div>
         <button id="saudade-close-btn" class="hub-btn-ghost" type="button">Fechar</button>
       </div>
@@ -2031,13 +2011,12 @@
         <button class="saudade-preset-btn" data-ping-kind="saudade" type="button">♥ Tô com saudade</button>
         <button class="saudade-preset-btn" data-ping-kind="pensei" type="button">✨ Pensei em você</button>
         <button class="saudade-preset-btn" data-ping-kind="abraco" type="button">🫂 Quero um abraço</button>
-        <button class="saudade-preset-btn" data-ping-kind="te_amo" type="button">💗 Te amo muito</button>
+        <button class="saudade-preset-btn" data-ping-kind="te_amo" type="button">💗 Te amo</button>
       </div>
       <form id="saudade-custom-form" class="checklist-add-row">
-        <input id="saudade-custom-input" class="hub-input" type="text" maxlength="140" placeholder="Ou escreve um recadinho rápido..." />
+        <input id="saudade-custom-input" class="hub-input" type="text" maxlength="140" placeholder="Recado rápido..." />
         <button class="hub-btn-primary" type="submit">Enviar</button>
       </form>
-      <div style="font-size:12px;color:rgba(255,212,232,0.72);margin-top:12px;">Últimos sinais</div>
       <div id="ping-history-list" class="ping-history-list"></div>
     </div>
   </div>
@@ -2046,7 +2025,7 @@
   <div id="meetup-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="meetup-modal-title">
     <div class="hub-modal-card">
       <div class="hub-modal-head">
-        <h2 id="meetup-modal-title" class="hub-modal-title">Encontro ♥</h2>
+        <h2 id="meetup-modal-title" class="hub-modal-title">Encontro</h2>
         <button id="meetup-close-btn" class="hub-btn-ghost" type="button">Fechar</button>
       </div>
       <form id="meetup-form" class="hub-form-grid">
@@ -2056,11 +2035,11 @@
           <input id="meetup-title-in" class="hub-input" type="text" required placeholder="Ex: Fim de semana juntos ♥" />
         </label>
         <label class="hub-label">
-          Data de chegada
+          Chegada
           <input id="meetup-start-in" class="hub-input" type="date" required />
         </label>
         <label class="hub-label">
-          Data de volta (opcional)
+          Volta (opcional)
           <input id="meetup-end-in" class="hub-input" type="date" />
         </label>
         <label class="hub-label">
@@ -2068,7 +2047,7 @@
           <input id="meetup-city-in" class="hub-input" type="text" placeholder="Ex: São Paulo" />
         </label>
         <label class="hub-label">
-          Quem viaja?
+          Quem viaja
           <select id="meetup-traveler-in" class="hub-select">
             <option value="nos">Nós dois</option>
             <option value="ele">Ele vai até ela</option>
@@ -2076,60 +2055,60 @@
           </select>
         </label>
         <label class="hub-label hub-form-full">
-          Anotações / horários
-          <textarea id="meetup-notes-in" class="hub-textarea" placeholder="Horário de voo, ideias especiais..."></textarea>
+          Anotações
+          <textarea id="meetup-notes-in" class="hub-textarea"></textarea>
         </label>
         <div class="hub-modal-actions hub-form-full">
           <button id="meetup-delete-btn" class="hub-btn-danger" type="button" style="display:none;margin-right:auto;">Excluir</button>
-          <button class="hub-btn-primary" type="submit">Salvar encontro ♥</button>
+          <button class="hub-btn-primary" type="submit">Salvar</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Measurements Modal -->
+  <!-- Measurements Modal (Sizes & Body Dimensions Only) -->
   <div id="measure-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="measure-modal-title">
     <div class="hub-modal-card">
       <div class="hub-modal-head">
-        <h2 id="measure-modal-title" class="hub-modal-title">Editar medidas ♥</h2>
+        <h2 id="measure-modal-title" class="hub-modal-title">Medidas</h2>
         <button id="measure-close-btn" class="hub-btn-ghost" type="button">Fechar</button>
       </div>
       <form id="measure-form" class="hub-form-grid">
         <label class="hub-label hub-form-full">
-          Nome / Apelido
+          Nome
           <input id="med-display-name" class="hub-input" type="text" />
         </label>
         <label class="hub-label">
           Blusa / Camiseta
-          <input id="med-top-size" class="hub-input" type="text" placeholder="Ex: P, M, 38" />
+          <input id="med-top-size" class="hub-input" type="text" placeholder="P, M, 38" />
         </label>
         <label class="hub-label">
           Casaco / Jaqueta
-          <input id="med-jacket-size" class="hub-input" type="text" placeholder="Ex: P, M, G" />
+          <input id="med-jacket-size" class="hub-input" type="text" placeholder="P, M, G" />
         </label>
         <label class="hub-label">
           Calça / Short
-          <input id="med-bottom-size" class="hub-input" type="text" placeholder="Ex: 36, 40" />
+          <input id="med-bottom-size" class="hub-input" type="text" placeholder="36, 40" />
         </label>
         <label class="hub-label">
           Vestido / Camisa social
-          <input id="med-dress-size" class="hub-input" type="text" placeholder="Ex: P, 38, M" />
+          <input id="med-dress-size" class="hub-input" type="text" placeholder="P, 38, M" />
         </label>
         <label class="hub-label">
           Calçado (nº)
-          <input id="med-shoe-size" class="hub-input" type="text" placeholder="Ex: 36, 41" />
+          <input id="med-shoe-size" class="hub-input" type="text" placeholder="36, 41" />
         </label>
         <label class="hub-label">
           Anel / Aliança
-          <input id="med-ring-size" class="hub-input" type="text" placeholder="Ex: 14, 19" />
+          <input id="med-ring-size" class="hub-input" type="text" placeholder="14, 19" />
         </label>
         <label class="hub-label hub-form-full">
           Obs. do calçado
-          <input id="med-shoe-notes" class="hub-input" type="text" placeholder="Ex: Forma pequena, prefere 37 em bota..." />
+          <input id="med-shoe-notes" class="hub-input" type="text" placeholder="Ex: Forma pequena" />
         </label>
         <label class="hub-label">
           Altura (cm)
-          <input id="med-height-cm" class="hub-input" type="number" placeholder="165" />
+          <input id="med-height-cm" class="hub-input" type="number" />
         </label>
         <label class="hub-label">
           Ombros (cm)
@@ -2155,32 +2134,8 @@
           Pé (cm)
           <input id="med-foot-cm" class="hub-input" type="number" step="0.5" />
         </label>
-        <label class="hub-label">
-          Metal favorito (joias)
-          <input id="med-metal" class="hub-input" type="text" placeholder="Prata, Ouro, Rosé..." />
-        </label>
-        <label class="hub-label hub-form-full">
-          Cores que ama
-          <input id="med-fav-colors" class="hub-input" type="text" />
-        </label>
-        <label class="hub-label hub-form-full">
-          Cores que evita
-          <input id="med-avoid-colors" class="hub-input" type="text" />
-        </label>
-        <label class="hub-label hub-form-full">
-          Perfumes favoritos
-          <input id="med-perfumes" class="hub-input" type="text" />
-        </label>
-        <label class="hub-label hub-form-full">
-          Marcas / Lojas preferidas
-          <input id="med-brands" class="hub-input" type="text" />
-        </label>
-        <label class="hub-label hub-form-full">
-          Observações extras / alergias
-          <textarea id="med-extra" class="hub-textarea"></textarea>
-        </label>
         <div class="hub-modal-actions hub-form-full">
-          <button class="hub-btn-primary" type="submit">Salvar medidas ♥</button>
+          <button class="hub-btn-primary" type="submit">Salvar medidas</button>
         </div>
       </form>
     </div>
@@ -2190,27 +2145,20 @@
   <div id="az-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="az-modal-title">
     <div class="hub-modal-card">
       <div class="hub-modal-head">
-        <h2 id="az-modal-title" class="hub-modal-title">Letra A ♥</h2>
+        <h2 id="az-modal-title" class="hub-modal-title">Letra A</h2>
         <button id="az-close-btn" class="hub-btn-ghost" type="button">Fechar</button>
       </div>
       <form id="az-form" class="hub-form-grid">
         <label class="hub-label hub-form-full">
-          Qual foi o presente?
-          <input id="az-gift-name" class="hub-input" type="text" required placeholder="Ex: Anel, Chocolate, Livro..." />
+          Presente
+          <input id="az-gift-name" class="hub-input" type="text" required placeholder="O que foi dado..." />
         </label>
-        <label class="hub-label">
-          Quem deu?
-          <select id="az-given-by" class="hub-select">
-            <option value="ele">Ele deu</option>
-            <option value="ela">Ela deu</option>
-          </select>
-        </label>
-        <label class="hub-label">
+        <label class="hub-label hub-form-full">
           Data
           <input id="az-given-date" class="hub-input" type="date" />
         </label>
         <label class="hub-label hub-form-full">
-          Foto do presente
+          Foto
           <input id="az-photo-input" class="hub-input" type="file" accept="image/*" />
           <img id="az-photo-preview" class="az-preview-img" alt="Prévia da foto do presente" />
           <div>
@@ -2218,12 +2166,12 @@
           </div>
         </label>
         <label class="hub-label hub-form-full">
-          Memória / recadinho desse presente
-          <textarea id="az-memory-note" class="hub-textarea" placeholder="Como foi entregar ou abrir esse presente..."></textarea>
+          Memória
+          <textarea id="az-memory-note" class="hub-textarea"></textarea>
         </label>
         <div class="hub-modal-actions hub-form-full">
-          <button id="az-reset-letter-btn" class="hub-btn-danger" type="button" style="display:none;margin-right:auto;">Limpar letra</button>
-          <button id="az-save-btn" class="hub-btn-primary" type="submit">Salvar presente ♥</button>
+          <button id="az-reset-letter-btn" class="hub-btn-danger" type="button" style="display:none;margin-right:auto;">Limpar</button>
+          <button id="az-save-btn" class="hub-btn-primary" type="submit">Salvar</button>
         </div>
       </form>
     </div>
@@ -2231,20 +2179,17 @@
 
   <!-- Account & PWA Settings Modal -->
   <div id="account-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Conta e aplicativo">
-    <div class="hub-modal-card" style="max-width:400px;">
+    <div class="hub-modal-card" style="max-width:380px;">
       <div class="hub-modal-head">
-        <h2 class="hub-modal-title">Nosso App ♥</h2>
+        <h2 class="hub-modal-title">Conta</h2>
         <button id="btn-account-close" class="hub-btn-ghost" type="button">Fechar</button>
       </div>
-      <p style="font-size:14px;margin:0 0 12px;color:rgba(255,212,232,0.86);">
-        Conectado como: <strong id="account-who-label" style="color:#ffd494;">—</strong>
-      </p>
-      <p style="font-size:12.5px;line-height:1.5;margin:0 0 16px;color:rgba(255,212,232,0.72);">
-        Dica no iPhone: toque em <strong>Compartilhar → Adicionar à Tela de Início</strong> pra usar em tela cheia como aplicativo!
+      <p style="font-size:14px;margin:0 0 16px;color:rgba(250,246,240,0.88);">
+        Conectado como <strong id="account-who-label" style="color:#f1cf96;">—</strong>
       </p>
       <div style="display:flex;flex-direction:column;gap:10px;">
-        <button id="btn-pwa-install" class="hub-btn-primary" type="button" style="display:none;">📲 Instalar App no Celular</button>
-        <button id="btn-signout" class="hub-btn-danger" type="button">Sair desta conta</button>
+        <button id="btn-pwa-install" class="hub-btn-primary" type="button" style="display:none;">Instalar no celular</button>
+        <button id="btn-signout" class="hub-btn-danger" type="button">Sair da conta</button>
       </div>
     </div>
   </div>

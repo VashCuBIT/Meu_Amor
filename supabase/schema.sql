@@ -178,9 +178,10 @@ create policy "meetup_items_delete"
   to authenticated
   using (exists (select 1 from public.couple_members cm where cm.user_id = (select auth.uid())));
 
--- 5. A-Z Gift Challenge Showcase
+-- 5. A-Z Gift Challenge Showcase (separate 26-letter alphabets for 'ele' and 'ela')
 create table if not exists public.az_gifts (
-  letter char(1) primary key check (letter ~ '^[A-Z]$'),
+  owner_key text not null default 'ele' check (owner_key in ('ele', 'ela')),
+  letter char(1) not null check (letter ~ '^[A-Z]$'),
   gift_name text not null default '',
   given_by text check (given_by in ('ele', 'ela')),
   given_date date,
@@ -188,15 +189,17 @@ create table if not exists public.az_gifts (
   photo_path text,
   is_completed boolean not null default false,
   updated_by uuid references auth.users(id) on delete set null,
-  updated_at timestamptz not null default now()
+  updated_at timestamptz not null default now(),
+  primary key (owner_key, letter)
 );
 
 create index if not exists az_gifts_updated_by_idx on public.az_gifts (updated_by);
 
-insert into public.az_gifts (letter)
-select chr(n)
-from generate_series(65, 90) as n
-on conflict (letter) do nothing;
+insert into public.az_gifts (owner_key, letter)
+select owner, chr(n)
+from unnest(array['ele', 'ela']) as owner
+cross join generate_series(65, 90) as n
+on conflict (owner_key, letter) do nothing;
 
 alter table public.az_gifts enable row level security;
 
