@@ -20,7 +20,7 @@
     });
   }
 
-  const DEMO_STORAGE_KEY = "meu_amor_demo_db_v2";
+  const DEMO_STORAGE_KEY = "meu_amor_demo_db_v3";
   const demoListeners = new Set();
 
   function buildInitialDemoDb() {
@@ -105,6 +105,50 @@
           notes: "Contando os segundos pra esse abraço!",
           is_completed: false,
           created_at: new Date().toISOString()
+        },
+        {
+          id: "demo-meetup-2",
+          title: "Fim de semana na serra",
+          start_date: isoDate(new Date(Date.now() + 38 * 86400000)),
+          end_date: isoDate(new Date(Date.now() + 40 * 86400000)),
+          city: "Campos",
+          traveler: "nos",
+          notes: "",
+          is_completed: false,
+          created_at: new Date().toISOString()
+        },
+        {
+          id: "demo-meetup-3",
+          title: "Feriado juntos",
+          start_date: isoDate(new Date(Date.now() + 62 * 86400000)),
+          end_date: null,
+          city: "Casa",
+          traveler: "ela",
+          notes: "",
+          is_completed: false,
+          created_at: new Date().toISOString()
+        },
+        {
+          id: "demo-meetup-4",
+          title: "Show ao vivo",
+          start_date: isoDate(new Date(Date.now() + 88 * 86400000)),
+          end_date: null,
+          city: "São Paulo",
+          traveler: "ele",
+          notes: "",
+          is_completed: false,
+          created_at: new Date().toISOString()
+        },
+        {
+          id: "demo-meetup-5",
+          title: "Aniversário de namoro",
+          start_date: isoDate(new Date(Date.now() + 120 * 86400000)),
+          end_date: null,
+          city: "Praia",
+          traveler: "nos",
+          notes: "",
+          is_completed: false,
+          created_at: new Date().toISOString()
         }
       ],
       meetup_items: [
@@ -117,10 +161,17 @@
       demo_photos: {},
       affection_pings: [
         {
-          id: "p1",
-          sender_key: "ele",
+          id: "p2",
+          sender_key: "ela",
           kind: "saudade",
           message: "Tô com saudade de você hoje ♥",
+          created_at: new Date(Date.now() - 900 * 1000).toISOString()
+        },
+        {
+          id: "p1",
+          sender_key: "ele",
+          kind: "te_amo",
+          message: "Te amo muito! 💗",
           created_at: new Date(Date.now() - 3600 * 1000).toISOString()
         }
       ]

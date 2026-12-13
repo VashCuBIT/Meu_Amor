@@ -1920,11 +1920,31 @@
       <div class="hub-container">
         <section id="encontros-hero-card" class="glass-section" aria-label="Contagem regressiva do encontro"></section>
 
+        <section id="encontros-agenda-card" class="glass-section" aria-label="Agenda de encontros planejados" style="display:none;">
+          <div class="hub-header-row" style="margin-bottom:10px;">
+            <h2 class="section-title" style="margin-bottom:0;">Agenda</h2>
+            <span id="agenda-count-badge" class="hub-pill-badge gold">0 planejados</span>
+          </div>
+          <div id="agenda-filter-bar" class="agenda-filter-bar" style="display:none;">
+            <button class="tab-pill active" data-agenda-filter="all" type="button">Todos</button>
+            <button class="tab-pill" data-agenda-filter="ele" type="button">Ele viaja</button>
+            <button class="tab-pill" data-agenda-filter="ela" type="button">Ela viaja</button>
+            <button class="tab-pill" data-agenda-filter="nos" type="button">Nós dois</button>
+          </div>
+          <div id="agenda-list" class="agenda-list"></div>
+          <div id="agenda-expand-wrap" style="display:none;margin-top:12px;text-align:center;">
+            <button id="btn-agenda-expand" class="hub-btn-ghost" type="button">Ver todos</button>
+          </div>
+        </section>
+
         <section id="encontros-checklists-card" class="glass-section" aria-label="Listas compartilhadas do encontro" style="display:none;">
-          <h2 class="section-title" style="margin-bottom:16px;">Planos &amp; Mala</h2>
+          <h2 id="checklists-heading" class="section-title" style="margin-bottom:16px;">Planos &amp; Mala</h2>
           <div class="checklists-grid">
             <div class="checklist-box">
-              <h3>Planos</h3>
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+                <h3 style="margin:0;">Planos</h3>
+                <span id="planos-progress" class="agenda-pill">0/0</span>
+              </div>
               <form id="form-add-plano" class="checklist-add-row">
                 <input id="input-add-plano" class="hub-input" type="text" placeholder="Adicionar plano..." required />
                 <button class="hub-btn-primary" type="submit" style="padding:10px 16px;">+</button>
@@ -1932,7 +1952,10 @@
               <div id="list-planos" class="checklist-items"></div>
             </div>
             <div class="checklist-box">
-              <h3>Mala</h3>
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+                <h3 style="margin:0;">Mala</h3>
+                <span id="mala-progress" class="agenda-pill">0/0</span>
+              </div>
               <form id="form-add-mala" class="checklist-add-row">
                 <input id="input-add-mala" class="hub-input" type="text" placeholder="Adicionar item..." required />
                 <button class="hub-btn-primary" type="submit" style="padding:10px 16px;">+</button>
@@ -1943,11 +1966,13 @@
         </section>
 
         <section class="glass-section" aria-label="Histórico de encontros">
-          <div class="hub-header-row">
-            <h2 class="section-title" style="margin-bottom:0;">Encontros passados</h2>
-            <span id="meetups-history-stats" class="hub-pill-badge gold">0 encontros</span>
-          </div>
-          <div id="meetups-history-list" class="meetup-history-list"></div>
+          <details id="past-meetups-details" class="profile-details">
+            <summary>
+              <span style="font-family:var(--serif);font-size:24px;font-weight:600;color:#faf6f0;">Encontros passados</span>
+              <span id="meetups-history-stats" class="hub-pill-badge gold" style="margin-left:auto;margin-right:10px;">0 encontros</span>
+            </summary>
+            <div id="meetups-history-list" class="meetup-history-list" style="margin-top:14px;"></div>
+          </details>
         </section>
       </div>
     </div>
@@ -1972,16 +1997,13 @@
 
           <div class="mannequin-layout">
             <div class="mannequin-stage">
-              <div id="mannequin-3d-wrap" class="mannequin-3d-wrap"></div>
               <div id="mannequin-svg-wrap" style="width:100%;height:100%;"></div>
-              <button id="btn-mannequin-reset" class="mannequin-reset-btn" type="button" title="Centralizar modelo" aria-label="Centralizar modelo 3D" style="display:none;">⟲</button>
-              <div id="mannequin-3d-hint" class="mannequin-3d-hint" style="display:none;">↻ Girar 360°</div>
-              <button class="mannequin-pin left-label" data-pin="ombros" data-label="Ombros" style="top:22%;left:41%;" type="button"></button>
+              <button class="mannequin-pin left-label" data-pin="ombros" data-label="Ombros" style="top:21%;left:40%;" type="button"></button>
               <button class="mannequin-pin active" data-pin="topo" data-label="Blusa" style="top:30%;left:57%;" type="button"></button>
-              <button class="mannequin-pin" data-pin="cintura" data-label="Cintura" style="top:44%;left:54%;" type="button"></button>
-              <button class="mannequin-pin left-label" data-pin="pulso" data-label="Pulso / Anel" style="top:46%;left:31%;" type="button"></button>
-              <button class="mannequin-pin left-label" data-pin="quadril" data-label="Quadril" style="top:58%;left:41%;" type="button"></button>
-              <button class="mannequin-pin" data-pin="calcado" data-label="Calçado" style="top:86%;left:45%;" type="button"></button>
+              <button class="mannequin-pin" data-pin="cintura" data-label="Cintura" style="top:43%;left:55%;" type="button"></button>
+              <button class="mannequin-pin left-label" data-pin="pulso" data-label="Pulso / Anel" style="top:46%;left:32%;" type="button"></button>
+              <button class="mannequin-pin left-label" data-pin="quadril" data-label="Quadril" style="top:59%;left:41%;" type="button"></button>
+              <button class="mannequin-pin" data-pin="calcado" data-label="Calçado" style="top:86%;left:46%;" type="button"></button>
             </div>
 
             <div>
@@ -2047,28 +2069,60 @@
     </button>
   </nav>
 
-  <button id="saudade-fab" class="saudade-fab" type="button">♥ Saudade</button>
+  <button id="saudade-fab" class="saudade-fab" type="button" aria-label="Mandar carinho">
+    <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35Z"/></svg>
+    <span>Saudade</span>
+    <span id="saudade-unread-dot" class="saudade-unread-dot" style="display:none;"></span>
+  </button>
 
-  <!-- Saudade Drawer / Modal -->
+  <!-- Saudade Studio Drawer / Modal -->
   <div id="saudade-sheet" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Enviar sinal de carinho">
     <div class="hub-modal-card">
       <div class="hub-modal-head">
         <div>
-          <h2 class="hub-modal-title">Mandar carinho ♥</h2>
+          <h2 class="hub-modal-title">Carinho ♥</h2>
           <div id="ping-today-count" style="font-size:12px;color:#f1cf96;margin-top:2px;">0 sinais hoje</div>
         </div>
         <button id="saudade-close-btn" class="hub-btn-ghost" type="button">Fechar</button>
       </div>
+
+      <div id="partner-last-ping-card" class="partner-last-ping" style="display:none;">
+        <div id="partner-last-ping-avatar" class="partner-ping-avatar">♥</div>
+        <div style="flex:1;min-width:0;">
+          <div id="partner-last-ping-meta" class="partner-ping-meta"></div>
+          <div id="partner-last-ping-text" class="partner-ping-text"></div>
+        </div>
+        <button id="btn-reply-ping" class="hub-btn-primary" type="button" style="padding:7px 13px;font-size:12px;white-space:nowrap;">Retribuir ♥</button>
+      </div>
+
+      <div class="saudade-hold-box">
+        <div class="saudade-hold-ring-wrap">
+          <svg class="saudade-hold-svg" viewBox="0 0 100 100" aria-hidden="true">
+            <circle cx="50" cy="50" r="44" stroke="rgba(241,207,150,0.2)" stroke-width="4" fill="none"/>
+            <circle id="hold-ring-progress" cx="50" cy="50" r="44" stroke="#f1cf96" stroke-width="4" fill="none" stroke-linecap="round" stroke-dasharray="276.46" stroke-dashoffset="276.46" transform="rotate(-90 50 50)"/>
+          </svg>
+          <button id="btn-saudade-hold" class="saudade-hold-btn" type="button" aria-label="Segure para medir a saudade e enviar">♥</button>
+        </div>
+        <div id="hold-meter-label" class="hold-meter-label">Toque ou segure ♥</div>
+      </div>
+
       <div class="saudade-preset-grid">
         <button class="saudade-preset-btn" data-ping-kind="saudade" type="button">♥ Tô com saudade</button>
         <button class="saudade-preset-btn" data-ping-kind="pensei" type="button">✨ Pensei em você</button>
         <button class="saudade-preset-btn" data-ping-kind="abraco" type="button">🫂 Quero um abraço</button>
+        <button class="saudade-preset-btn" data-ping-kind="boa_noite" type="button">🌙 Dorme bem</button>
+        <button class="saudade-preset-btn" data-ping-kind="ligar" type="button">📞 Vamos ligar?</button>
         <button class="saudade-preset-btn" data-ping-kind="te_amo" type="button">💗 Te amo</button>
       </div>
-      <form id="saudade-custom-form" class="checklist-add-row">
-        <input id="saudade-custom-input" class="hub-input" type="text" maxlength="140" placeholder="Recado rápido..." />
+
+      <form id="saudade-custom-form" class="checklist-add-row" style="margin-bottom:4px;">
+        <input id="saudade-custom-input" class="hub-input" type="text" maxlength="140" placeholder="Escrever recadinho..." />
         <button class="hub-btn-primary" type="submit">Enviar</button>
       </form>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span style="font-size:11.5px;color:rgba(241,207,150,0.68);">Linha do tempo</span>
+        <span id="saudade-char-count" style="font-size:11px;color:rgba(250,246,240,0.52);">0/140</span>
+      </div>
       <div id="ping-history-list" class="ping-history-list"></div>
     </div>
   </div>
@@ -5230,7 +5284,6 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
   <script src="js/config.js"></script>
   <script src="js/supabase-client.js"></script>
-  <script type="module" src="js/mannequin-3d.js"></script>
   <script src="js/app-hub.js"></script>
   <script>
     if ("serviceWorker" in navigator) {

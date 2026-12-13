@@ -17,6 +17,8 @@
     meetups: [],
     meetupItems: [],
     selectedMeetupId: null,
+    agendaFilter: "all",
+    agendaExpanded: false,
     azGifts: [],
     activeAzOwner: "ele",
     activeAzOwnerSet: false,
@@ -352,24 +354,59 @@
         window.__MEU_AMOR_CORE__?.rebuildGrid?.();
       }, 60);
     }
-    if (window.Mannequin3D?.isReady?.()) {
-      window.Mannequin3D.setVisible(tabName === "medidas");
-    }
   }
 
   // =========================================================================
-  // Saudade Pings
+  // Saudade Pings Studio (Unread Dot, Partner Reply Card & Hold Meter)
   // =========================================================================
-  const PRESET_MESSAGES = {
-    saudade: "Tô com saudade de você ♥",
-    pensei: "Pensei em você agora ✨",
-    abraco: "Queria um abraço seu bem apertado 🫂",
-    te_amo: "Te amo muito! 💗"
-  };
+  const LAST_SEEN_PING_KEY = "meu_amor_last_seen_ping_v1";
+
+  function getPartnerDisplayName(partnerKey) {
+    const row = state.measurements.find((m) => m.id === partnerKey);
+    const custom = (row?.display_name || "").trim();
+    if (custom) return custom;
+    return partnerKey === "ela" ? "Ela" : "Ele";
+  }
+
+  function getPresetMessage(kind) {
+    const key = state.member?.partner_key || "ele";
+    const map = {
+      saudade: "Tô com saudade de você ♥",
+      pensei: "Pensei em você agora ✨",
+      abraco: "Queria um abraço seu bem apertado 🫂",
+      boa_noite: "Dorme bem, meu amor 🌙",
+      ligar: key === "ela" ? "Vem ligar pra mim? 📞" : "Posso te ligar agora? 📞",
+      te_amo: "Te amo muito! 💗"
+    };
+    return map[kind] || "Tô com saudade de você ♥";
+  }
+
+  function updateSaudadeFabDot() {
+    const dot = $("saudade-unread-dot");
+    if (!dot || !state.member) return;
+    const latestFromPartner = state.pings.find((p) => p.sender_key !== state.member.partner_key);
+    let lastSeen = "";
+    try {
+      lastSeen = localStorage.getItem(LAST_SEEN_PING_KEY) || "";
+    } catch (_) {}
+    const hasUnread = Boolean(latestFromPartner && latestFromPartner.id !== lastSeen);
+    dot.style.display = hasUnread ? "block" : "none";
+  }
+
+  function markPartnerPingsSeen() {
+    if (!state.member) return;
+    const latestFromPartner = state.pings.find((p) => p.sender_key !== state.member.partner_key);
+    if (latestFromPartner?.id) {
+      try {
+        localStorage.setItem(LAST_SEEN_PING_KEY, latestFromPartner.id);
+      } catch (_) {}
+    }
+    updateSaudadeFabDot();
+  }
 
   async function triggerSendPing(kind, customMsg = "") {
     if (!state.member) return;
-    const msg = (customMsg || PRESET_MESSAGES[kind] || "Tô com saudade ♥").trim();
+    const msg = (customMsg || getPresetMessage(kind)).trim();
     try {
       const ping = await api.sendAffectionPing(state.member.partner_key, kind, msg);
       if (ping && !state.pings.some((p) => p.id === ping.id)) {
@@ -385,6 +422,7 @@
   function renderPingHistory() {
     const list = $("ping-history-list");
     const countEl = $("ping-today-count");
+    const partnerCard = $("partner-last-ping-card");
     if (!list) return;
 
     const todayStr = new Date().toISOString().slice(0, 10);
@@ -393,20 +431,37 @@
       countEl.textContent = `${todayCount} ${todayCount === 1 ? "sinal hoje" : "sinais hoje"}`;
     }
 
+    const myKey = state.member?.partner_key;
+    const latestPartnerPing = myKey ? state.pings.find((p) => p.sender_key !== myKey) : null;
+    if (partnerCard) {
+      if (latestPartnerPing) {
+        const senderName = getPartnerDisplayName(latestPartnerPing.sender_key);
+        partnerCard.style.display = "flex";
+        $("partner-last-ping-avatar").textContent = senderName.charAt(0).toUpperCase() || "♥";
+        $("partner-last-ping-meta").textContent = `${senderName} · ${formatRelativeTime(latestPartnerPing.created_at)}`;
+        $("partner-last-ping-text").textContent = latestPartnerPing.message;
+      } else {
+        partnerCard.style.display = "none";
+      }
+    }
+
+    updateSaudadeFabDot();
+
     if (!state.pings.length) {
-      list.innerHTML = `<div class="ping-history-item" style="opacity:0.7;">Ainda não tem nenhum sinal registrado. Manda o primeiro ♥</div>`;
+      list.innerHTML = `<div class="ping-history-item theirs" style="opacity:0.75;">Ainda não tem nenhum sinal. Manda o primeiro ♥</div>`;
       return;
     }
 
     list.innerHTML = state.pings
-      .slice(0, 20)
+      .slice(0, 25)
       .map((p) => {
-        const who = p.sender_key === "ela" ? "Ela ♥" : "Ele ♥";
+        const isMine = myKey && p.sender_key === myKey;
+        const who = getPartnerDisplayName(p.sender_key);
         return `
-          <div class="ping-history-item">
+          <div class="ping-history-item ${isMine ? "mine" : "theirs"}">
             <div>${escapeHtml(p.message)}</div>
             <div class="ping-history-meta">
-              <span>${who}</span>
+              <span>${escapeHtml(who)}</span>
               <span>${escapeHtml(formatRelativeTime(p.created_at))}</span>
             </div>
           </div>
@@ -416,8 +471,27 @@
   }
 
   // =========================================================================
-  // Tab: Encontros
+  // Tab: Encontros (Spotlight + Scalable Agenda + Scoped Checklists)
   // =========================================================================
+  const MONTHS_PT = ["JAN", "FEV", "MAR", "ABR", "MAI", "JUN", "JUL", "AGO", "SET", "OUT", "NOV", "DEZ"];
+
+  function parseMeetupTile(isoDate) {
+    const parts = String(isoDate || "").slice(0, 10).split("-");
+    if (parts.length !== 3) return { day: "--", mon: "---" };
+    const monIdx = Math.max(0, Math.min(11, parseInt(parts[1], 10) - 1));
+    return { day: parts[2], mon: MONTHS_PT[monIdx] };
+  }
+
+  function daysAwayLabel(isoDate) {
+    const nowDay = new Date();
+    nowDay.setHours(0, 0, 0, 0);
+    const targetDay = new Date(`${String(isoDate).slice(0, 10)}T00:00:00`);
+    const diffDays = Math.round((targetDay.getTime() - nowDay.getTime()) / 86400000);
+    if (diffDays <= 0) return "É hoje ♥";
+    if (diffDays === 1) return "Amanhã";
+    return `em ${diffDays}d`;
+  }
+
   function pickActiveMeetup() {
     const upcoming = state.meetups.filter((m) => !m.is_completed);
     if (!upcoming.length) return null;
@@ -429,6 +503,12 @@
 
   function renderEncontrosTab() {
     const heroBox = $("encontros-hero-card");
+    const agendaCard = $("encontros-agenda-card");
+    const agendaList = $("agenda-list");
+    const agendaFilterBar = $("agenda-filter-bar");
+    const agendaCountBadge = $("agenda-count-badge");
+    const agendaExpandWrap = $("agenda-expand-wrap");
+    const agendaExpandBtn = $("btn-agenda-expand");
     const checklistsCard = $("encontros-checklists-card");
     const historyList = $("meetups-history-list");
     const historyStats = $("meetups-history-stats");
@@ -447,8 +527,10 @@
         <button id="btn-add-meetup-empty" class="hub-btn-primary" type="button">+ Planejar encontro</button>
       `;
       $("btn-add-meetup-empty")?.addEventListener("click", () => openMeetupModal(null));
+      if (agendaCard) agendaCard.style.display = "none";
       if (checklistsCard) checklistsCard.style.display = "none";
     } else {
+      const isClosest = upcoming[0]?.id === active.id;
       const travelerLabel =
         active.traveler === "ele"
           ? "Ele viaja ✈️"
@@ -459,24 +541,14 @@
         ? `${formatDateBR(active.start_date)} – ${formatDateBR(active.end_date)}`
         : formatDateBR(active.start_date);
 
-      const switcherHtml =
-        upcoming.length > 1
-          ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
-              ${upcoming
-                .map(
-                  (m) =>
-                    `<button class="tab-pill ${m.id === active.id ? "active" : ""}" data-select-meetup="${escapeHtml(m.id)}" type="button">${escapeHtml(m.title)} (${formatDateBR(m.start_date)})</button>`
-                )
-                .join("")}
-            </div>`
-          : "";
-
       heroBox.innerHTML = `
         <div class="hub-header-row">
-          <h2 class="section-title" style="margin-bottom:0;">${escapeHtml(active.title)}</h2>
-          <button id="btn-new-meetup-top" class="hub-btn-ghost" type="button">+ Novo</button>
+          <div>
+            ${isClosest ? `<div class="section-eyebrow" style="margin-bottom:4px;">✦ Mais próximo</div>` : ""}
+            <h2 class="section-title" style="margin-bottom:0;">${escapeHtml(active.title)}</h2>
+          </div>
+          <button id="btn-new-meetup-top" class="hub-btn-ghost" type="button">+ Novo encontro</button>
         </div>
-        ${switcherHtml}
         <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px;">
           <span class="hub-pill-badge">📅 ${escapeHtml(dateStr)}</span>
           ${active.city ? `<span class="hub-pill-badge">📍 ${escapeHtml(active.city)}</span>` : ""}
@@ -494,12 +566,6 @@
         </div>
       `;
 
-      heroBox.querySelectorAll("[data-select-meetup]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          state.selectedMeetupId = btn.dataset.selectMeetup;
-          renderEncontrosTab();
-        });
-      });
       $("btn-new-meetup-top")?.addEventListener("click", () => openMeetupModal(null));
       $("btn-edit-active-meetup")?.addEventListener("click", () => openMeetupModal(active));
       $("btn-complete-active-meetup")?.addEventListener("click", async () => {
@@ -512,14 +578,100 @@
       clearInterval(state.countdownTimer);
       state.countdownTimer = setInterval(() => updateMeetupCountdown(active), 15000);
 
+      // Scalable Agenda List (handles few or many planned meetups cleanly)
+      if (agendaCard && agendaList) {
+        agendaCard.style.display = "block";
+        if (agendaCountBadge) {
+          agendaCountBadge.textContent = `${upcoming.length} ${upcoming.length === 1 ? "planejado" : "planejados"}`;
+        }
+        if (agendaFilterBar) {
+          agendaFilterBar.style.display = upcoming.length > 2 ? "flex" : "none";
+          agendaFilterBar.querySelectorAll("[data-agenda-filter]").forEach((btn) => {
+            btn.classList.toggle("active", btn.dataset.agendaFilter === state.agendaFilter);
+          });
+        }
+
+        const filtered = upcoming.filter((m) =>
+          state.agendaFilter === "all" ? true : m.traveler === state.agendaFilter
+        );
+        const visibleList =
+          filtered.length > 4 && !state.agendaExpanded ? filtered.slice(0, 4) : filtered;
+
+        if (!visibleList.length) {
+          agendaList.innerHTML = `<div style="font-size:13px;color:rgba(241,207,150,0.7);">Nenhum encontro nesse filtro.</div>`;
+        } else {
+          agendaList.innerHTML = visibleList
+            .map((m) => {
+              const tile = parseMeetupTile(m.start_date);
+              const away = daysAwayLabel(m.start_date);
+              const mItems = state.meetupItems.filter((i) => i.meetup_id === m.id);
+              const planos = mItems.filter((i) => i.category === "plano");
+              const malas = mItems.filter((i) => i.category === "mala");
+              const pDone = planos.filter((i) => i.done).length;
+              const mDone = malas.filter((i) => i.done).length;
+              const tShort = m.traveler === "ele" ? "Ele viaja" : m.traveler === "ela" ? "Ela viaja" : "Nós dois";
+              const isSelected = m.id === active.id;
+
+              return `
+                <button class="agenda-row ${isSelected ? "selected" : ""}" data-select-meetup="${escapeHtml(m.id)}" type="button">
+                  <div class="agenda-date-tile">
+                    <span class="agenda-date-day">${escapeHtml(tile.day)}</span>
+                    <span class="agenda-date-mon">${escapeHtml(tile.mon)}</span>
+                  </div>
+                  <div class="agenda-row-body">
+                    <div class="agenda-row-title">${escapeHtml(m.title)}</div>
+                    <div class="agenda-meta-pills">
+                      <span class="agenda-pill soon">${escapeHtml(away)}</span>
+                      ${m.city ? `<span class="agenda-pill">📍 ${escapeHtml(m.city)}</span>` : ""}
+                      <span class="agenda-pill">${escapeHtml(tShort)}</span>
+                      ${planos.length ? `<span class="agenda-pill">${pDone}/${planos.length} planos</span>` : ""}
+                      ${malas.length ? `<span class="agenda-pill">${mDone}/${malas.length} mala</span>` : ""}
+                    </div>
+                  </div>
+                </button>
+              `;
+            })
+            .join("");
+
+          agendaList.querySelectorAll("[data-select-meetup]").forEach((row) => {
+            row.addEventListener("click", () => {
+              state.selectedMeetupId = row.dataset.selectMeetup;
+              renderEncontrosTab();
+            });
+          });
+        }
+
+        if (agendaExpandWrap && agendaExpandBtn) {
+          if (filtered.length > 4) {
+            agendaExpandWrap.style.display = "block";
+            agendaExpandBtn.textContent = state.agendaExpanded
+              ? "Mostrar menos"
+              : `Ver todos (${filtered.length})`;
+          } else {
+            agendaExpandWrap.style.display = "none";
+          }
+        }
+      }
+
       if (checklistsCard) {
         checklistsCard.style.display = "block";
+        const heading = $("checklists-heading");
+        if (heading) heading.textContent = `Planos & Mala · ${active.title}`;
+        const mItems = state.meetupItems.filter((i) => i.meetup_id === active.id);
+        const planos = mItems.filter((i) => i.category === "plano");
+        const malas = mItems.filter((i) => i.category === "mala");
+        if ($("planos-progress")) {
+          $("planos-progress").textContent = `${planos.filter((i) => i.done).length}/${planos.length}`;
+        }
+        if ($("mala-progress")) {
+          $("mala-progress").textContent = `${malas.filter((i) => i.done).length}/${malas.length}`;
+        }
         renderChecklistColumn("plano", active.id, $("list-planos"));
         renderChecklistColumn("mala", active.id, $("list-mala"));
       }
     }
 
-    // History section (without "dias juntos" counter)
+    // History section (collapsible, no "dias juntos" counter)
     if (historyStats) {
       historyStats.textContent = `${completed.length} ${completed.length === 1 ? "encontro" : "encontros"} ♥`;
     }
@@ -648,70 +800,114 @@
   function buildMannequinSvg(partnerKey, activePin = "topo") {
     const band = (name) => {
       const active = activePin === name;
-      return `class="mannequin-band" stroke="${active ? "#f1cf96" : "rgba(241,207,150,0.6)"}" stroke-width="${active ? "1.9" : "1.1"}" opacity="${active ? "0.95" : "0.24"}"`;
+      return {
+        stroke: active ? "#f1cf96" : "rgba(241,207,150,0.5)",
+        width: active ? "2.1" : "1.1",
+        opacity: active ? "1" : "0.24",
+        filter: active ? 'filter="url(#bandGlow)"' : ""
+      };
     };
 
-    const defs = `
+    const bOmbros = band("ombros");
+    const bTopo = band("topo");
+    const bCintura = band("cintura");
+    const bPulso = band("pulso");
+    const bQuadril = band("quadril");
+    const bCalcado = band("calcado");
+
+    const defsAndBackdrop = `
       <defs>
         <linearGradient id="coutureStroke" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stop-color="#f1cf96" stop-opacity="0.96"/>
-          <stop offset="48%" stop-color="#e86a92" stop-opacity="0.9"/>
-          <stop offset="100%" stop-color="#8da2fb" stop-opacity="0.68"/>
+          <stop offset="0%" stop-color="#f1cf96" stop-opacity="0.98"/>
+          <stop offset="46%" stop-color="#e86a92" stop-opacity="0.92"/>
+          <stop offset="100%" stop-color="#96a8ff" stop-opacity="0.72"/>
         </linearGradient>
-        <linearGradient id="coutureFill" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stop-color="#f1cf96" stop-opacity="0.1"/>
+        <linearGradient id="coutureFill" x1="15%" y1="0%" x2="85%" y2="100%">
+          <stop offset="0%" stop-color="#f1cf96" stop-opacity="0.16"/>
+          <stop offset="48%" stop-color="#e86a92" stop-opacity="0.09"/>
+          <stop offset="100%" stop-color="#6073c8" stop-opacity="0.04"/>
+        </linearGradient>
+        <linearGradient id="silkHighlight" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+          <stop offset="48%" stop-color="#f6dfc0" stop-opacity="0.11"/>
+          <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+        </linearGradient>
+        <radialGradient id="auraGlow" cx="50%" cy="42%" r="46%">
+          <stop offset="0%" stop-color="#f1cf96" stop-opacity="0.16"/>
           <stop offset="55%" stop-color="#e86a92" stop-opacity="0.06"/>
-          <stop offset="100%" stop-color="#8da2fb" stop-opacity="0.03"/>
-        </linearGradient>
+          <stop offset="100%" stop-color="#050814" stop-opacity="0"/>
+        </radialGradient>
         <radialGradient id="pedestalGlow" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stop-color="#f1cf96" stop-opacity="0.34"/>
+          <stop offset="0%" stop-color="#f1cf96" stop-opacity="0.38"/>
           <stop offset="100%" stop-color="#f1cf96" stop-opacity="0"/>
         </radialGradient>
+        <filter id="bandGlow" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="2.8" result="blur"/>
+          <feMerge>
+            <feMergeNode in="blur"/>
+            <feMergeNode in="SourceGraphic"/>
+          </feMerge>
+        </filter>
       </defs>
-      <ellipse cx="140" cy="404" rx="54" ry="8" fill="url(#pedestalGlow)"/>
-      <line x1="86" y1="404" x2="194" y2="404" stroke="rgba(241,207,150,0.28)" stroke-width="1"/>
+      <!-- Couture Atelier Backdrop -->
+      <ellipse cx="150" cy="195" rx="115" ry="165" fill="url(#auraGlow)"/>
+      <line x1="150" y1="22" x2="150" y2="412" stroke="rgba(241,207,150,0.12)" stroke-width="0.9" stroke-dasharray="2 5"/>
+      <g stroke="rgba(241,207,150,0.22)" stroke-width="0.9">
+        <line x1="36" y1="92" x2="46" y2="92"/><line x1="254" y1="92" x2="264" y2="92"/>
+        <line x1="36" y1="132" x2="46" y2="132"/><line x1="254" y1="132" x2="264" y2="132"/>
+        <line x1="36" y1="184" x2="46" y2="184"/><line x1="254" y1="184" x2="264" y2="184"/>
+        <line x1="36" y1="254" x2="46" y2="254"/><line x1="254" y1="254" x2="264" y2="254"/>
+        <line x1="36" y1="382" x2="46" y2="382"/><line x1="254" y1="382" x2="264" y2="382"/>
+      </g>
+      <ellipse cx="150" cy="410" rx="68" ry="10" fill="url(#pedestalGlow)"/>
+      <ellipse cx="150" cy="410" rx="64" ry="8" fill="none" stroke="rgba(241,207,150,0.34)" stroke-width="1"/>
     `;
 
     if (partnerKey === "ela") {
       return `
-        <svg class="mannequin-svg" viewBox="0 0 280 430" xmlns="http://www.w3.org/2000/svg">
-          ${defs}
-          <!-- Feminine Haute-Couture Croquis -->
-          <ellipse cx="140" cy="43" rx="14.5" ry="18.5" fill="url(#coutureFill)" stroke="url(#coutureStroke)" stroke-width="1.75"/>
-          <path d="M133 61 C133 69 131 74 126 78 C111 81 96 86 90 98 C83 114 78 148 76 184 C75 198 74 211 77 216 C80 218 84 212 85 198 C87 170 93 136 99 116 C103 128 104 142 108 152 C114 166 116 175 114 186 C109 204 97 220 99 242 C102 270 112 296 114 316 C115 340 114 366 122 388 C124 394 131 394 132 388 C134 364 135 338 136 314 C138 290 139 266 140 250 C141 266 142 290 144 314 C145 338 146 364 148 388 C149 394 156 394 158 388 C166 366 165 340 166 316 C168 296 178 270 181 242 C183 220 171 204 166 186 C164 175 166 166 172 152 C176 142 177 128 181 116 C187 136 193 170 195 198 C196 212 200 218 203 216 C206 211 205 198 204 184 C202 148 197 114 190 98 C184 86 169 81 154 78 C149 74 147 69 147 61"
-            fill="url(#coutureFill)" stroke="url(#coutureStroke)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-          <!-- Clavicle & Center Atelier Seam -->
-          <path d="M121 82 Q140 90 159 82" fill="none" stroke="rgba(241,207,150,0.34)" stroke-width="1.1"/>
-          <line x1="140" y1="86" x2="140" y2="246" stroke="rgba(241,207,150,0.22)" stroke-width="1" stroke-dasharray="3 4"/>
-          <!-- Illuminated Measurement Bands -->
-          <path ${band("ombros")} fill="none" stroke-dasharray="4 3" d="M92 94 Q140 100 188 94"/>
-          <path ${band("topo")} fill="none" d="M104 130 Q122 140 140 132 Q158 140 176 130"/>
-          <path ${band("cintura")} fill="none" stroke-dasharray="4 3" d="M114 179 Q140 186 166 179"/>
-          <circle ${band("pulso")} cx="81" cy="197" r="9" fill="none" stroke-dasharray="3 2"/>
-          <path ${band("quadril")} fill="none" stroke-dasharray="4 3" d="M100 236 Q140 245 180 236"/>
-          <path ${band("calcado")} fill="none" d="M119 376 Q128 380 136 376 M144 376 Q152 380 161 376"/>
+        <svg class="mannequin-svg" viewBox="0 0 300 440" xmlns="http://www.w3.org/2000/svg">
+          ${defsAndBackdrop}
+          <!-- Feminine Fashion-Atelier Silhouette -->
+          <ellipse cx="150" cy="43" rx="14" ry="18.5" fill="url(#coutureFill)" stroke="url(#coutureStroke)" stroke-width="1.65"/>
+          <path d="M136 39 C139 24 161 24 164 39 C165 30 158 22 150 22 C142 22 135 30 136 39 Z" fill="rgba(241,207,150,0.16)" stroke="rgba(241,207,150,0.45)" stroke-width="0.9"/>
+          <path d="M143 61 C143 70 140 76 134 80 C118 84 103 89 96 102 C89 118 84 155 82 192 C81 205 80 218 84 222 C87 224 91 216 92 201 C95 170 101 134 108 115 C112 128 113 144 118 156 C124 170 125 179 122 191 C116 211 104 229 107 254 C110 282 121 308 123 328 C124 352 124 378 131 397 C134 404 140 403 141 396 C143 372 145 344 146 320 C147 294 149 272 150 258 C151 272 153 294 154 320 C155 344 157 372 159 396 C160 403 166 404 169 397 C176 378 176 352 177 328 C179 308 190 282 193 254 C196 229 184 211 178 191 C175 179 176 170 182 156 C187 144 188 128 192 115 C199 134 205 170 208 201 C209 216 213 224 216 222 C220 218 219 205 218 192 C216 155 211 118 204 102 C197 89 182 84 166 80 C160 76 157 70 157 61"
+            fill="url(#coutureFill)" stroke="url(#coutureStroke)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Silk Highlight & Princess Bodice Seams -->
+          <path d="M126 84 C114 110 116 152 126 184 C118 215 112 238 118 256 L150 258 L182 256 C188 238 182 215 174 184 C184 152 186 110 174 84 Z"
+            fill="url(#silkHighlight)"/>
+          <path d="M129 85 Q150 94 171 85" fill="none" stroke="rgba(241,207,150,0.42)" stroke-width="1.05"/>
+          <path d="M126 98 Q121 142 132 184 Q122 222 124 252" fill="none" stroke="rgba(241,207,150,0.2)" stroke-width="0.95"/>
+          <path d="M174 98 Q179 142 168 184 Q178 222 176 252" fill="none" stroke="rgba(241,207,150,0.2)" stroke-width="0.95"/>
+          <!-- Illuminated Couture Measurement Ribbons -->
+          <g ${bOmbros.filter}><path stroke="${bOmbros.stroke}" stroke-width="${bOmbros.width}" opacity="${bOmbros.opacity}" fill="none" stroke-dasharray="4 3" d="M98 96 Q150 103 202 96"/><circle cx="98" cy="96" r="2.2" fill="${bOmbros.stroke}" opacity="${bOmbros.opacity}"/><circle cx="202" cy="96" r="2.2" fill="${bOmbros.stroke}" opacity="${bOmbros.opacity}"/></g>
+          <g ${bTopo.filter}><path stroke="${bTopo.stroke}" stroke-width="${bTopo.width}" opacity="${bTopo.opacity}" fill="none" d="M112 132 Q131 143 150 135 Q169 143 188 132"/><circle cx="112" cy="132" r="2.2" fill="${bTopo.stroke}" opacity="${bTopo.opacity}"/><circle cx="188" cy="132" r="2.2" fill="${bTopo.stroke}" opacity="${bTopo.opacity}"/></g>
+          <g ${bCintura.filter}><path stroke="${bCintura.stroke}" stroke-width="${bCintura.width}" opacity="${bCintura.opacity}" fill="none" stroke-dasharray="4 3" d="M123 185 Q150 193 177 185"/><circle cx="123" cy="185" r="2.2" fill="${bCintura.stroke}" opacity="${bCintura.opacity}"/><circle cx="177" cy="185" r="2.2" fill="${bCintura.stroke}" opacity="${bCintura.opacity}"/></g>
+          <g ${bPulso.filter}><ellipse cx="87" cy="204" rx="8" ry="5" stroke="${bPulso.stroke}" stroke-width="${bPulso.width}" opacity="${bPulso.opacity}" fill="none"/></g>
+          <g ${bQuadril.filter}><path stroke="${bQuadril.stroke}" stroke-width="${bQuadril.width}" opacity="${bQuadril.opacity}" fill="none" stroke-dasharray="4 3" d="M107 254 Q150 264 193 254"/><circle cx="107" cy="254" r="2.2" fill="${bQuadril.stroke}" opacity="${bQuadril.opacity}"/><circle cx="193" cy="254" r="2.2" fill="${bQuadril.stroke}" opacity="${bQuadril.opacity}"/></g>
+          <g ${bCalcado.filter}><path stroke="${bCalcado.stroke}" stroke-width="${bCalcado.width}" opacity="${bCalcado.opacity}" fill="none" d="M126 382 Q134 387 142 382 M158 382 Q166 387 174 382"/></g>
         </svg>
       `;
     }
 
     return `
-      <svg class="mannequin-svg" viewBox="0 0 280 430" xmlns="http://www.w3.org/2000/svg">
-        ${defs}
-        <!-- Masculine Tailored Croquis -->
-        <path d="M140 23 C149 23 155 30 155 41 C155 51 149 60 140 61 C131 60 125 51 125 41 C125 30 131 23 140 23 Z"
-          fill="url(#coutureFill)" stroke="url(#coutureStroke)" stroke-width="1.75"/>
-        <path d="M132 60 C131 68 128 74 121 77 C103 80 86 85 80 99 C72 119 69 156 69 194 C69 208 70 220 74 223 C78 225 81 217 82 201 C83 172 88 134 94 114 C97 132 99 156 105 174 C108 184 109 192 108 205 C106 218 106 232 107 246 C109 278 113 310 116 334 C118 356 118 374 122 390 C124 396 134 396 135 389 C136 364 137 336 138 308 C139 282 139 260 140 246 C141 260 141 282 142 308 C143 336 144 364 145 389 C146 396 156 396 158 390 C162 374 162 356 164 334 C167 310 171 278 173 246 C174 232 174 218 172 205 C171 192 172 184 175 174 C181 156 183 132 186 114 C192 134 197 172 198 201 C199 217 202 225 206 223 C210 220 211 208 211 194 C211 156 208 119 200 99 C194 85 177 80 159 77 C152 74 149 68 148 60"
-          fill="url(#coutureFill)" stroke="url(#coutureStroke)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-        <!-- Tailored Collar & Center Seam -->
-        <path d="M123 78 L140 94 L157 78" fill="none" stroke="rgba(241,207,150,0.34)" stroke-width="1.1"/>
-        <line x1="140" y1="94" x2="140" y2="244" stroke="rgba(241,207,150,0.22)" stroke-width="1" stroke-dasharray="3 4"/>
-        <!-- Illuminated Measurement Bands -->
-        <path ${band("ombros")} fill="none" stroke-dasharray="4 3" d="M84 93 Q140 99 196 93"/>
-        <path ${band("topo")} fill="none" d="M96 128 Q140 137 184 128"/>
-        <path ${band("cintura")} fill="none" stroke-dasharray="4 3" d="M108 182 Q140 188 172 182"/>
-        <circle ${band("pulso")} cx="76" cy="200" r="9.5" fill="none" stroke-dasharray="3 2"/>
-        <path ${band("quadril")} fill="none" stroke-dasharray="4 3" d="M107 232 Q140 239 173 232"/>
-        <path ${band("calcado")} fill="none" d="M119 376 Q128 380 137 376 M143 376 Q152 380 161 376"/>
+      <svg class="mannequin-svg" viewBox="0 0 300 440" xmlns="http://www.w3.org/2000/svg">
+        ${defsAndBackdrop}
+        <!-- Masculine Tailored Atelier Silhouette -->
+        <path d="M150 22 C160 22 166 30 165 42 C164 52 158 61 150 62 C142 61 136 52 135 42 C134 30 140 22 150 22 Z"
+          fill="url(#coutureFill)" stroke="url(#coutureStroke)" stroke-width="1.65"/>
+        <path d="M141 61 C140 69 136 75 128 79 C108 82 91 88 85 103 C77 124 74 162 74 202 C74 216 75 228 79 231 C83 233 87 224 88 207 C89 176 94 136 101 116 C105 135 107 160 113 179 C117 189 118 198 117 211 C115 225 115 239 116 254 C118 286 122 318 125 342 C127 364 128 383 132 399 C134 405 144 404 145 397 C146 372 147 344 148 316 C149 290 149 268 150 254 C151 268 151 290 152 316 C153 344 154 372 155 397 C156 404 166 405 168 399 C172 383 173 364 175 342 C178 318 182 286 184 254 C185 239 185 225 183 211 C182 198 183 189 187 179 C193 160 195 135 199 116 C206 136 211 176 212 207 C213 224 217 233 221 231 C225 228 226 216 226 202 C226 162 223 124 215 103 C209 88 192 82 172 79 C164 75 160 69 159 61"
+          fill="url(#coutureFill)" stroke="url(#coutureStroke)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- Silk Highlight & Tailored Seam Lines -->
+        <path d="M112 84 L188 84 L178 184 L182 254 L118 254 L122 184 Z" fill="url(#silkHighlight)"/>
+        <path d="M130 80 L150 98 L170 80" fill="none" stroke="rgba(241,207,150,0.42)" stroke-width="1.05"/>
+        <path d="M114 134 Q130 140 147 134 M153 134 Q170 140 186 134" fill="none" stroke="rgba(241,207,150,0.22)" stroke-width="0.95"/>
+        <!-- Illuminated Couture Measurement Ribbons -->
+        <g ${bOmbros.filter}><path stroke="${bOmbros.stroke}" stroke-width="${bOmbros.width}" opacity="${bOmbros.opacity}" fill="none" stroke-dasharray="4 3" d="M88 95 Q150 102 212 95"/><circle cx="88" cy="95" r="2.2" fill="${bOmbros.stroke}" opacity="${bOmbros.opacity}"/><circle cx="212" cy="95" r="2.2" fill="${bOmbros.stroke}" opacity="${bOmbros.opacity}"/></g>
+        <g ${bTopo.filter}><path stroke="${bTopo.stroke}" stroke-width="${bTopo.width}" opacity="${bTopo.opacity}" fill="none" d="M104 132 Q150 142 196 132"/><circle cx="104" cy="132" r="2.2" fill="${bTopo.stroke}" opacity="${bTopo.opacity}"/><circle cx="196" cy="132" r="2.2" fill="${bTopo.stroke}" opacity="${bTopo.opacity}"/></g>
+        <g ${bCintura.filter}><path stroke="${bCintura.stroke}" stroke-width="${bCintura.width}" opacity="${bCintura.opacity}" fill="none" stroke-dasharray="4 3" d="M118 186 Q150 193 182 186"/><circle cx="118" cy="186" r="2.2" fill="${bCintura.stroke}" opacity="${bCintura.opacity}"/><circle cx="182" cy="186" r="2.2" fill="${bCintura.stroke}" opacity="${bCintura.opacity}"/></g>
+        <g ${bPulso.filter}><ellipse cx="81" cy="206" rx="9" ry="5.5" stroke="${bPulso.stroke}" stroke-width="${bPulso.width}" opacity="${bPulso.opacity}" fill="none"/></g>
+        <g ${bQuadril.filter}><path stroke="${bQuadril.stroke}" stroke-width="${bQuadril.width}" opacity="${bQuadril.opacity}" fill="none" stroke-dasharray="4 3" d="M115 248 Q150 256 185 248"/><circle cx="115" cy="248" r="2.2" fill="${bQuadril.stroke}" opacity="${bQuadril.opacity}"/><circle cx="185" cy="248" r="2.2" fill="${bQuadril.stroke}" opacity="${bQuadril.opacity}"/></g>
+        <g ${bCalcado.filter}><path stroke="${bCalcado.stroke}" stroke-width="${bCalcado.width}" opacity="${bCalcado.opacity}" fill="none" d="M126 382 Q135 387 144 382 M156 382 Q165 387 174 382"/></g>
       </svg>
     `;
   }
@@ -779,39 +975,6 @@
     return map[pinKey] || map.topo;
   }
 
-  let mannequin3dMounted = false;
-
-  function applyProjectedPins(projectedMap) {
-    document.querySelectorAll(".mannequin-pin").forEach((pin) => {
-      const p = projectedMap[pin.dataset.pin];
-      if (!p) return;
-      pin.style.left = `${p.xPct.toFixed(2)}%`;
-      pin.style.top = `${p.yPct.toFixed(2)}%`;
-      pin.classList.toggle("back-facing", !p.front);
-      const useLeftLabel = p.xPct > 64 || (p.xPct >= 34 && p.xPct < 50);
-      pin.classList.toggle("left-label", useLeftLabel);
-    });
-  }
-
-  function tryMount3DMannequin() {
-    if (mannequin3dMounted || !window.Mannequin3D) return;
-    const stage3d = $("mannequin-3d-wrap");
-    if (!stage3d) return;
-    const ok = window.Mannequin3D.mount(stage3d, { onProjectPins: applyProjectedPins });
-    if (ok) {
-      mannequin3dMounted = true;
-      const svgWrap = $("mannequin-svg-wrap");
-      if (svgWrap) svgWrap.style.display = "none";
-      const hint = $("mannequin-3d-hint");
-      const resetBtn = $("btn-mannequin-reset");
-      if (hint) hint.style.display = "block";
-      if (resetBtn) resetBtn.style.display = "inline-flex";
-      window.Mannequin3D.setPartner(state.activeMeasureTab);
-      window.Mannequin3D.setActivePin(state.activePin, false);
-      window.Mannequin3D.setVisible(state.activeTab === "medidas");
-    }
-  }
-
   function renderMedidasTab() {
     const m = getActiveMeasurement();
     const isEla = m.id === "ela";
@@ -825,13 +988,8 @@
       updatedEl.textContent = m.updated_at ? `Atualizado ${formatRelativeTime(m.updated_at)}` : "";
     }
 
-    if (mannequin3dMounted && window.Mannequin3D?.isReady?.()) {
-      window.Mannequin3D.setPartner(state.activeMeasureTab);
-      window.Mannequin3D.setActivePin(state.activePin, false);
-    } else {
-      const svgWrap = $("mannequin-svg-wrap");
-      if (svgWrap) svgWrap.innerHTML = buildMannequinSvg(state.activeMeasureTab, state.activePin);
-    }
+    const svgWrap = $("mannequin-svg-wrap");
+    if (svgWrap) svgWrap.innerHTML = buildMannequinSvg(state.activeMeasureTab, state.activePin);
 
     const dynamicLabels = {
       ombros: m.shoulder_cm ? `Ombros · ${m.shoulder_cm}cm` : "Ombros",
@@ -1338,27 +1496,116 @@
       $("btn-pwa-install").style.display = "none";
     });
 
-    // 4. Saudade Sheet
+    // 4. Saudade Studio (Hold-to-Send Heartbeat Meter, Reply, Presets & Custom)
     $("saudade-fab")?.addEventListener("click", () => {
       $("saudade-sheet").classList.add("open");
+      markPartnerPingsSeen();
       renderPingHistory();
     });
     $("saudade-close-btn")?.addEventListener("click", () => $("saudade-sheet").classList.remove("open"));
+
+    $("btn-reply-ping")?.addEventListener("click", async () => {
+      await triggerSendPing("saudade", "Também tô com saudade de você ♥");
+    });
+
+    // Hold-to-send heart intensity meter
+    const holdBtn = $("btn-saudade-hold");
+    const holdRing = $("hold-ring-progress");
+    const holdLabel = $("hold-meter-label");
+    if (holdBtn && holdRing && holdLabel) {
+      const CIRC = 276.46;
+      const MAX_HOLD_MS = 1800;
+      let holdStart = 0;
+      let holdRaf = 0;
+      let holdActive = false;
+
+      const finishHold = async () => {
+        if (!holdActive) return;
+        holdActive = false;
+        cancelAnimationFrame(holdRaf);
+        const heldMs = performance.now() - holdStart;
+        holdBtn.classList.remove("charging");
+        holdRing.style.strokeDashoffset = String(CIRC);
+        holdLabel.textContent = "Toque ou segure ♥";
+
+        const ratio = Math.min(1, heldMs / MAX_HOLD_MS);
+        let msg = "Tô com saudade de você ♥";
+        let kind = "saudade";
+        if (ratio >= 0.72) {
+          msg = "Saudade absurda de você ♥♥♥";
+          kind = "forte";
+        } else if (ratio >= 0.32) {
+          msg = "Saudade bem apertada ♥♥";
+          kind = "forte";
+        } else if (heldMs > 160) {
+          msg = "Saudade leve passando por aqui ♥";
+        }
+        await triggerSendPing(kind, msg);
+      };
+
+      const stepHold = () => {
+        if (!holdActive) return;
+        const elapsed = performance.now() - holdStart;
+        const pct = Math.min(1, elapsed / MAX_HOLD_MS);
+        holdRing.style.strokeDashoffset = String(CIRC * (1 - pct));
+        if (pct >= 0.72) {
+          holdLabel.textContent = "Saudade absurda ♥♥♥";
+        } else if (pct >= 0.32) {
+          holdLabel.textContent = "Saudade apertada ♥♥";
+        } else {
+          holdLabel.textContent = "Saudade leve ♥";
+        }
+        if (pct < 1) {
+          holdRaf = requestAnimationFrame(stepHold);
+        }
+      };
+
+      holdBtn.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        holdActive = true;
+        holdStart = performance.now();
+        holdBtn.classList.add("charging");
+        navigator.vibrate?.(15);
+        holdRaf = requestAnimationFrame(stepHold);
+      });
+      holdBtn.addEventListener("pointerup", finishHold);
+      holdBtn.addEventListener("pointercancel", finishHold);
+      holdBtn.addEventListener("pointerleave", () => {
+        if (holdActive) finishHold();
+      });
+    }
 
     document.querySelectorAll("[data-ping-kind]").forEach((btn) => {
       btn.addEventListener("click", () => triggerSendPing(btn.dataset.pingKind));
     });
 
+    const customInput = $("saudade-custom-input");
+    const charCounter = $("saudade-char-count");
+    customInput?.addEventListener("input", () => {
+      if (charCounter) charCounter.textContent = `${customInput.value.length}/140`;
+    });
+
     $("saudade-custom-form")?.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const input = $("saudade-custom-input");
-      const val = input.value.trim();
+      const val = customInput.value.trim();
       if (!val) return;
-      input.value = "";
+      customInput.value = "";
+      if (charCounter) charCounter.textContent = "0/140";
       await triggerSendPing("custom", val);
     });
 
     // 5. Encontros Events
+    document.querySelectorAll("[data-agenda-filter]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.agendaFilter = btn.dataset.agendaFilter;
+        renderEncontrosTab();
+      });
+    });
+
+    $("btn-agenda-expand")?.addEventListener("click", () => {
+      state.agendaExpanded = !state.agendaExpanded;
+      renderEncontrosTab();
+    });
     $("form-add-plano")?.addEventListener("submit", async (e) => {
       e.preventDefault();
       const input = $("input-add-plano");
@@ -1408,13 +1655,7 @@
       await loadMeetupsOnly();
     });
 
-    // 6. Medidas Events & 3D Mannequin Lifecycle
-    tryMount3DMannequin();
-    window.addEventListener("mannequin3d-ready", tryMount3DMannequin);
-    $("btn-mannequin-reset")?.addEventListener("click", () => {
-      window.Mannequin3D?.resetView?.();
-    });
-
+    // 6. Medidas Events
     $("switch-med-ela")?.addEventListener("click", () => {
       state.activeMeasureTab = "ela";
       renderMedidasTab();
@@ -1428,9 +1669,6 @@
     document.querySelectorAll(".mannequin-pin").forEach((pin) => {
       pin.addEventListener("click", () => {
         state.activePin = pin.dataset.pin;
-        if (mannequin3dMounted && window.Mannequin3D?.isReady?.()) {
-          window.Mannequin3D.setActivePin(state.activePin, true);
-        }
         renderMedidasTab();
       });
     });

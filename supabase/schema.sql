@@ -236,7 +236,7 @@ create table if not exists public.affection_pings (
   id uuid primary key default gen_random_uuid(),
   sender_key text not null check (sender_key in ('ele', 'ela')),
   sender_user_id uuid not null references auth.users(id) on delete cascade,
-  kind text not null check (kind in ('saudade', 'pensei', 'abraco', 'te_amo', 'custom')),
+  kind text not null check (kind in ('saudade', 'pensei', 'abraco', 'te_amo', 'boa_noite', 'ligar', 'forte', 'custom')),
   message text not null default '',
   created_at timestamptz not null default now()
 );
