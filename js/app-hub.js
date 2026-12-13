@@ -62,14 +62,6 @@
     return `há ${diffD}d`;
   }
 
-  function daysInclusive(startIso, endIso) {
-    if (!startIso) return 1;
-    const s = new Date(`${startIso.slice(0, 10)}T12:00:00`);
-    const e = endIso ? new Date(`${endIso.slice(0, 10)}T12:00:00`) : s;
-    const diff = Math.round((e.getTime() - s.getTime()) / 86400000) + 1;
-    return Math.max(1, diff);
-  }
-
   function showLiveBanner(text, withHearts = true) {
     const banner = $("saudade-live-banner");
     if (!banner) return;
@@ -360,6 +352,9 @@
         window.__MEU_AMOR_CORE__?.rebuildGrid?.();
       }, 60);
     }
+    if (window.Mannequin3D?.isReady?.()) {
+      window.Mannequin3D.setVisible(tabName === "medidas");
+    }
   }
 
   // =========================================================================
@@ -524,10 +519,9 @@
       }
     }
 
-    // History section
-    const totalDays = completed.reduce((acc, m) => acc + daysInclusive(m.start_date, m.end_date), 0);
+    // History section (without "dias juntos" counter)
     if (historyStats) {
-      historyStats.textContent = `${completed.length} ${completed.length === 1 ? "encontro" : "encontros"} · ${totalDays} ${totalDays === 1 ? "dia juntos" : "dias juntos"} ♥`;
+      historyStats.textContent = `${completed.length} ${completed.length === 1 ? "encontro" : "encontros"} ♥`;
     }
     if (historyList) {
       if (!completed.length) {
@@ -538,13 +532,12 @@
             const dRange = m.end_date
               ? `${formatDateBR(m.start_date)} – ${formatDateBR(m.end_date)}`
               : formatDateBR(m.start_date);
-            const days = daysInclusive(m.start_date, m.end_date);
             return `
               <div class="meetup-history-card">
                 <div>
                   <div style="font-weight:700;font-size:15px;">${escapeHtml(m.title)}</div>
-                  <div style="font-size:12.5px;color:rgba(255,212,232,0.75);margin-top:2px;">
-                    ${escapeHtml(dRange)} ${m.city ? `· ${escapeHtml(m.city)}` : ""} · ${days} ${days === 1 ? "dia" : "dias"}
+                  <div style="font-size:12.5px;color:rgba(241,207,150,0.75);margin-top:2px;">
+                    ${escapeHtml(dRange)}${m.city ? ` · ${escapeHtml(m.city)}` : ""}
                   </div>
                 </div>
                 <div style="display:flex;gap:8px;">
@@ -725,32 +718,45 @@
 
   function getPinSummary(pinKey, m) {
     const val = (v, suffix = "") => (v !== null && v !== undefined && String(v).trim() !== "" ? `${v}${suffix}` : "—");
+    const isEla = m.id === "ela";
     const map = {
       ombros: {
-        title: "Ombros & Busto / Peito",
+        title: isEla ? "Ombros & Busto" : "Ombros & Tórax",
         lines: [
           `Ombros: ${val(m.shoulder_cm, " cm")}`,
-          `${m.id === "ela" ? "Busto" : "Tórax/Peito"}: ${val(m.bust_chest_cm, " cm")}`
+          `${isEla ? "Busto" : "Tórax / Peito"}: ${val(m.bust_chest_cm, " cm")}`
         ]
       },
       topo: {
-        title: "Blusa, Camisa & Casaco",
-        lines: [
-          `Blusa / Camiseta: ${val(m.top_size)}`,
-          `Casaco / Jaqueta: ${val(m.jacket_size)}`,
-          `${m.id === "ela" ? "Vestido" : "Camisa social"}: ${val(m.dress_or_shirt_size)}`
-        ]
+        title: isEla ? "Blusas & Vestido" : "Camiseta & Camisa",
+        lines: isEla
+          ? [
+              `Blusas: ${val(m.top_size)}`,
+              `Vestido: ${val(m.dress_or_shirt_size)}`,
+              `Casaco: ${val(m.jacket_size)}`
+            ]
+          : [
+              `Camiseta: ${val(m.top_size)}`,
+              `Camisa: ${val(m.dress_or_shirt_size)}`,
+              `Casaco: ${val(m.jacket_size)}`
+            ]
       },
       cintura: {
         title: "Cintura",
         lines: [`Cintura: ${val(m.waist_cm, " cm")}`]
       },
       quadril: {
-        title: "Quadril & Calça",
-        lines: [
-          `Calça / Short: ${val(m.bottom_size)}`,
-          `Quadril: ${val(m.hip_cm, " cm")}`
-        ]
+        title: isEla ? "Short & Calças" : "Calça / Bermuda & Quadril",
+        lines: isEla
+          ? [
+              `Short: ${val(m.shorts_size)}`,
+              `Calças: ${val(m.bottom_size)}`,
+              `Quadril: ${val(m.hip_cm, " cm")}`
+            ]
+          : [
+              `Calça / Bermuda: ${val(m.bottom_size)}`,
+              `Quadril: ${val(m.hip_cm, " cm")}`
+            ]
       },
       pulso: {
         title: "Anel & Pulso",
@@ -760,11 +766,12 @@
         ]
       },
       calcado: {
-        title: "Calçado & Altura",
+        title: "Sapato & Chinelo",
         lines: [
-          `Número: ${val(m.shoe_size)}`,
-          `Pé: ${val(m.foot_cm, " cm")}`,
-          `Altura: ${val(m.height_cm, " cm")}`,
+          `Sapato: ${val(m.shoe_size)}`,
+          `Chinelo: ${val(m.flipflop_size)}`,
+          m.foot_cm ? `Pé: ${m.foot_cm} cm` : null,
+          m.height_cm ? `Altura: ${m.height_cm} cm` : null,
           m.shoe_notes ? `Obs.: ${m.shoe_notes}` : null
         ].filter(Boolean)
       }
@@ -772,8 +779,42 @@
     return map[pinKey] || map.topo;
   }
 
+  let mannequin3dMounted = false;
+
+  function applyProjectedPins(projectedMap) {
+    document.querySelectorAll(".mannequin-pin").forEach((pin) => {
+      const p = projectedMap[pin.dataset.pin];
+      if (!p) return;
+      pin.style.left = `${p.xPct.toFixed(2)}%`;
+      pin.style.top = `${p.yPct.toFixed(2)}%`;
+      pin.classList.toggle("back-facing", !p.front);
+      const useLeftLabel = p.xPct > 64 || (p.xPct >= 34 && p.xPct < 50);
+      pin.classList.toggle("left-label", useLeftLabel);
+    });
+  }
+
+  function tryMount3DMannequin() {
+    if (mannequin3dMounted || !window.Mannequin3D) return;
+    const stage3d = $("mannequin-3d-wrap");
+    if (!stage3d) return;
+    const ok = window.Mannequin3D.mount(stage3d, { onProjectPins: applyProjectedPins });
+    if (ok) {
+      mannequin3dMounted = true;
+      const svgWrap = $("mannequin-svg-wrap");
+      if (svgWrap) svgWrap.style.display = "none";
+      const hint = $("mannequin-3d-hint");
+      const resetBtn = $("btn-mannequin-reset");
+      if (hint) hint.style.display = "block";
+      if (resetBtn) resetBtn.style.display = "inline-flex";
+      window.Mannequin3D.setPartner(state.activeMeasureTab);
+      window.Mannequin3D.setActivePin(state.activePin, false);
+      window.Mannequin3D.setVisible(state.activeTab === "medidas");
+    }
+  }
+
   function renderMedidasTab() {
     const m = getActiveMeasurement();
+    const isEla = m.id === "ela";
     const whoBtnEla = $("switch-med-ela");
     const whoBtnEle = $("switch-med-ele");
     if (whoBtnEla) whoBtnEla.classList.toggle("active", state.activeMeasureTab === "ela");
@@ -784,16 +825,21 @@
       updatedEl.textContent = m.updated_at ? `Atualizado ${formatRelativeTime(m.updated_at)}` : "";
     }
 
-    const svgWrap = $("mannequin-svg-wrap");
-    if (svgWrap) svgWrap.innerHTML = buildMannequinSvg(state.activeMeasureTab, state.activePin);
+    if (mannequin3dMounted && window.Mannequin3D?.isReady?.()) {
+      window.Mannequin3D.setPartner(state.activeMeasureTab);
+      window.Mannequin3D.setActivePin(state.activePin, false);
+    } else {
+      const svgWrap = $("mannequin-svg-wrap");
+      if (svgWrap) svgWrap.innerHTML = buildMannequinSvg(state.activeMeasureTab, state.activePin);
+    }
 
     const dynamicLabels = {
       ombros: m.shoulder_cm ? `Ombros · ${m.shoulder_cm}cm` : "Ombros",
-      topo: m.top_size ? `Blusa · ${m.top_size}` : "Blusa",
+      topo: m.top_size ? `${isEla ? "Blusa" : "Camiseta"} · ${m.top_size}` : isEla ? "Blusas" : "Camiseta",
       cintura: m.waist_cm ? `Cintura · ${m.waist_cm}cm` : "Cintura",
       pulso: m.ring_size ? `Anel · ${m.ring_size}` : "Pulso / Anel",
-      quadril: m.bottom_size ? `Calça · ${m.bottom_size}` : "Quadril",
-      calcado: m.shoe_size ? `Calçado · ${m.shoe_size}` : "Calçado"
+      quadril: m.bottom_size ? `${isEla ? "Calças" : "Calça"} · ${m.bottom_size}` : isEla ? "Short / Calça" : "Calça",
+      calcado: m.shoe_size ? `Sapato · ${m.shoe_size}` : "Calçado"
     };
 
     document.querySelectorAll(".mannequin-pin").forEach((pin) => {
@@ -822,21 +868,36 @@
 
     const quickGrid = $("sizes-quick-grid");
     if (quickGrid) {
-      const chips = [
-        ["Blusa / Camiseta", valOrDash(m.top_size)],
-        ["Casaco / Jaqueta", valOrDash(m.jacket_size)],
-        ["Calça / Short", valOrDash(m.bottom_size)],
-        [m.id === "ela" ? "Vestido" : "Camisa social", valOrDash(m.dress_or_shirt_size)],
-        ["Calçado", valOrDash(m.shoe_size)],
-        ["Anel / Aliança", valOrDash(m.ring_size)],
-        ["Altura", valOrDash(m.height_cm, " cm")],
-        ["Ombros", valOrDash(m.shoulder_cm, " cm")],
-        [m.id === "ela" ? "Busto" : "Tórax / Peito", valOrDash(m.bust_chest_cm, " cm")],
-        ["Cintura", valOrDash(m.waist_cm, " cm")],
-        ["Quadril", valOrDash(m.hip_cm, " cm")],
-        ["Pulso", valOrDash(m.wrist_cm, " cm")],
-        ["Pé", valOrDash(m.foot_cm, " cm")]
-      ];
+      const primary = isEla
+        ? [
+            ["Blusas", valOrDash(m.top_size)],
+            ["Short", valOrDash(m.shorts_size)],
+            ["Calças", valOrDash(m.bottom_size)],
+            ["Sapato", valOrDash(m.shoe_size)],
+            ["Chinelo", valOrDash(m.flipflop_size)]
+          ]
+        : [
+            ["Camiseta", valOrDash(m.top_size)],
+            ["Camisa", valOrDash(m.dress_or_shirt_size)],
+            ["Calça / Bermuda", valOrDash(m.bottom_size)],
+            ["Sapato", valOrDash(m.shoe_size)],
+            ["Chinelo", valOrDash(m.flipflop_size)]
+          ];
+
+      const extras = [
+        [isEla ? "Vestido" : "Camisa social", isEla && m.dress_or_shirt_size ? valOrDash(m.dress_or_shirt_size) : null],
+        ["Casaco", m.jacket_size ? valOrDash(m.jacket_size) : null],
+        ["Anel / Aliança", m.ring_size ? valOrDash(m.ring_size) : null],
+        ["Altura", m.height_cm ? valOrDash(m.height_cm, " cm") : null],
+        ["Ombros", m.shoulder_cm ? valOrDash(m.shoulder_cm, " cm") : null],
+        [isEla ? "Busto" : "Tórax / Peito", m.bust_chest_cm ? valOrDash(m.bust_chest_cm, " cm") : null],
+        ["Cintura", m.waist_cm ? valOrDash(m.waist_cm, " cm") : null],
+        ["Quadril", m.hip_cm ? valOrDash(m.hip_cm, " cm") : null],
+        ["Pulso", m.wrist_cm ? valOrDash(m.wrist_cm, " cm") : null],
+        ["Pé", m.foot_cm ? valOrDash(m.foot_cm, " cm") : null]
+      ].filter(([, v]) => v !== null);
+
+      const chips = [...primary, ...extras];
       quickGrid.innerHTML = chips
         .map(
           ([lbl, v]) => `
@@ -852,13 +913,22 @@
 
   function openMeasureModal() {
     const m = getActiveMeasurement();
-    $("measure-modal-title").textContent = `Medidas · ${m.id === "ela" ? "Dela" : "Dele"}`;
-    $("med-display-name").value = m.display_name || (m.id === "ela" ? "Ela" : "Ele");
+    const isEla = m.id === "ela";
+    $("measure-modal-title").textContent = `Medidas · ${isEla ? "Dela" : "Dele"}`;
+    $("lbl-med-top").textContent = isEla ? "Blusas" : "Camiseta";
+    $("lbl-med-dress").textContent = isEla ? "Vestido" : "Camisa";
+    $("lbl-med-bottom").textContent = isEla ? "Calças" : "Calça / Bermuda";
+    const shortsWrap = $("lbl-med-shorts-wrap");
+    if (shortsWrap) shortsWrap.style.display = isEla ? "flex" : "none";
+
+    $("med-display-name").value = m.display_name || (isEla ? "Ela" : "Ele");
     $("med-top-size").value = m.top_size || "";
     $("med-jacket-size").value = m.jacket_size || "";
+    $("med-shorts-size").value = m.shorts_size || "";
     $("med-bottom-size").value = m.bottom_size || "";
     $("med-dress-size").value = m.dress_or_shirt_size || "";
     $("med-shoe-size").value = m.shoe_size || "";
+    $("med-flipflop-size").value = m.flipflop_size || "";
     $("med-shoe-notes").value = m.shoe_notes || "";
     $("med-ring-size").value = m.ring_size || "";
     $("med-height-cm").value = m.height_cm ?? "";
@@ -1338,7 +1408,13 @@
       await loadMeetupsOnly();
     });
 
-    // 6. Medidas Events
+    // 6. Medidas Events & 3D Mannequin Lifecycle
+    tryMount3DMannequin();
+    window.addEventListener("mannequin3d-ready", tryMount3DMannequin);
+    $("btn-mannequin-reset")?.addEventListener("click", () => {
+      window.Mannequin3D?.resetView?.();
+    });
+
     $("switch-med-ela")?.addEventListener("click", () => {
       state.activeMeasureTab = "ela";
       renderMedidasTab();
@@ -1352,6 +1428,9 @@
     document.querySelectorAll(".mannequin-pin").forEach((pin) => {
       pin.addEventListener("click", () => {
         state.activePin = pin.dataset.pin;
+        if (mannequin3dMounted && window.Mannequin3D?.isReady?.()) {
+          window.Mannequin3D.setActivePin(state.activePin, true);
+        }
         renderMedidasTab();
       });
     });
@@ -1365,9 +1444,11 @@
         display_name: $("med-display-name").value.trim(),
         top_size: $("med-top-size").value.trim(),
         jacket_size: $("med-jacket-size").value.trim(),
+        shorts_size: $("med-shorts-size").value.trim(),
         bottom_size: $("med-bottom-size").value.trim(),
         dress_or_shirt_size: $("med-dress-size").value.trim(),
         shoe_size: $("med-shoe-size").value.trim(),
+        flipflop_size: $("med-flipflop-size").value.trim(),
         shoe_notes: $("med-shoe-notes").value.trim(),
         ring_size: $("med-ring-size").value.trim(),
         height_cm: intOrNull($("med-height-cm").value),

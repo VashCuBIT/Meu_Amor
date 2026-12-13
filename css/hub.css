@@ -944,14 +944,69 @@ body.auth-locked #test-mode-pill {
 .mannequin-stage {
   position: relative;
   width: min(100%, 340px);
-  height: 420px;
+  height: 440px;
   margin: 0 auto;
   border-radius: 22px;
   background:
-    radial-gradient(ellipse at 50% 45%, rgba(241, 207, 150, 0.1) 0%, rgba(11, 16, 36, 0.52) 56%, rgba(5, 8, 20, 0.9) 100%);
+    radial-gradient(ellipse at 50% 45%, rgba(241, 207, 150, 0.12) 0%, rgba(11, 16, 36, 0.56) 56%, rgba(5, 8, 20, 0.92) 100%);
   border: 1px solid rgba(241, 207, 150, 0.24);
-  box-shadow: inset 0 0 32px rgba(241, 207, 150, 0.05);
+  box-shadow: inset 0 0 36px rgba(241, 207, 150, 0.06);
   overflow: hidden;
+  user-select: none;
+}
+
+.mannequin-3d-wrap {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.mannequin-3d-wrap:active {
+  cursor: grabbing;
+}
+
+.mannequin-3d-hint {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 2;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 500;
+  color: rgba(241, 207, 150, 0.8);
+  background: rgba(7, 11, 26, 0.72);
+  border: 1px solid rgba(241, 207, 150, 0.22);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.mannequin-reset-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 4;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid rgba(241, 207, 150, 0.28);
+  background: rgba(7, 11, 26, 0.75);
+  color: #f1cf96;
+  font-size: 14px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+
+.mannequin-reset-btn:hover {
+  background: rgba(241, 207, 150, 0.18);
+  border-color: rgba(241, 207, 150, 0.7);
 }
 
 .mannequin-svg {
@@ -968,6 +1023,7 @@ body.auth-locked #test-mode-pill {
 
 .mannequin-pin {
   position: absolute;
+  z-index: 3;
   transform: translate(-50%, -50%);
   width: 14px;
   height: 14px;
@@ -977,7 +1033,11 @@ body.auth-locked #test-mode-pill {
   padding: 0;
   cursor: pointer;
   box-shadow: 0 0 12px rgba(232, 106, 146, 0.72);
-  transition: transform 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+  transition: width 0.16s ease, height 0.16s ease, opacity 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.mannequin-pin.back-facing {
+  opacity: 0.34;
 }
 
 .mannequin-pin::before {

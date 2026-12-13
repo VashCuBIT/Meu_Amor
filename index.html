@@ -1972,7 +1972,10 @@
 
           <div class="mannequin-layout">
             <div class="mannequin-stage">
+              <div id="mannequin-3d-wrap" class="mannequin-3d-wrap"></div>
               <div id="mannequin-svg-wrap" style="width:100%;height:100%;"></div>
+              <button id="btn-mannequin-reset" class="mannequin-reset-btn" type="button" title="Centralizar modelo" aria-label="Centralizar modelo 3D" style="display:none;">⟲</button>
+              <div id="mannequin-3d-hint" class="mannequin-3d-hint" style="display:none;">↻ Girar 360°</div>
               <button class="mannequin-pin left-label" data-pin="ombros" data-label="Ombros" style="top:22%;left:41%;" type="button"></button>
               <button class="mannequin-pin active" data-pin="topo" data-label="Blusa" style="top:30%;left:57%;" type="button"></button>
               <button class="mannequin-pin" data-pin="cintura" data-label="Cintura" style="top:44%;left:54%;" type="button"></button>
@@ -2128,24 +2131,32 @@
           <input id="med-display-name" class="hub-input" type="text" />
         </label>
         <label class="hub-label">
-          Blusa / Camiseta
-          <input id="med-top-size" class="hub-input" type="text" placeholder="P, M, 38" />
+          <span id="lbl-med-top">Blusa / Camiseta</span>
+          <input id="med-top-size" class="hub-input" type="text" placeholder="P, M, G, GG" />
+        </label>
+        <label class="hub-label">
+          <span id="lbl-med-dress">Vestido / Camisa</span>
+          <input id="med-dress-size" class="hub-input" type="text" placeholder="P, M, G" />
+        </label>
+        <label id="lbl-med-shorts-wrap" class="hub-label">
+          Short
+          <input id="med-shorts-size" class="hub-input" type="text" placeholder="P, M, 38" />
+        </label>
+        <label class="hub-label">
+          <span id="lbl-med-bottom">Calça / Bermuda</span>
+          <input id="med-bottom-size" class="hub-input" type="text" placeholder="36, 40, G" />
         </label>
         <label class="hub-label">
           Casaco / Jaqueta
           <input id="med-jacket-size" class="hub-input" type="text" placeholder="P, M, G" />
         </label>
         <label class="hub-label">
-          Calça / Short
-          <input id="med-bottom-size" class="hub-input" type="text" placeholder="36, 40" />
-        </label>
-        <label class="hub-label">
-          Vestido / Camisa social
-          <input id="med-dress-size" class="hub-input" type="text" placeholder="P, 38, M" />
-        </label>
-        <label class="hub-label">
-          Calçado (nº)
+          Sapato
           <input id="med-shoe-size" class="hub-input" type="text" placeholder="36, 41" />
+        </label>
+        <label class="hub-label">
+          Chinelo
+          <input id="med-flipflop-size" class="hub-input" type="text" placeholder="37/38, 41/42" />
         </label>
         <label class="hub-label">
           Anel / Aliança
@@ -5219,6 +5230,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
   <script src="js/config.js"></script>
   <script src="js/supabase-client.js"></script>
+  <script type="module" src="js/mannequin-3d.js"></script>
   <script src="js/app-hub.js"></script>
   <script>
     if ("serviceWorker" in navigator) {
