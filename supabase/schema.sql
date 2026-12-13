@@ -269,9 +269,91 @@ create policy "affection_pings_delete"
   to authenticated
   using (exists (select 1 from public.couple_members cm where cm.user_id = (select auth.uid())));
 
+-- 6b. Web Push Subscriptions per device & partner
+create table if not exists public.push_subscriptions (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  partner_key text not null check (partner_key in ('ele', 'ela')),
+  endpoint text not null unique,
+  p256dh text not null,
+  auth text not null,
+  user_agent text not null default '',
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists push_subscriptions_user_id_idx
+  on public.push_subscriptions (user_id);
+create index if not exists push_subscriptions_partner_key_idx
+  on public.push_subscriptions (partner_key);
+
+alter table public.push_subscriptions enable row level security;
+
+drop policy if exists "push_subscriptions_select" on public.push_subscriptions;
+create policy "push_subscriptions_select"
+  on public.push_subscriptions for select
+  to authenticated
+  using (
+    user_id = (select auth.uid())
+    and exists (select 1 from public.couple_members cm where cm.user_id = (select auth.uid()))
+  );
+
+drop policy if exists "push_subscriptions_insert" on public.push_subscriptions;
+create policy "push_subscriptions_insert"
+  on public.push_subscriptions for insert
+  to authenticated
+  with check (
+    user_id = (select auth.uid())
+    and exists (
+      select 1 from public.couple_members cm
+      where cm.user_id = (select auth.uid())
+        and cm.partner_key = push_subscriptions.partner_key
+    )
+  );
+
+drop policy if exists "push_subscriptions_update" on public.push_subscriptions;
+create policy "push_subscriptions_update"
+  on public.push_subscriptions for update
+  to authenticated
+  using (user_id = (select auth.uid()))
+  with check (
+    user_id = (select auth.uid())
+    and exists (
+      select 1 from public.couple_members cm
+      where cm.user_id = (select auth.uid())
+        and cm.partner_key = push_subscriptions.partner_key
+    )
+  );
+
+drop policy if exists "push_subscriptions_delete" on public.push_subscriptions;
+create policy "push_subscriptions_delete"
+  on public.push_subscriptions for delete
+  to authenticated
+  using (user_id = (select auth.uid()));
+
+-- 6c. Private VAPID keypair (accessible only by service_role / Edge Functions)
+create table if not exists public.web_push_vapid (
+  id smallint primary key default 1 check (id = 1),
+  subject text not null,
+  public_key text not null,
+  private_key text not null,
+  created_at timestamptz not null default now()
+);
+
+alter table public.web_push_vapid enable row level security;
+
+drop policy if exists "web_push_vapid_service_role_only" on public.web_push_vapid;
+create policy "web_push_vapid_service_role_only"
+  on public.web_push_vapid for all
+  to service_role
+  using (true)
+  with check (true);
+
 -- 7. Grants (revoke from anon, allow authenticated governed by RLS)
-revoke all on public.couple_members, public.couple_measurements, public.meetups, public.meetup_items, public.az_gifts, public.affection_pings from anon;
-grant select, insert, update, delete on public.couple_members, public.couple_measurements, public.meetups, public.meetup_items, public.az_gifts, public.affection_pings to authenticated;
+revoke all on public.couple_members, public.couple_measurements, public.meetups, public.meetup_items, public.az_gifts, public.affection_pings, public.push_subscriptions from anon;
+grant select, insert, update, delete on public.couple_members, public.couple_measurements, public.meetups, public.meetup_items, public.az_gifts, public.affection_pings, public.push_subscriptions to authenticated;
+revoke all on public.web_push_vapid from public, anon, authenticated;
+grant all on public.web_push_vapid to service_role;
 
 -- 8. Realtime Publication
 do $$

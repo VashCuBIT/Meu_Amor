@@ -1,4 +1,4 @@
-const CACHE_NAME = "meu-amor-shell-v3";
+const CACHE_NAME = "meu-amor-shell-v4";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
@@ -44,5 +44,68 @@ self.addEventListener("fetch", (event) => {
         return res;
       })
       .catch(() => caches.match(req))
+  );
+});
+
+self.addEventListener("push", (event) => {
+  let payload = {
+    title: "Meu Amor ♥",
+    body: "Tô com saudade de você ♥",
+    tag: "meu-amor-saudade",
+    url: "./?open=saudade"
+  };
+
+  if (event.data) {
+    try {
+      const parsed = event.data.json();
+      if (parsed && typeof parsed === "object") {
+        payload = {
+          title: parsed.title || payload.title,
+          body: parsed.body || payload.body,
+          tag: parsed.tag || payload.tag,
+          url: parsed.url || payload.url
+        };
+      }
+    } catch (_) {
+      try {
+        const text = event.data.text();
+        if (text) payload.body = text;
+      } catch (__) {}
+    }
+  }
+
+  event.waitUntil(
+    self.registration.showNotification(payload.title, {
+      body: payload.body,
+      icon: "./assets/icons/icon-192.png",
+      badge: "./assets/icons/icon-192.png",
+      tag: payload.tag,
+      renotify: true,
+      vibrate: [140, 80, 140],
+      data: { url: payload.url }
+    })
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const rawUrl = event.notification?.data?.url || "./?open=saudade";
+  const targetUrl = new URL(rawUrl, self.registration.scope).href;
+
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clientsList) => {
+      for (const client of clientsList) {
+        if (client.url.startsWith(self.registration.scope)) {
+          client.postMessage({ type: "OPEN_SAUDADE" });
+          if ("focus" in client) {
+            return client.focus();
+          }
+        }
+      }
+      if (self.clients.openWindow) {
+        return self.clients.openWindow(targetUrl);
+      }
+      return undefined;
+    })
   );
 });

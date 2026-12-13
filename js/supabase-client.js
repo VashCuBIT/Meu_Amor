@@ -216,6 +216,8 @@
   const CoupleAPI = {
     isDemoMode: () => isLocalDemo,
     isConfigured: () => isLocalDemo || Boolean(sb),
+    getVapidPublicKey: () => cfg.vapidPublicKey || "",
+    getDemoPushEnabled: () => Boolean(isLocalDemo && loadDemoDb().demo_push_enabled),
 
     async getSession() {
       if (isLocalDemo) {
@@ -708,7 +710,79 @@
         .select()
         .single();
       if (error) throw error;
+      CoupleAPI.notifySaudadePush(data.id).catch(() => {});
       return data;
+    },
+
+    async savePushSubscription(partnerKey, subJson) {
+      if (isLocalDemo) {
+        const db = loadDemoDb();
+        db.demo_push_enabled = true;
+        saveDemoDb(db);
+        return { ok: true, demo: true };
+      }
+      if (!sb) throw new Error("Supabase não configurado.");
+      const endpoint = subJson?.endpoint;
+      const p256dh = subJson?.keys?.p256dh;
+      const auth = subJson?.keys?.auth;
+      if (!endpoint || !p256dh || !auth) {
+        throw new Error("Assinatura push incompleta.");
+      }
+      const uid = await currentUid();
+      if (!uid) throw new Error("Sessão expirada.");
+      const { error } = await sb
+        .from("push_subscriptions")
+        .upsert(
+          {
+            user_id: uid,
+            partner_key: partnerKey,
+            endpoint,
+            p256dh,
+            auth,
+            user_agent: (navigator.userAgent || "").slice(0, 220),
+            updated_at: new Date().toISOString()
+          },
+          { onConflict: "endpoint" }
+        );
+      if (error) throw error;
+      return { ok: true };
+    },
+
+    async deletePushSubscription(endpoint) {
+      if (isLocalDemo) {
+        const db = loadDemoDb();
+        db.demo_push_enabled = false;
+        saveDemoDb(db);
+        return;
+      }
+      if (!sb || !endpoint) return;
+      await sb.from("push_subscriptions").delete().eq("endpoint", endpoint);
+    },
+
+    async notifySaudadePush(pingId) {
+      if (isLocalDemo) return { ok: true, demo: true };
+      if (!sb || !pingId) return { ok: false };
+      try {
+        const { data, error } = await sb.functions.invoke("send-saudade-push", {
+          body: { ping_id: pingId }
+        });
+        return { ok: !error && Boolean(data?.ok), data, error };
+      } catch (err) {
+        return { ok: false, error: err };
+      }
+    },
+
+    async sendTestPush() {
+      if (isLocalDemo) return { ok: true, demo: true, sent: 1 };
+      if (!sb) return { ok: false };
+      try {
+        const { data, error } = await sb.functions.invoke("send-saudade-push", {
+          body: { test: true }
+        });
+        return { ok: !error && Boolean(data?.ok), data, error };
+      } catch (err) {
+        return { ok: false, error: err };
+      }
     },
 
     subscribeRealtime(handlers) {

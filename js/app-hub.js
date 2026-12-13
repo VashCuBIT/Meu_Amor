@@ -221,6 +221,8 @@
       await loadAllHubData();
       await updateAccountBadge();
       startRealtimeSync();
+      await refreshPushUI();
+      maybeOpenSaudadeFromUrl();
     } catch (err) {
       const errBox = $("auth-error");
       if (errBox) errBox.textContent = err?.message || "Erro ao verificar acesso.";
@@ -251,6 +253,25 @@
         const isMine = state.member && ping.sender_key === state.member.partner_key;
         if (!isMine) {
           showLiveBanner(`💌 ${who}: ${ping.message || "Tô com saudade ♥"}`, true);
+          if (
+            document.hidden &&
+            "Notification" in window &&
+            Notification.permission === "granted" &&
+            "serviceWorker" in navigator
+          ) {
+            navigator.serviceWorker.ready
+              .then((reg) =>
+                reg.showNotification(`${getPartnerDisplayName(ping.sender_key)} mandou carinho ♥`, {
+                  body: ping.message || "Tô com saudade de você ♥",
+                  icon: "./assets/icons/icon-192.png",
+                  badge: "./assets/icons/icon-192.png",
+                  tag: "meu-amor-saudade",
+                  renotify: true,
+                  data: { url: "./?open=saudade" }
+                })
+              )
+              .catch(() => {});
+          }
         }
       },
       onMeetupsChange: () => loadMeetupsOnly(),
@@ -353,6 +374,237 @@
       setTimeout(() => {
         window.__MEU_AMOR_CORE__?.rebuildGrid?.();
       }, 60);
+    }
+  }
+
+  // =========================================================================
+  // Web Push Notifications Studio (Saudade & Profile Controls)
+  // =========================================================================
+  function urlBase64ToUint8Array(base64String) {
+    const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+    const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+    const rawData = window.atob(base64);
+    const outputArray = new Uint8Array(rawData.length);
+    for (let i = 0; i < rawData.length; i += 1) {
+      outputArray[i] = rawData.charCodeAt(i);
+    }
+    return outputArray;
+  }
+
+  function isIosNotStandalone() {
+    const ua = navigator.userAgent || "";
+    const isIos = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const standalone =
+      window.matchMedia?.("(display-mode: standalone)").matches || window.navigator.standalone === true;
+    return isIos && !standalone;
+  }
+
+  async function getPushSupportState() {
+    if (api.isDemoMode()) {
+      const enabled = api.getDemoPushEnabled();
+      return {
+        demo: true,
+        supported: true,
+        iosNeedsInstall: false,
+        permission: enabled ? "granted" : "default",
+        subscribed: enabled
+      };
+    }
+
+    const iosNeedsInstall = isIosNotStandalone();
+    const supported =
+      "Notification" in window && "serviceWorker" in navigator && "PushManager" in window && Boolean(api.getVapidPublicKey());
+    if (!supported) {
+      return { demo: false, supported: false, iosNeedsInstall, permission: "unsupported", subscribed: false };
+    }
+
+    const permission = Notification.permission;
+    let subscribed = false;
+    try {
+      const reg = await navigator.serviceWorker.getRegistration();
+      const sub = await reg?.pushManager?.getSubscription();
+      subscribed = Boolean(sub);
+    } catch (_) {}
+
+    return { demo: false, supported: true, iosNeedsInstall, permission, subscribed };
+  }
+
+  async function refreshPushUI() {
+    const bar = $("saudade-push-bar");
+    const sheetStatus = $("saudade-push-status");
+    const sheetEnableBtn = $("btn-push-enable");
+    const sheetTestBtn = $("btn-push-test");
+
+    const profStatus = $("profile-push-status");
+    const profToggleBtn = $("btn-profile-push-toggle");
+    const profTestBtn = $("btn-profile-push-test");
+
+    const info = await getPushSupportState();
+    let statusText = "";
+    let isActive = false;
+
+    if (info.iosNeedsInstall) {
+      statusText = "No iPhone: instale na Tela de Início para ativar avisos";
+    } else if (!info.supported) {
+      statusText = "Avisos push indisponíveis neste navegador";
+    } else if (info.permission === "denied") {
+      statusText = "Avisos bloqueados nas permissões do navegador";
+    } else if (info.subscribed && info.permission === "granted") {
+      isActive = true;
+      statusText = info.demo ? "Avisos ativos neste aparelho (demo) ♥" : "Avisos ativos neste aparelho ♥";
+    } else {
+      statusText = "Ative para receber saudade com o site fechado";
+    }
+
+    if (bar) bar.classList.toggle("is-active", isActive);
+    if (sheetStatus) sheetStatus.textContent = statusText;
+    if (profStatus) profStatus.textContent = statusText;
+
+    const canToggle = !info.iosNeedsInstall && info.supported && info.permission !== "denied";
+    if (sheetEnableBtn) {
+      sheetEnableBtn.style.display = canToggle && !isActive ? "inline-flex" : "none";
+      sheetEnableBtn.disabled = false;
+    }
+    if (sheetTestBtn) {
+      sheetTestBtn.style.display = isActive ? "inline-flex" : "none";
+    }
+
+    if (profToggleBtn) {
+      profToggleBtn.style.display = canToggle ? "inline-flex" : "none";
+      profToggleBtn.textContent = isActive ? "Desativar" : "Ativar notificações";
+      profToggleBtn.disabled = false;
+    }
+    if (profTestBtn) {
+      profTestBtn.style.display = isActive ? "inline-flex" : "none";
+    }
+  }
+
+  async function enablePushNotifications() {
+    if (!state.member) return;
+    const sheetBtn = $("btn-push-enable");
+    const profBtn = $("btn-profile-push-toggle");
+    if (sheetBtn) sheetBtn.disabled = true;
+    if (profBtn) profBtn.disabled = true;
+
+    try {
+      if (api.isDemoMode()) {
+        await api.savePushSubscription(state.member.partner_key, {});
+        await refreshPushUI();
+        showLiveBanner("🔔 Notificações ativadas (modo demo) ♥", false);
+        return;
+      }
+
+      if (isIosNotStandalone()) {
+        showLiveBanner("No iPhone, adicione o site à Tela de Início primeiro.", false);
+        return;
+      }
+
+      const vapidKey = api.getVapidPublicKey();
+      if (!vapidKey || !("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)) {
+        showLiveBanner("Este navegador não suporta notificações push.", false);
+        return;
+      }
+
+      const perm = await Notification.requestPermission();
+      if (perm !== "granted") {
+        await refreshPushUI();
+        showLiveBanner("Permissão de notificação não concedida.", false);
+        return;
+      }
+
+      let reg = await navigator.serviceWorker.getRegistration();
+      if (!reg) {
+        reg = await navigator.serviceWorker.register("./sw.js");
+      }
+      reg = await navigator.serviceWorker.ready;
+
+      let sub = await reg.pushManager.getSubscription();
+      if (!sub) {
+        sub = await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(vapidKey)
+        });
+      }
+
+      await api.savePushSubscription(state.member.partner_key, sub.toJSON());
+      await refreshPushUI();
+      showLiveBanner("🔔 Notificações ativadas neste aparelho ♥", false);
+    } catch (err) {
+      await refreshPushUI();
+      showLiveBanner(err?.message || "Não foi possível ativar as notificações.", false);
+    }
+  }
+
+  async function disablePushNotifications() {
+    const profBtn = $("btn-profile-push-toggle");
+    if (profBtn) profBtn.disabled = true;
+    try {
+      if (api.isDemoMode()) {
+        await api.deletePushSubscription("");
+        await refreshPushUI();
+        showLiveBanner("🔕 Notificações desativadas (modo demo)", false);
+        return;
+      }
+
+      const reg = await navigator.serviceWorker?.getRegistration();
+      const sub = await reg?.pushManager?.getSubscription();
+      if (sub) {
+        const endpoint = sub.endpoint;
+        await sub.unsubscribe().catch(() => {});
+        await api.deletePushSubscription(endpoint);
+      }
+      await refreshPushUI();
+      showLiveBanner("🔕 Notificações desativadas neste aparelho", false);
+    } catch (err) {
+      await refreshPushUI();
+      showLiveBanner(err?.message || "Erro ao desativar notificações.", false);
+    }
+  }
+
+  async function handleTestPush() {
+    try {
+      const res = await api.sendTestPush();
+      if (res.demo) {
+        showLiveBanner("🔔 Notificação de teste enviada (modo demo) ♥", false);
+        return;
+      }
+      if (res.ok && res.data?.sent > 0) {
+        showLiveBanner("🔔 Notificação push enviada para este aparelho ♥", false);
+        return;
+      }
+      if ("Notification" in window && Notification.permission === "granted" && "serviceWorker" in navigator) {
+        const reg = await navigator.serviceWorker.ready;
+        await reg.showNotification("Meu Amor ♥", {
+          body: "Notificações ativas neste aparelho ♥",
+          icon: "./assets/icons/icon-192.png",
+          badge: "./assets/icons/icon-192.png",
+          tag: "meu-amor-saudade",
+          renotify: true
+        });
+        showLiveBanner("🔔 Notificação local testada ♥", false);
+        return;
+      }
+      showLiveBanner("Não foi possível enviar a notificação de teste agora.", false);
+    } catch (err) {
+      showLiveBanner(err?.message || "Erro ao testar notificação.", false);
+    }
+  }
+
+  function openSaudadeSheet() {
+    $("saudade-sheet")?.classList.add("open");
+    markPartnerPingsSeen();
+    renderPingHistory();
+    refreshPushUI();
+  }
+
+  function maybeOpenSaudadeFromUrl() {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("open") === "saudade") {
+      url.searchParams.delete("open");
+      const cleanQuery = url.searchParams.toString();
+      const cleanUrl = url.pathname + (cleanQuery ? `?${cleanQuery}` : "") + url.hash;
+      window.history.replaceState({}, "", cleanUrl);
+      openSaudadeSheet();
     }
   }
 
@@ -850,41 +1102,42 @@
         </filter>
       </defs>
       <!-- Couture Atelier Backdrop -->
-      <ellipse cx="150" cy="195" rx="115" ry="165" fill="url(#auraGlow)"/>
-      <line x1="150" y1="22" x2="150" y2="412" stroke="rgba(241,207,150,0.12)" stroke-width="0.9" stroke-dasharray="2 5"/>
+      <ellipse cx="150" cy="204" rx="112" ry="174" fill="url(#auraGlow)"/>
+      <line x1="150" y1="20" x2="150" y2="412" stroke="rgba(241,207,150,0.12)" stroke-width="0.9" stroke-dasharray="2 5"/>
       <g stroke="rgba(241,207,150,0.22)" stroke-width="0.9">
-        <line x1="36" y1="92" x2="46" y2="92"/><line x1="254" y1="92" x2="264" y2="92"/>
-        <line x1="36" y1="132" x2="46" y2="132"/><line x1="254" y1="132" x2="264" y2="132"/>
-        <line x1="36" y1="184" x2="46" y2="184"/><line x1="254" y1="184" x2="264" y2="184"/>
-        <line x1="36" y1="254" x2="46" y2="254"/><line x1="254" y1="254" x2="264" y2="254"/>
-        <line x1="36" y1="382" x2="46" y2="382"/><line x1="254" y1="382" x2="264" y2="382"/>
+        <line x1="36" y1="98" x2="46" y2="98"/><line x1="254" y1="98" x2="264" y2="98"/>
+        <line x1="36" y1="124" x2="46" y2="124"/><line x1="254" y1="124" x2="264" y2="124"/>
+        <line x1="36" y1="164" x2="46" y2="164"/><line x1="254" y1="164" x2="264" y2="164"/>
+        <line x1="36" y1="208" x2="46" y2="208"/><line x1="254" y1="208" x2="264" y2="208"/>
+        <line x1="36" y1="304" x2="46" y2="304"/><line x1="254" y1="304" x2="264" y2="304"/>
+        <line x1="36" y1="389" x2="46" y2="389"/><line x1="254" y1="389" x2="264" y2="389"/>
       </g>
-      <ellipse cx="150" cy="410" rx="68" ry="10" fill="url(#pedestalGlow)"/>
-      <ellipse cx="150" cy="410" rx="64" ry="8" fill="none" stroke="rgba(241,207,150,0.34)" stroke-width="1"/>
+      <ellipse cx="150" cy="411" rx="64" ry="9.5" fill="url(#pedestalGlow)"/>
+      <ellipse cx="150" cy="411" rx="58" ry="7.5" fill="none" stroke="rgba(241,207,150,0.34)" stroke-width="1"/>
     `;
 
     if (partnerKey === "ela") {
       return `
         <svg class="mannequin-svg" viewBox="0 0 300 440" xmlns="http://www.w3.org/2000/svg">
           ${defsAndBackdrop}
-          <!-- Feminine Fashion-Atelier Silhouette -->
-          <ellipse cx="150" cy="43" rx="14" ry="18.5" fill="url(#coutureFill)" stroke="url(#coutureStroke)" stroke-width="1.65"/>
-          <path d="M136 39 C139 24 161 24 164 39 C165 30 158 22 150 22 C142 22 135 30 136 39 Z" fill="rgba(241,207,150,0.16)" stroke="rgba(241,207,150,0.45)" stroke-width="0.9"/>
-          <path d="M143 61 C143 70 140 76 134 80 C118 84 103 89 96 102 C89 118 84 155 82 192 C81 205 80 218 84 222 C87 224 91 216 92 201 C95 170 101 134 108 115 C112 128 113 144 118 156 C124 170 125 179 122 191 C116 211 104 229 107 254 C110 282 121 308 123 328 C124 352 124 378 131 397 C134 404 140 403 141 396 C143 372 145 344 146 320 C147 294 149 272 150 258 C151 272 153 294 154 320 C155 344 157 372 159 396 C160 403 166 404 169 397 C176 378 176 352 177 328 C179 308 190 282 193 254 C196 229 184 211 178 191 C175 179 176 170 182 156 C187 144 188 128 192 115 C199 134 205 170 208 201 C209 216 213 224 216 222 C220 218 219 205 218 192 C216 155 211 118 204 102 C197 89 182 84 166 80 C160 76 157 70 157 61"
+          <!-- Feminine Proportional Fashion-Atelier Silhouette (~8-head canon) -->
+          <ellipse cx="150" cy="45.5" rx="15" ry="21.5" fill="url(#coutureFill)" stroke="url(#coutureStroke)" stroke-width="1.65"/>
+          <path d="M134 45 C133 27 141 20 150 20 C159 20 167 27 166 45 C166 33 159 25 150 25 C141 25 134 33 134 45 Z" fill="rgba(241,207,150,0.16)" stroke="rgba(241,207,150,0.45)" stroke-width="0.9"/>
+          <path d="M143 66 C143 75 140 82 132 86 C121 90 109 93 103 102 C96 116 90 142 86 164 C83 182 80 198 79 214 C78 225 79 239 83 244 C86 246 89 239 90 227 C91 221 92 216 93 212 C96 196 99 178 102 162 C106 144 111 128 115 118 C114 128 114 136 117 146 C120 154 123 159 123 164 C123 172 118 181 112 191 C107 200 106 210 107 222 C109 246 116 276 121 304 C122 316 119 329 121 344 C123 361 128 377 129 389 C128 398 125 404 129 407 C134 409 139 406 140 398 C141 384 141 364 142 344 C143 328 141 315 142 304 C144 276 147 244 150 218 C153 244 156 276 158 304 C159 315 157 328 158 344 C159 364 159 384 160 398 C161 406 166 409 171 407 C175 404 172 398 171 389 C172 377 177 361 179 344 C181 329 178 316 179 304 C184 276 191 246 193 222 C194 210 193 200 188 191 C182 181 177 172 177 164 C177 159 180 154 183 146 C186 136 186 128 185 118 C189 128 194 144 198 162 C201 178 204 196 207 212 C208 216 209 221 210 227 C211 239 214 246 217 244 C221 239 222 225 221 214 C220 198 217 182 214 164 C210 142 204 116 197 102 C191 93 179 90 168 86 C160 82 157 75 157 66"
             fill="url(#coutureFill)" stroke="url(#coutureStroke)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
           <!-- Silk Highlight & Princess Bodice Seams -->
-          <path d="M126 84 C114 110 116 152 126 184 C118 215 112 238 118 256 L150 258 L182 256 C188 238 182 215 174 184 C184 152 186 110 174 84 Z"
+          <path d="M126 89 C117 112 119 144 126 164 C118 184 111 200 113 214 L150 218 L187 214 C189 200 182 184 174 164 C181 144 183 112 174 89 Z"
             fill="url(#silkHighlight)"/>
-          <path d="M129 85 Q150 94 171 85" fill="none" stroke="rgba(241,207,150,0.42)" stroke-width="1.05"/>
-          <path d="M126 98 Q121 142 132 184 Q122 222 124 252" fill="none" stroke="rgba(241,207,150,0.2)" stroke-width="0.95"/>
-          <path d="M174 98 Q179 142 168 184 Q178 222 176 252" fill="none" stroke="rgba(241,207,150,0.2)" stroke-width="0.95"/>
+          <path d="M132 88 Q150 96 168 88" fill="none" stroke="rgba(241,207,150,0.42)" stroke-width="1.05"/>
+          <path d="M128 99 Q123 134 131 164 Q122 190 124 212" fill="none" stroke="rgba(241,207,150,0.22)" stroke-width="0.95"/>
+          <path d="M172 99 Q177 134 169 164 Q178 190 176 212" fill="none" stroke="rgba(241,207,150,0.22)" stroke-width="0.95"/>
           <!-- Illuminated Couture Measurement Ribbons -->
-          <g ${bOmbros.filter}><path stroke="${bOmbros.stroke}" stroke-width="${bOmbros.width}" opacity="${bOmbros.opacity}" fill="none" stroke-dasharray="4 3" d="M98 96 Q150 103 202 96"/><circle cx="98" cy="96" r="2.2" fill="${bOmbros.stroke}" opacity="${bOmbros.opacity}"/><circle cx="202" cy="96" r="2.2" fill="${bOmbros.stroke}" opacity="${bOmbros.opacity}"/></g>
-          <g ${bTopo.filter}><path stroke="${bTopo.stroke}" stroke-width="${bTopo.width}" opacity="${bTopo.opacity}" fill="none" d="M112 132 Q131 143 150 135 Q169 143 188 132"/><circle cx="112" cy="132" r="2.2" fill="${bTopo.stroke}" opacity="${bTopo.opacity}"/><circle cx="188" cy="132" r="2.2" fill="${bTopo.stroke}" opacity="${bTopo.opacity}"/></g>
-          <g ${bCintura.filter}><path stroke="${bCintura.stroke}" stroke-width="${bCintura.width}" opacity="${bCintura.opacity}" fill="none" stroke-dasharray="4 3" d="M123 185 Q150 193 177 185"/><circle cx="123" cy="185" r="2.2" fill="${bCintura.stroke}" opacity="${bCintura.opacity}"/><circle cx="177" cy="185" r="2.2" fill="${bCintura.stroke}" opacity="${bCintura.opacity}"/></g>
-          <g ${bPulso.filter}><ellipse cx="87" cy="204" rx="8" ry="5" stroke="${bPulso.stroke}" stroke-width="${bPulso.width}" opacity="${bPulso.opacity}" fill="none"/></g>
-          <g ${bQuadril.filter}><path stroke="${bQuadril.stroke}" stroke-width="${bQuadril.width}" opacity="${bQuadril.opacity}" fill="none" stroke-dasharray="4 3" d="M107 254 Q150 264 193 254"/><circle cx="107" cy="254" r="2.2" fill="${bQuadril.stroke}" opacity="${bQuadril.opacity}"/><circle cx="193" cy="254" r="2.2" fill="${bQuadril.stroke}" opacity="${bQuadril.opacity}"/></g>
-          <g ${bCalcado.filter}><path stroke="${bCalcado.stroke}" stroke-width="${bCalcado.width}" opacity="${bCalcado.opacity}" fill="none" d="M126 382 Q134 387 142 382 M158 382 Q166 387 174 382"/></g>
+          <g ${bOmbros.filter}><path stroke="${bOmbros.stroke}" stroke-width="${bOmbros.width}" opacity="${bOmbros.opacity}" fill="none" stroke-dasharray="4 3" d="M104 98 Q150 105 196 98"/><circle cx="104" cy="98" r="2.2" fill="${bOmbros.stroke}" opacity="${bOmbros.opacity}"/><circle cx="196" cy="98" r="2.2" fill="${bOmbros.stroke}" opacity="${bOmbros.opacity}"/></g>
+          <g ${bTopo.filter}><path stroke="${bTopo.stroke}" stroke-width="${bTopo.width}" opacity="${bTopo.opacity}" fill="none" d="M115 124 Q132 134 150 127 Q168 134 185 124"/><circle cx="115" cy="124" r="2.2" fill="${bTopo.stroke}" opacity="${bTopo.opacity}"/><circle cx="185" cy="124" r="2.2" fill="${bTopo.stroke}" opacity="${bTopo.opacity}"/></g>
+          <g ${bCintura.filter}><path stroke="${bCintura.stroke}" stroke-width="${bCintura.width}" opacity="${bCintura.opacity}" fill="none" stroke-dasharray="4 3" d="M123 164 Q150 172 177 164"/><circle cx="123" cy="164" r="2.2" fill="${bCintura.stroke}" opacity="${bCintura.opacity}"/><circle cx="177" cy="164" r="2.2" fill="${bCintura.stroke}" opacity="${bCintura.opacity}"/></g>
+          <g ${bPulso.filter}><ellipse cx="86" cy="214" rx="7.5" ry="4.5" stroke="${bPulso.stroke}" stroke-width="${bPulso.width}" opacity="${bPulso.opacity}" fill="none"/></g>
+          <g ${bQuadril.filter}><path stroke="${bQuadril.stroke}" stroke-width="${bQuadril.width}" opacity="${bQuadril.opacity}" fill="none" stroke-dasharray="4 3" d="M107 208 Q150 218 193 208"/><circle cx="107" cy="208" r="2.2" fill="${bQuadril.stroke}" opacity="${bQuadril.opacity}"/><circle cx="193" cy="208" r="2.2" fill="${bQuadril.stroke}" opacity="${bQuadril.opacity}"/></g>
+          <g ${bCalcado.filter}><path stroke="${bCalcado.stroke}" stroke-width="${bCalcado.width}" opacity="${bCalcado.opacity}" fill="none" d="M128 389 Q135 394 141 389 M159 389 Q165 394 172 389"/></g>
         </svg>
       `;
     }
@@ -892,22 +1145,22 @@
     return `
       <svg class="mannequin-svg" viewBox="0 0 300 440" xmlns="http://www.w3.org/2000/svg">
         ${defsAndBackdrop}
-        <!-- Masculine Tailored Atelier Silhouette -->
-        <path d="M150 22 C160 22 166 30 165 42 C164 52 158 61 150 62 C142 61 136 52 135 42 C134 30 140 22 150 22 Z"
+        <!-- Masculine Proportional Tailored Silhouette (~8-head canon) -->
+        <path d="M150 23 C160 23 166 31 165 44 C164 56 158 66 150 67 C142 66 136 56 135 44 C134 31 140 23 150 23 Z"
           fill="url(#coutureFill)" stroke="url(#coutureStroke)" stroke-width="1.65"/>
-        <path d="M141 61 C140 69 136 75 128 79 C108 82 91 88 85 103 C77 124 74 162 74 202 C74 216 75 228 79 231 C83 233 87 224 88 207 C89 176 94 136 101 116 C105 135 107 160 113 179 C117 189 118 198 117 211 C115 225 115 239 116 254 C118 286 122 318 125 342 C127 364 128 383 132 399 C134 405 144 404 145 397 C146 372 147 344 148 316 C149 290 149 268 150 254 C151 268 151 290 152 316 C153 344 154 372 155 397 C156 404 166 405 168 399 C172 383 173 364 175 342 C178 318 182 286 184 254 C185 239 185 225 183 211 C182 198 183 189 187 179 C193 160 195 135 199 116 C206 136 211 176 212 207 C213 224 217 233 221 231 C225 228 226 216 226 202 C226 162 223 124 215 103 C209 88 192 82 172 79 C164 75 160 69 159 61"
+        <path d="M141 66 C140 75 137 81 127 85 C112 89 97 92 91 103 C83 118 78 146 75 168 C72 186 71 200 71 215 C71 227 72 241 77 246 C80 248 83 241 84 228 C85 221 86 216 87 211 C90 195 93 178 96 162 C100 144 104 130 108 120 C107 132 109 144 113 153 C116 159 117 163 117 168 C117 180 114 194 114 210 C115 240 119 274 123 304 C124 316 122 330 124 346 C126 363 129 378 130 390 C129 399 127 404 132 407 C138 409 143 405 144 397 C145 382 145 362 146 342 C147 326 146 314 147 304 C148 276 149 245 150 218 C151 245 152 276 153 304 C154 314 153 326 154 342 C155 362 155 382 156 397 C157 405 162 409 168 407 C173 404 171 399 170 390 C171 378 174 363 176 346 C178 330 176 316 177 304 C181 274 185 240 186 210 C186 194 183 180 183 168 C183 163 184 159 187 153 C191 144 193 132 192 120 C196 130 200 144 204 162 C207 178 210 195 213 211 C214 216 215 221 216 228 C217 241 220 248 223 246 C228 241 229 227 229 215 C229 200 228 186 225 168 C222 146 217 118 209 103 C203 92 188 89 173 85 C163 81 160 75 159 66"
           fill="url(#coutureFill)" stroke="url(#coutureStroke)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
         <!-- Silk Highlight & Tailored Seam Lines -->
-        <path d="M112 84 L188 84 L178 184 L182 254 L118 254 L122 184 Z" fill="url(#silkHighlight)"/>
-        <path d="M130 80 L150 98 L170 80" fill="none" stroke="rgba(241,207,150,0.42)" stroke-width="1.05"/>
-        <path d="M114 134 Q130 140 147 134 M153 134 Q170 140 186 134" fill="none" stroke="rgba(241,207,150,0.22)" stroke-width="0.95"/>
+        <path d="M114 88 L186 88 L178 164 L183 214 L150 218 L117 214 L122 164 Z" fill="url(#silkHighlight)"/>
+        <path d="M130 85 L150 100 L170 85" fill="none" stroke="rgba(241,207,150,0.42)" stroke-width="1.05"/>
+        <path d="M114 125 Q131 131 147 125 M153 125 Q169 131 186 125" fill="none" stroke="rgba(241,207,150,0.22)" stroke-width="0.95"/>
         <!-- Illuminated Couture Measurement Ribbons -->
-        <g ${bOmbros.filter}><path stroke="${bOmbros.stroke}" stroke-width="${bOmbros.width}" opacity="${bOmbros.opacity}" fill="none" stroke-dasharray="4 3" d="M88 95 Q150 102 212 95"/><circle cx="88" cy="95" r="2.2" fill="${bOmbros.stroke}" opacity="${bOmbros.opacity}"/><circle cx="212" cy="95" r="2.2" fill="${bOmbros.stroke}" opacity="${bOmbros.opacity}"/></g>
-        <g ${bTopo.filter}><path stroke="${bTopo.stroke}" stroke-width="${bTopo.width}" opacity="${bTopo.opacity}" fill="none" d="M104 132 Q150 142 196 132"/><circle cx="104" cy="132" r="2.2" fill="${bTopo.stroke}" opacity="${bTopo.opacity}"/><circle cx="196" cy="132" r="2.2" fill="${bTopo.stroke}" opacity="${bTopo.opacity}"/></g>
-        <g ${bCintura.filter}><path stroke="${bCintura.stroke}" stroke-width="${bCintura.width}" opacity="${bCintura.opacity}" fill="none" stroke-dasharray="4 3" d="M118 186 Q150 193 182 186"/><circle cx="118" cy="186" r="2.2" fill="${bCintura.stroke}" opacity="${bCintura.opacity}"/><circle cx="182" cy="186" r="2.2" fill="${bCintura.stroke}" opacity="${bCintura.opacity}"/></g>
-        <g ${bPulso.filter}><ellipse cx="81" cy="206" rx="9" ry="5.5" stroke="${bPulso.stroke}" stroke-width="${bPulso.width}" opacity="${bPulso.opacity}" fill="none"/></g>
-        <g ${bQuadril.filter}><path stroke="${bQuadril.stroke}" stroke-width="${bQuadril.width}" opacity="${bQuadril.opacity}" fill="none" stroke-dasharray="4 3" d="M115 248 Q150 256 185 248"/><circle cx="115" cy="248" r="2.2" fill="${bQuadril.stroke}" opacity="${bQuadril.opacity}"/><circle cx="185" cy="248" r="2.2" fill="${bQuadril.stroke}" opacity="${bQuadril.opacity}"/></g>
-        <g ${bCalcado.filter}><path stroke="${bCalcado.stroke}" stroke-width="${bCalcado.width}" opacity="${bCalcado.opacity}" fill="none" d="M126 382 Q135 387 144 382 M156 382 Q165 387 174 382"/></g>
+        <g ${bOmbros.filter}><path stroke="${bOmbros.stroke}" stroke-width="${bOmbros.width}" opacity="${bOmbros.opacity}" fill="none" stroke-dasharray="4 3" d="M93 98 Q150 105 207 98"/><circle cx="93" cy="98" r="2.2" fill="${bOmbros.stroke}" opacity="${bOmbros.opacity}"/><circle cx="207" cy="98" r="2.2" fill="${bOmbros.stroke}" opacity="${bOmbros.opacity}"/></g>
+        <g ${bTopo.filter}><path stroke="${bTopo.stroke}" stroke-width="${bTopo.width}" opacity="${bTopo.opacity}" fill="none" d="M108 124 Q150 133 192 124"/><circle cx="108" cy="124" r="2.2" fill="${bTopo.stroke}" opacity="${bTopo.opacity}"/><circle cx="192" cy="124" r="2.2" fill="${bTopo.stroke}" opacity="${bTopo.opacity}"/></g>
+        <g ${bCintura.filter}><path stroke="${bCintura.stroke}" stroke-width="${bCintura.width}" opacity="${bCintura.opacity}" fill="none" stroke-dasharray="4 3" d="M117 164 Q150 171 183 164"/><circle cx="117" cy="164" r="2.2" fill="${bCintura.stroke}" opacity="${bCintura.opacity}"/><circle cx="183" cy="164" r="2.2" fill="${bCintura.stroke}" opacity="${bCintura.opacity}"/></g>
+        <g ${bPulso.filter}><ellipse cx="78" cy="215" rx="8" ry="5" stroke="${bPulso.stroke}" stroke-width="${bPulso.width}" opacity="${bPulso.opacity}" fill="none"/></g>
+        <g ${bQuadril.filter}><path stroke="${bQuadril.stroke}" stroke-width="${bQuadril.width}" opacity="${bQuadril.opacity}" fill="none" stroke-dasharray="4 3" d="M114 208 Q150 216 186 208"/><circle cx="114" cy="208" r="2.2" fill="${bQuadril.stroke}" opacity="${bQuadril.opacity}"/><circle cx="186" cy="208" r="2.2" fill="${bQuadril.stroke}" opacity="${bQuadril.opacity}"/></g>
+        <g ${bCalcado.filter}><path stroke="${bCalcado.stroke}" stroke-width="${bCalcado.width}" opacity="${bCalcado.opacity}" fill="none" d="M129 390 Q137 395 144 390 M156 390 Q163 395 171 390"/></g>
       </svg>
     `;
   }
@@ -1383,8 +1636,30 @@
         installBtn.style.display = state.deferredInstallPrompt ? "inline-flex" : "none";
       }
       updateAccountBadge();
+      refreshPushUI();
       $("account-modal").classList.add("open");
     });
+
+    $("btn-push-enable")?.addEventListener("click", enablePushNotifications);
+    $("btn-push-test")?.addEventListener("click", handleTestPush);
+    $("btn-profile-push-test")?.addEventListener("click", handleTestPush);
+    $("btn-profile-push-toggle")?.addEventListener("click", async () => {
+      const info = await getPushSupportState();
+      if (info.subscribed) {
+        await disablePushNotifications();
+      } else {
+        await enablePushNotifications();
+      }
+    });
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.addEventListener("message", (event) => {
+        if (event.data?.type === "OPEN_SAUDADE") {
+          openSaudadeSheet();
+          loadPingsOnly();
+        }
+      });
+    }
 
     const triggerAvatarPick = () => $("profile-avatar-input")?.click();
     $("profile-avatar-circle")?.addEventListener("click", triggerAvatarPick);
@@ -1497,11 +1772,7 @@
     });
 
     // 4. Saudade Studio (Hold-to-Send Heartbeat Meter, Reply, Presets & Custom)
-    $("saudade-fab")?.addEventListener("click", () => {
-      $("saudade-sheet").classList.add("open");
-      markPartnerPingsSeen();
-      renderPingHistory();
-    });
+    $("saudade-fab")?.addEventListener("click", openSaudadeSheet);
     $("saudade-close-btn")?.addEventListener("click", () => $("saudade-sheet").classList.remove("open"));
 
     $("btn-reply-ping")?.addEventListener("click", async () => {
