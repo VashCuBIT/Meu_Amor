@@ -124,6 +124,59 @@
     });
   }
 
+  function cropSquareAvatar(file, size = 320, quality = 0.84) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error("Falha ao ler foto."));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error("Imagem inválida."));
+        img.onload = () => {
+          const w = img.naturalWidth || img.width;
+          const h = img.naturalHeight || img.height;
+          const side = Math.min(w, h);
+          const sx = (w - side) / 2;
+          const sy = (h - side) / 2;
+          const canvas = document.createElement("canvas");
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+          canvas.toBlob(
+            (blob) => {
+              if (!blob) reject(new Error("Falha ao processar foto."));
+              else resolve(blob);
+            },
+            "image/jpeg",
+            quality
+          );
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function shakeAuthCard() {
+    const card = $("auth-card");
+    if (!card) return;
+    card.classList.remove("shake");
+    void card.offsetWidth;
+    card.classList.add("shake");
+  }
+
+  function wirePwdToggle(btnId, inputId) {
+    const btn = $(btnId);
+    const input = $(inputId);
+    if (!btn || !input) return;
+    btn.addEventListener("click", () => {
+      const showing = input.type === "text";
+      input.type = showing ? "password" : "text";
+      btn.setAttribute("aria-pressed", String(!showing));
+      btn.setAttribute("aria-label", showing ? "Mostrar senha" : "Ocultar senha");
+    });
+  }
+
   // =========================================================================
   // Auth Gate & Partner Claim
   // =========================================================================
@@ -134,10 +187,16 @@
   }
 
   function showAuthStep(step) {
-    const loginStep = $("auth-login-step");
-    const claimStep = $("auth-claim-step");
-    if (loginStep) loginStep.style.display = step === "login" ? "block" : "none";
-    if (claimStep) claimStep.style.display = step === "claim" ? "block" : "none";
+    const steps = {
+      loading: $("auth-loading-step"),
+      login: $("auth-login-step"),
+      reset: $("auth-reset-step"),
+      recovery: $("auth-recovery-step"),
+      claim: $("auth-claim-step")
+    };
+    Object.entries(steps).forEach(([k, el]) => {
+      if (el) el.style.display = k === step ? "block" : "none";
+    });
   }
 
   async function refreshSessionAndEnter() {
@@ -165,13 +224,14 @@
         state.activeAzOwnerSet = true;
       }
       setLockedUI(false);
-      updateAccountBadge();
       await loadAllHubData();
+      await updateAccountBadge();
       startRealtimeSync();
     } catch (err) {
       const errBox = $("auth-error");
       if (errBox) errBox.textContent = err?.message || "Erro ao verificar acesso.";
       setLockedUI(true);
+      showAuthStep("login");
     }
   }
 
@@ -217,6 +277,7 @@
   async function loadMeasurementsOnly() {
     state.measurements = await api.getMeasurements();
     renderMedidasTab();
+    if (state.member) updateAccountBadge();
   }
 
   async function loadMeetupsOnly() {
@@ -236,11 +297,49 @@
     renderPingHistory();
   }
 
-  function updateAccountBadge() {
-    const label = $("account-who-label");
-    if (label && state.member) {
-      const side = state.member.partner_key === "ela" ? "Ela ♥" : "Ele ♥";
-      label.textContent = `${state.member.display_name} (${side})`;
+  async function updateAccountBadge() {
+    if (!state.member) return;
+    const key = state.member.partner_key;
+    const mRow = state.measurements.find((m) => m.id === key);
+    const displayName =
+      (state.member.display_name || mRow?.display_name || (key === "ela" ? "Ela" : "Ele")).trim();
+    const initial = displayName.charAt(0).toUpperCase() || (key === "ela" ? "E" : "V");
+    const side = key === "ela" ? "Ela ♥" : "Ele ♥";
+
+    const badge = $("profile-partner-badge");
+    const emailEl = $("profile-email-label");
+    const nameInput = $("profile-name-input");
+    const removeAvatarBtn = $("btn-avatar-remove");
+    const avatarCircle = $("profile-avatar-circle");
+    const navBtn = $("btn-account-menu");
+
+    if (badge) badge.textContent = side;
+    if (emailEl) emailEl.textContent = state.session?.user?.email || "";
+    if (nameInput && document.activeElement !== nameInput) {
+      nameInput.value = displayName;
+    }
+
+    const avatarPath = mRow?.avatar_path || null;
+    if (removeAvatarBtn) {
+      removeAvatarBtn.style.display = avatarPath ? "inline-flex" : "none";
+    }
+
+    const renderInitial = () => {
+      if (avatarCircle) avatarCircle.textContent = initial;
+      if (navBtn) navBtn.textContent = initial;
+    };
+    renderInitial();
+
+    if (avatarPath) {
+      const url = await api.getSignedPhotoUrl(avatarPath);
+      if (url) {
+        if (avatarCircle) {
+          avatarCircle.innerHTML = `<img src="${escapeHtml(url)}" alt="${escapeHtml(displayName)}" />`;
+        }
+        if (navBtn) {
+          navBtn.innerHTML = `<img src="${escapeHtml(url)}" alt="${escapeHtml(displayName)}" />`;
+        }
+      }
     }
   }
 
@@ -553,41 +652,73 @@
     );
   }
 
-  function buildMannequinSvg(partnerKey) {
+  function buildMannequinSvg(partnerKey, activePin = "topo") {
+    const band = (name) => {
+      const active = activePin === name;
+      return `class="mannequin-band" stroke="${active ? "#f1cf96" : "rgba(241,207,150,0.6)"}" stroke-width="${active ? "1.9" : "1.1"}" opacity="${active ? "0.95" : "0.24"}"`;
+    };
+
+    const defs = `
+      <defs>
+        <linearGradient id="coutureStroke" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#f1cf96" stop-opacity="0.96"/>
+          <stop offset="48%" stop-color="#e86a92" stop-opacity="0.9"/>
+          <stop offset="100%" stop-color="#8da2fb" stop-opacity="0.68"/>
+        </linearGradient>
+        <linearGradient id="coutureFill" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#f1cf96" stop-opacity="0.1"/>
+          <stop offset="55%" stop-color="#e86a92" stop-opacity="0.06"/>
+          <stop offset="100%" stop-color="#8da2fb" stop-opacity="0.03"/>
+        </linearGradient>
+        <radialGradient id="pedestalGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#f1cf96" stop-opacity="0.34"/>
+          <stop offset="100%" stop-color="#f1cf96" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <ellipse cx="140" cy="404" rx="54" ry="8" fill="url(#pedestalGlow)"/>
+      <line x1="86" y1="404" x2="194" y2="404" stroke="rgba(241,207,150,0.28)" stroke-width="1"/>
+    `;
+
     if (partnerKey === "ela") {
       return `
-        <svg class="mannequin-svg" viewBox="0 0 260 410" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="mGlow" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#f1cf96" stop-opacity="0.95"/>
-              <stop offset="50%" stop-color="#e86a92" stop-opacity="0.92"/>
-              <stop offset="100%" stop-color="#8da2fb" stop-opacity="0.72"/>
-            </linearGradient>
-          </defs>
-          <circle cx="130" cy="46" r="21" fill="rgba(241,207,150,0.06)" stroke="url(#mGlow)" stroke-width="2.1"/>
-          <path d="M120 67 L120 82 C104 85 84 93 77 109 L62 184 C60 192 68 197 73 189 L88 128 L93 158 C95 170 98 181 95 196 C90 212 80 227 83 250 L98 362 C99 370 112 370 113 362 L126 254 L130 250 L134 254 L147 362 C148 370 161 370 162 362 L177 250 C180 227 170 212 165 196 C162 181 165 170 167 158 L172 128 L187 189 C192 197 200 192 198 184 L183 109 C176 93 156 85 140 82 L140 67"
-            fill="rgba(241,207,150,0.05)" stroke="url(#mGlow)" stroke-width="2.1" stroke-linejoin="round"/>
-          <line x1="88" y1="138" x2="172" y2="138" stroke="rgba(241,207,150,0.28)" stroke-dasharray="4 4"/>
-          <line x1="96" y1="186" x2="164" y2="186" stroke="rgba(241,207,150,0.28)" stroke-dasharray="4 4"/>
-          <line x1="85" y1="226" x2="175" y2="226" stroke="rgba(241,207,150,0.28)" stroke-dasharray="4 4"/>
+        <svg class="mannequin-svg" viewBox="0 0 280 430" xmlns="http://www.w3.org/2000/svg">
+          ${defs}
+          <!-- Feminine Haute-Couture Croquis -->
+          <ellipse cx="140" cy="43" rx="14.5" ry="18.5" fill="url(#coutureFill)" stroke="url(#coutureStroke)" stroke-width="1.75"/>
+          <path d="M133 61 C133 69 131 74 126 78 C111 81 96 86 90 98 C83 114 78 148 76 184 C75 198 74 211 77 216 C80 218 84 212 85 198 C87 170 93 136 99 116 C103 128 104 142 108 152 C114 166 116 175 114 186 C109 204 97 220 99 242 C102 270 112 296 114 316 C115 340 114 366 122 388 C124 394 131 394 132 388 C134 364 135 338 136 314 C138 290 139 266 140 250 C141 266 142 290 144 314 C145 338 146 364 148 388 C149 394 156 394 158 388 C166 366 165 340 166 316 C168 296 178 270 181 242 C183 220 171 204 166 186 C164 175 166 166 172 152 C176 142 177 128 181 116 C187 136 193 170 195 198 C196 212 200 218 203 216 C206 211 205 198 204 184 C202 148 197 114 190 98 C184 86 169 81 154 78 C149 74 147 69 147 61"
+            fill="url(#coutureFill)" stroke="url(#coutureStroke)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Clavicle & Center Atelier Seam -->
+          <path d="M121 82 Q140 90 159 82" fill="none" stroke="rgba(241,207,150,0.34)" stroke-width="1.1"/>
+          <line x1="140" y1="86" x2="140" y2="246" stroke="rgba(241,207,150,0.22)" stroke-width="1" stroke-dasharray="3 4"/>
+          <!-- Illuminated Measurement Bands -->
+          <path ${band("ombros")} fill="none" stroke-dasharray="4 3" d="M92 94 Q140 100 188 94"/>
+          <path ${band("topo")} fill="none" d="M104 130 Q122 140 140 132 Q158 140 176 130"/>
+          <path ${band("cintura")} fill="none" stroke-dasharray="4 3" d="M114 179 Q140 186 166 179"/>
+          <circle ${band("pulso")} cx="81" cy="197" r="9" fill="none" stroke-dasharray="3 2"/>
+          <path ${band("quadril")} fill="none" stroke-dasharray="4 3" d="M100 236 Q140 245 180 236"/>
+          <path ${band("calcado")} fill="none" d="M119 376 Q128 380 136 376 M144 376 Q152 380 161 376"/>
         </svg>
       `;
     }
+
     return `
-      <svg class="mannequin-svg" viewBox="0 0 260 410" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="mGlow" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stop-color="#f1cf96" stop-opacity="0.95"/>
-            <stop offset="50%" stop-color="#e86a92" stop-opacity="0.92"/>
-            <stop offset="100%" stop-color="#8da2fb" stop-opacity="0.72"/>
-          </linearGradient>
-        </defs>
-        <circle cx="130" cy="44" r="21" fill="rgba(241,207,150,0.06)" stroke="url(#mGlow)" stroke-width="2.1"/>
-        <path d="M119 65 L119 80 C97 84 74 91 67 110 L56 190 C55 198 65 201 69 192 L83 125 L89 192 L90 232 L98 364 C99 372 113 372 115 364 L128 248 L132 248 L145 364 C147 372 161 372 162 364 L170 232 L171 192 L177 125 L191 192 C195 201 205 198 204 190 L193 110 C186 91 163 84 141 80 L141 65"
-          fill="rgba(241,207,150,0.05)" stroke="url(#mGlow)" stroke-width="2.1" stroke-linejoin="round"/>
-        <line x1="81" y1="134" x2="179" y2="134" stroke="rgba(241,207,150,0.28)" stroke-dasharray="4 4"/>
-        <line x1="90" y1="186" x2="170" y2="186" stroke="rgba(241,207,150,0.28)" stroke-dasharray="4 4"/>
-        <line x1="89" y1="224" x2="171" y2="224" stroke="rgba(241,207,150,0.28)" stroke-dasharray="4 4"/>
+      <svg class="mannequin-svg" viewBox="0 0 280 430" xmlns="http://www.w3.org/2000/svg">
+        ${defs}
+        <!-- Masculine Tailored Croquis -->
+        <path d="M140 23 C149 23 155 30 155 41 C155 51 149 60 140 61 C131 60 125 51 125 41 C125 30 131 23 140 23 Z"
+          fill="url(#coutureFill)" stroke="url(#coutureStroke)" stroke-width="1.75"/>
+        <path d="M132 60 C131 68 128 74 121 77 C103 80 86 85 80 99 C72 119 69 156 69 194 C69 208 70 220 74 223 C78 225 81 217 82 201 C83 172 88 134 94 114 C97 132 99 156 105 174 C108 184 109 192 108 205 C106 218 106 232 107 246 C109 278 113 310 116 334 C118 356 118 374 122 390 C124 396 134 396 135 389 C136 364 137 336 138 308 C139 282 139 260 140 246 C141 260 141 282 142 308 C143 336 144 364 145 389 C146 396 156 396 158 390 C162 374 162 356 164 334 C167 310 171 278 173 246 C174 232 174 218 172 205 C171 192 172 184 175 174 C181 156 183 132 186 114 C192 134 197 172 198 201 C199 217 202 225 206 223 C210 220 211 208 211 194 C211 156 208 119 200 99 C194 85 177 80 159 77 C152 74 149 68 148 60"
+          fill="url(#coutureFill)" stroke="url(#coutureStroke)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- Tailored Collar & Center Seam -->
+        <path d="M123 78 L140 94 L157 78" fill="none" stroke="rgba(241,207,150,0.34)" stroke-width="1.1"/>
+        <line x1="140" y1="94" x2="140" y2="244" stroke="rgba(241,207,150,0.22)" stroke-width="1" stroke-dasharray="3 4"/>
+        <!-- Illuminated Measurement Bands -->
+        <path ${band("ombros")} fill="none" stroke-dasharray="4 3" d="M84 93 Q140 99 196 93"/>
+        <path ${band("topo")} fill="none" d="M96 128 Q140 137 184 128"/>
+        <path ${band("cintura")} fill="none" stroke-dasharray="4 3" d="M108 182 Q140 188 172 182"/>
+        <circle ${band("pulso")} cx="76" cy="200" r="9.5" fill="none" stroke-dasharray="3 2"/>
+        <path ${band("quadril")} fill="none" stroke-dasharray="4 3" d="M107 232 Q140 239 173 232"/>
+        <path ${band("calcado")} fill="none" d="M119 376 Q128 380 137 376 M143 376 Q152 380 161 376"/>
       </svg>
     `;
   }
@@ -654,10 +785,21 @@
     }
 
     const svgWrap = $("mannequin-svg-wrap");
-    if (svgWrap) svgWrap.innerHTML = buildMannequinSvg(state.activeMeasureTab);
+    if (svgWrap) svgWrap.innerHTML = buildMannequinSvg(state.activeMeasureTab, state.activePin);
+
+    const dynamicLabels = {
+      ombros: m.shoulder_cm ? `Ombros · ${m.shoulder_cm}cm` : "Ombros",
+      topo: m.top_size ? `Blusa · ${m.top_size}` : "Blusa",
+      cintura: m.waist_cm ? `Cintura · ${m.waist_cm}cm` : "Cintura",
+      pulso: m.ring_size ? `Anel · ${m.ring_size}` : "Pulso / Anel",
+      quadril: m.bottom_size ? `Calça · ${m.bottom_size}` : "Quadril",
+      calcado: m.shoe_size ? `Calçado · ${m.shoe_size}` : "Calçado"
+    };
 
     document.querySelectorAll(".mannequin-pin").forEach((pin) => {
-      pin.classList.toggle("active", pin.dataset.pin === state.activePin);
+      const k = pin.dataset.pin;
+      pin.classList.toggle("active", k === state.activePin);
+      if (dynamicLabels[k]) pin.dataset.label = dynamicLabels[k];
     });
 
     const callout = $("mannequin-callout");
@@ -882,7 +1024,10 @@
   // Wire All Event Listeners Once DOM Is Ready
   // =========================================================================
   function initHub() {
-    // 1. Login Form
+    // 1. Login Form & Password Management
+    wirePwdToggle("auth-pwd-toggle", "auth-password");
+    wirePwdToggle("profile-new-pwd-toggle", "profile-new-pwd");
+
     $("auth-login-form")?.addEventListener("submit", async (e) => {
       e.preventDefault();
       const email = $("auth-email").value.trim();
@@ -896,6 +1041,7 @@
         await api.signIn(email, password);
         await refreshSessionAndEnter();
       } catch (err) {
+        shakeAuthCard();
         errBox.textContent =
           err?.message === "Invalid login credentials"
             ? "E-mail ou senha incorretos ♥"
@@ -903,6 +1049,59 @@
       } finally {
         btn.disabled = false;
         btn.textContent = "Entrar ♥";
+      }
+    });
+
+    $("btn-forgot-pwd")?.addEventListener("click", () => {
+      $("reset-msg").textContent = "";
+      $("reset-email").value = $("auth-email")?.value || "";
+      showAuthStep("reset");
+    });
+
+    $("btn-back-login")?.addEventListener("click", () => {
+      $("auth-error").textContent = "";
+      showAuthStep("login");
+    });
+
+    $("auth-reset-form")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = $("reset-email").value.trim();
+      const btn = $("auth-reset-btn");
+      const msgBox = $("reset-msg");
+      msgBox.textContent = "";
+      msgBox.style.color = "#f1cf96";
+      btn.disabled = true;
+      try {
+        await api.resetPassword(email);
+        msgBox.textContent = "Link enviado! Confira seu e-mail ♥";
+      } catch (err) {
+        msgBox.style.color = "#f5b3c9";
+        msgBox.textContent = err?.message || "Não foi possível enviar o link.";
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    $("auth-recovery-form")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const p1 = $("rec-pwd-1").value;
+      const p2 = $("rec-pwd-2").value;
+      const msgBox = $("rec-msg");
+      const btn = $("auth-recovery-btn");
+      msgBox.textContent = "";
+      if (p1.length < 6 || p1 !== p2) {
+        msgBox.textContent = p1 !== p2 ? "As senhas não conferem." : "Mínimo 6 caracteres.";
+        return;
+      }
+      btn.disabled = true;
+      try {
+        await api.updatePassword(p1);
+        await refreshSessionAndEnter();
+        showLiveBanner("✓ Nova senha salva!", false);
+      } catch (err) {
+        msgBox.textContent = err?.message || "Erro ao salvar nova senha.";
+      } finally {
+        btn.disabled = false;
       }
     });
 
@@ -938,17 +1137,114 @@
       }
     });
 
-    // 3. Nav Tabs & Account Modal
+    $("btn-claim-signout")?.addEventListener("click", async () => {
+      await api.signOut();
+      await refreshSessionAndEnter();
+    });
+
+    // 3. Nav Tabs & Profile Modal
     document.querySelectorAll(".nav-tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => switchTab(btn.dataset.tab));
     });
 
     $("btn-account-menu")?.addEventListener("click", () => {
+      $("profile-msg").textContent = "";
+      $("profile-pwd-msg").textContent = "";
       const installBtn = $("btn-pwa-install");
       if (installBtn) {
         installBtn.style.display = state.deferredInstallPrompt ? "inline-flex" : "none";
       }
+      updateAccountBadge();
       $("account-modal").classList.add("open");
+    });
+
+    const triggerAvatarPick = () => $("profile-avatar-input")?.click();
+    $("profile-avatar-circle")?.addEventListener("click", triggerAvatarPick);
+    $("btn-avatar-pick")?.addEventListener("click", triggerAvatarPick);
+
+    $("profile-avatar-input")?.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file || !state.member) return;
+      const msg = $("profile-msg");
+      msg.textContent = "Enviando foto...";
+      try {
+        const key = state.member.partner_key;
+        const oldPath = state.measurements.find((m) => m.id === key)?.avatar_path;
+        const blob = await cropSquareAvatar(file, 320, 0.84);
+        const path = await api.uploadAvatarPhoto(key, blob);
+        await api.updateMyProfile(key, {
+          displayName: $("profile-name-input").value.trim() || state.member.display_name,
+          avatarPath: path
+        });
+        if (oldPath && oldPath !== path) await api.removePhoto(oldPath);
+        await loadMeasurementsOnly();
+        msg.textContent = "Foto atualizada ♥";
+      } catch (err) {
+        msg.textContent = err?.message || "Erro ao enviar foto.";
+      } finally {
+        e.target.value = "";
+      }
+    });
+
+    $("btn-avatar-remove")?.addEventListener("click", async () => {
+      if (!state.member) return;
+      const key = state.member.partner_key;
+      const oldPath = state.measurements.find((m) => m.id === key)?.avatar_path;
+      if (oldPath) await api.removePhoto(oldPath);
+      await api.updateMyProfile(key, {
+        displayName: $("profile-name-input").value.trim() || state.member.display_name,
+        avatarPath: null
+      });
+      await loadMeasurementsOnly();
+      $("profile-msg").textContent = "Foto removida.";
+    });
+
+    $("profile-form")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!state.member) return;
+      const nameVal = $("profile-name-input").value.trim();
+      if (!nameVal) return;
+      const btn = $("profile-save-btn");
+      const msg = $("profile-msg");
+      btn.disabled = true;
+      msg.textContent = "";
+      try {
+        const updated = await api.updateMyProfile(state.member.partner_key, { displayName: nameVal });
+        if (updated) state.member = updated;
+        await loadMeasurementsOnly();
+        msg.textContent = "Nome salvo ♥";
+      } catch (err) {
+        msg.textContent = err?.message || "Erro ao salvar nome.";
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    $("profile-pwd-form")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const p1 = $("profile-new-pwd").value;
+      const p2 = $("profile-confirm-pwd").value;
+      const msg = $("profile-pwd-msg");
+      const btn = $("profile-pwd-btn");
+      msg.textContent = "";
+      if (p1.length < 6 || p1 !== p2) {
+        msg.style.color = "#f5b3c9";
+        msg.textContent = p1 !== p2 ? "As senhas não conferem." : "Mínimo 6 caracteres.";
+        return;
+      }
+      btn.disabled = true;
+      try {
+        await api.updatePassword(p1);
+        $("profile-new-pwd").value = "";
+        $("profile-confirm-pwd").value = "";
+        msg.style.color = "#f1cf96";
+        msg.textContent = "Senha atualizada ♥";
+      } catch (err) {
+        msg.style.color = "#f5b3c9";
+        msg.textContent = err?.message || "Erro ao alterar senha.";
+      } finally {
+        btn.disabled = false;
+      }
     });
 
     $("btn-account-close")?.addEventListener("click", () => $("account-modal").classList.remove("open"));
@@ -1201,7 +1497,12 @@
     });
 
     api.onAuthStateChange((event) => {
-      if (event === "SIGNED_OUT") refreshSessionAndEnter();
+      if (event === "PASSWORD_RECOVERY") {
+        setLockedUI(true);
+        showAuthStep("recovery");
+      } else if (event === "SIGNED_OUT") {
+        refreshSessionAndEnter();
+      }
     });
 
     refreshSessionAndEnter();

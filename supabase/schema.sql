@@ -54,6 +54,7 @@ create table if not exists public.couple_measurements (
   fav_brands text not null default '',
   extra_notes text not null default '',
   wishlist jsonb not null default '[]'::jsonb,
+  avatar_path text,
   updated_at timestamptz not null default now(),
   updated_by uuid references auth.users(id) on delete set null
 );

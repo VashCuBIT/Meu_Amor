@@ -15,7 +15,7 @@
       auth: {
         persistSession: true,
         autoRefreshToken: true,
-        detectSessionInUrl: false
+        detectSessionInUrl: true
       }
     });
   }
@@ -68,6 +68,7 @@
           hip_cm: 94,
           wrist_cm: 15.0,
           foot_cm: 23.5,
+          avatar_path: null,
           updated_at: new Date().toISOString()
         },
         {
@@ -87,6 +88,7 @@
           hip_cm: 96,
           wrist_cm: 17.5,
           foot_cm: 26.5,
+          avatar_path: null,
           updated_at: new Date().toISOString()
         }
       ],
@@ -212,19 +214,21 @@
     },
 
     async claimPartner(partnerKey, displayName) {
+      const cleanName = (displayName || "").trim() || (partnerKey === "ela" ? "Ela" : "Ele");
       if (isLocalDemo) {
         const db = loadDemoDb();
         db.member = {
           user_id: "demo-user-" + partnerKey,
           partner_key: partnerKey,
-          display_name: displayName || (partnerKey === "ela" ? "Ela" : "Ele")
+          display_name: cleanName
         };
+        const m = db.measurements.find((row) => row.id === partnerKey);
+        if (m) m.display_name = cleanName;
         saveDemoDb(db);
         return db.member;
       }
       const uid = await currentUid();
       if (!uid) throw new Error("Sessão expirada.");
-      const cleanName = (displayName || "").trim() || (partnerKey === "ela" ? "Ela" : "Ele");
       const { data, error } = await sb
         .from("couple_members")
         .upsert(
@@ -238,7 +242,93 @@
         .select()
         .single();
       if (error) throw error;
+      await sb
+        .from("couple_measurements")
+        .upsert(
+          { id: partnerKey, display_name: cleanName, updated_by: uid, updated_at: new Date().toISOString() },
+          { onConflict: "id" }
+        )
+        .catch(() => {});
       return data;
+    },
+
+    async updateMyProfile(partnerKey, { displayName, avatarPath } = {}) {
+      const cleanName = (displayName || "").trim() || (partnerKey === "ela" ? "Ela" : "Ele");
+      if (isLocalDemo) {
+        const db = loadDemoDb();
+        db.member = { ...db.member, display_name: cleanName };
+        const m = db.measurements.find((row) => row.id === partnerKey);
+        if (m) {
+          m.display_name = cleanName;
+          if (avatarPath !== undefined) m.avatar_path = avatarPath;
+          m.updated_at = new Date().toISOString();
+        }
+        saveDemoDb(db);
+        emitDemo("couple_measurements", m);
+        return db.member;
+      }
+      const uid = await currentUid();
+      if (!uid) throw new Error("Sessão expirada.");
+      const { data, error } = await sb
+        .from("couple_members")
+        .update({ display_name: cleanName })
+        .eq("user_id", uid)
+        .select()
+        .single();
+      if (error) throw error;
+
+      const patch = {
+        id: partnerKey,
+        display_name: cleanName,
+        updated_by: uid,
+        updated_at: new Date().toISOString()
+      };
+      if (avatarPath !== undefined) patch.avatar_path = avatarPath;
+      const { error: mErr } = await sb
+        .from("couple_measurements")
+        .upsert(patch, { onConflict: "id" });
+      if (mErr) throw mErr;
+      return data;
+    },
+
+    async uploadAvatarPhoto(partnerKey, blob) {
+      if (isLocalDemo) {
+        const dataUrl = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(blob);
+        });
+        const db = loadDemoDb();
+        const path = `demo/avatars/${partnerKey}-${Date.now()}.jpg`;
+        db.demo_photos[path] = dataUrl;
+        saveDemoDb(db);
+        return path;
+      }
+      const path = `avatars/${partnerKey}-${Date.now()}.jpg`;
+      const { error } = await sb.storage
+        .from("couple-media")
+        .upload(path, blob, {
+          contentType: "image/jpeg",
+          upsert: true
+        });
+      if (error) throw error;
+      return path;
+    },
+
+    async updatePassword(newPassword) {
+      if (isLocalDemo) return;
+      if (!sb) throw new Error("Supabase não configurado.");
+      const { error } = await sb.auth.updateUser({ password: newPassword });
+      if (error) throw error;
+    },
+
+    async resetPassword(email) {
+      if (isLocalDemo) return;
+      if (!sb) throw new Error("Supabase não configurado.");
+      const redirectTo = `${window.location.origin}${window.location.pathname}`;
+      const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo });
+      if (error) throw error;
     },
 
     async getMeasurements() {
