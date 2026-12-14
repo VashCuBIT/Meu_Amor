@@ -254,23 +254,14 @@
         if (!isMine) {
           showLiveBanner(`💌 ${who}: ${ping.message || "Tô com saudade ♥"}`, true);
           if (
-            document.hidden &&
             "Notification" in window &&
             Notification.permission === "granted" &&
-            "serviceWorker" in navigator
+            (document.hidden || isLocalNotifyEnabled())
           ) {
-            navigator.serviceWorker.ready
-              .then((reg) =>
-                reg.showNotification(`${getPartnerDisplayName(ping.sender_key)} mandou carinho ♥`, {
-                  body: ping.message || "Tô com saudade de você ♥",
-                  icon: "./assets/icons/icon-192.png",
-                  badge: "./assets/icons/icon-192.png",
-                  tag: "meu-amor-saudade",
-                  renotify: true,
-                  data: { url: "./?open=saudade" }
-                })
-              )
-              .catch(() => {});
+            showLocalOsNotification(
+              `${getPartnerDisplayName(ping.sender_key)} mandou carinho ♥`,
+              ping.message || "Tô com saudade de você ♥"
+            ).catch(() => {});
           }
         }
       },
@@ -380,6 +371,40 @@
   // =========================================================================
   // Web Push Notifications Studio (Saudade & Profile Controls)
   // =========================================================================
+  const LOCAL_NOTIFY_KEY = "meu_amor_local_notify_v1";
+  let pushLastHint = "";
+
+  function isLocalNotifyEnabled() {
+    try {
+      return localStorage.getItem(LOCAL_NOTIFY_KEY) === "1";
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function setLocalNotifyEnabled(enabled) {
+    try {
+      if (enabled) localStorage.setItem(LOCAL_NOTIFY_KEY, "1");
+      else localStorage.removeItem(LOCAL_NOTIFY_KEY);
+    } catch (_) {}
+  }
+
+  function withTimeout(promise, ms, label = "Tempo esgotado") {
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error(label)), ms);
+      Promise.resolve(promise).then(
+        (val) => {
+          clearTimeout(timer);
+          resolve(val);
+        },
+        (err) => {
+          clearTimeout(timer);
+          reject(err);
+        }
+      );
+    });
+  }
+
   function urlBase64ToUint8Array(base64String) {
     const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
     const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
@@ -399,34 +424,97 @@
     return isIos && !standalone;
   }
 
+  async function showLocalOsNotification(title, body) {
+    if (!("Notification" in window) || Notification.permission !== "granted") {
+      return false;
+    }
+    if ("serviceWorker" in navigator) {
+      try {
+        let reg = await navigator.serviceWorker.getRegistration();
+        if (!reg) reg = await navigator.serviceWorker.register("./sw.js");
+        reg = await withTimeout(navigator.serviceWorker.ready, 2500, "SW timeout");
+        if (reg?.showNotification) {
+          await reg.showNotification(title, {
+            body,
+            icon: "./assets/icons/icon-192.png",
+            badge: "./assets/icons/icon-192.png",
+            tag: "meu-amor-saudade",
+            renotify: true,
+            data: { url: "./?open=saudade" }
+          });
+          return true;
+        }
+      } catch (_) {}
+    }
+    try {
+      new Notification(title, {
+        body,
+        icon: "./assets/icons/icon-192.png",
+        tag: "meu-amor-saudade"
+      });
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   async function getPushSupportState() {
     if (api.isDemoMode()) {
       const enabled = api.getDemoPushEnabled();
       return {
         demo: true,
         supported: true,
+        pushSupported: true,
         iosNeedsInstall: false,
         permission: enabled ? "granted" : "default",
-        subscribed: enabled
+        subscribed: enabled,
+        localActive: enabled,
+        active: enabled
       };
     }
 
     const iosNeedsInstall = isIosNotStandalone();
-    const supported =
-      "Notification" in window && "serviceWorker" in navigator && "PushManager" in window && Boolean(api.getVapidPublicKey());
+    const supported = "Notification" in window;
+    const pushSupported =
+      supported && "serviceWorker" in navigator && "PushManager" in window && Boolean(api.getVapidPublicKey());
     if (!supported) {
-      return { demo: false, supported: false, iosNeedsInstall, permission: "unsupported", subscribed: false };
+      return {
+        demo: false,
+        supported: false,
+        pushSupported: false,
+        iosNeedsInstall,
+        permission: "unsupported",
+        subscribed: false,
+        localActive: false,
+        active: false
+      };
     }
 
     const permission = Notification.permission;
     let subscribed = false;
-    try {
-      const reg = await navigator.serviceWorker.getRegistration();
-      const sub = await reg?.pushManager?.getSubscription();
-      subscribed = Boolean(sub);
-    } catch (_) {}
+    if (pushSupported) {
+      try {
+        const reg = await withTimeout(navigator.serviceWorker.getRegistration(), 2500, "SW lookup timeout");
+        if (reg?.pushManager) {
+          const sub = await withTimeout(reg.pushManager.getSubscription(), 2500, "Push sub lookup timeout");
+          subscribed = Boolean(sub);
+        }
+      } catch (_) {}
+    }
 
-    return { demo: false, supported: true, iosNeedsInstall, permission, subscribed };
+    const localActive = permission === "granted" && isLocalNotifyEnabled();
+    const active = Boolean((subscribed && permission === "granted") || localActive);
+
+    return {
+      demo: false,
+      supported: true,
+      pushSupported,
+      iosNeedsInstall,
+      permission,
+      subscribed,
+      localActive,
+      active
+    };
   }
 
   async function refreshPushUI() {
@@ -441,17 +529,24 @@
 
     const info = await getPushSupportState();
     let statusText = "";
-    let isActive = false;
+    const isActive = Boolean(info.active);
 
-    if (info.iosNeedsInstall) {
+    if (pushLastHint) {
+      statusText = pushLastHint;
+    } else if (info.iosNeedsInstall) {
       statusText = "No iPhone: instale na Tela de Início para ativar avisos";
     } else if (!info.supported) {
-      statusText = "Avisos push indisponíveis neste navegador";
+      statusText = "Avisos indisponíveis neste navegador";
     } else if (info.permission === "denied") {
-      statusText = "Avisos bloqueados nas permissões do navegador";
-    } else if (info.subscribed && info.permission === "granted") {
-      isActive = true;
-      statusText = info.demo ? "Avisos ativos neste aparelho (demo) ♥" : "Avisos ativos neste aparelho ♥";
+      statusText = "Avisos bloqueados — libere no ícone de cadeado do navegador";
+    } else if (isActive) {
+      if (info.demo) {
+        statusText = "Avisos ativos neste aparelho (demo) ♥";
+      } else if (info.subscribed) {
+        statusText = "Avisos ativos neste aparelho ♥";
+      } else {
+        statusText = "Avisos ativos com o site aberto · Push em 2º plano bloqueado neste navegador";
+      }
     } else {
       statusText = "Ative para receber saudade com o site fechado";
     }
@@ -463,6 +558,7 @@
     const canToggle = !info.iosNeedsInstall && info.supported && info.permission !== "denied";
     if (sheetEnableBtn) {
       sheetEnableBtn.style.display = canToggle && !isActive ? "inline-flex" : "none";
+      sheetEnableBtn.textContent = "Ativar avisos";
       sheetEnableBtn.disabled = false;
     }
     if (sheetTestBtn) {
@@ -483,32 +579,59 @@
     if (!state.member) return;
     const sheetBtn = $("btn-push-enable");
     const profBtn = $("btn-profile-push-toggle");
-    if (sheetBtn) sheetBtn.disabled = true;
-    if (profBtn) profBtn.disabled = true;
+    if (sheetBtn) {
+      sheetBtn.disabled = true;
+      sheetBtn.textContent = "Ativando...";
+    }
+    if (profBtn) {
+      profBtn.disabled = true;
+      profBtn.textContent = "Ativando...";
+    }
+    pushLastHint = "";
 
     try {
       if (api.isDemoMode()) {
         await api.savePushSubscription(state.member.partner_key, {});
-        await refreshPushUI();
         showLiveBanner("🔔 Notificações ativadas (modo demo) ♥", false);
         return;
       }
 
       if (isIosNotStandalone()) {
+        pushLastHint = "No iPhone: instale na Tela de Início para ativar avisos";
         showLiveBanner("No iPhone, adicione o site à Tela de Início primeiro.", false);
         return;
       }
 
-      const vapidKey = api.getVapidPublicKey();
-      if (!vapidKey || !("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)) {
-        showLiveBanner("Este navegador não suporta notificações push.", false);
+      if (!("Notification" in window)) {
+        pushLastHint = "Este navegador não suporta notificações";
+        showLiveBanner("Este navegador não suporta notificações.", false);
         return;
       }
 
-      const perm = await Notification.requestPermission();
+      let perm = Notification.permission;
+      if (perm === "default") {
+        perm = await Promise.resolve(Notification.requestPermission());
+      }
+
+      if (perm === "denied") {
+        pushLastHint = "Avisos bloqueados — libere no ícone de cadeado do navegador";
+        showLiveBanner("Avisos bloqueados nas permissões do navegador.", false);
+        return;
+      }
+
       if (perm !== "granted") {
-        await refreshPushUI();
+        pushLastHint = "Permissão não confirmada — clique em Permitir no navegador";
         showLiveBanner("Permissão de notificação não concedida.", false);
+        return;
+      }
+
+      // Permission granted — local OS notifications are now guaranteed available
+      setLocalNotifyEnabled(true);
+
+      const vapidKey = api.getVapidPublicKey();
+      if (!vapidKey || !("serviceWorker" in navigator) || !("PushManager" in window)) {
+        pushLastHint = "Avisos ativos com o site aberto · Push em 2º plano indisponível";
+        showLiveBanner("🔔 Avisos locais ativados neste navegador ♥", false);
         return;
       }
 
@@ -516,32 +639,62 @@
       if (!reg) {
         reg = await navigator.serviceWorker.register("./sw.js");
       }
-      reg = await navigator.serviceWorker.ready;
+      reg = await withTimeout(navigator.serviceWorker.ready, 5000, "SW timeout");
 
-      let sub = await reg.pushManager.getSubscription();
+      let sub = await withTimeout(reg.pushManager.getSubscription(), 3000, "Sub timeout");
       if (!sub) {
-        sub = await reg.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey: urlBase64ToUint8Array(vapidKey)
-        });
+        try {
+          sub = await withTimeout(
+            reg.pushManager.subscribe({
+              userVisibleOnly: true,
+              applicationServerKey: urlBase64ToUint8Array(vapidKey)
+            }),
+            7000,
+            "Push service timeout"
+          );
+        } catch (subErr) {
+          if (subErr?.name === "InvalidStateError") {
+            const old = await reg.pushManager.getSubscription().catch(() => null);
+            if (old) await old.unsubscribe().catch(() => {});
+            sub = await withTimeout(
+              reg.pushManager.subscribe({
+                userVisibleOnly: true,
+                applicationServerKey: urlBase64ToUint8Array(vapidKey)
+              }),
+              7000,
+              "Push service timeout"
+            );
+          } else {
+            throw subErr;
+          }
+        }
       }
 
       await api.savePushSubscription(state.member.partner_key, sub.toJSON());
-      await refreshPushUI();
-      showLiveBanner("🔔 Notificações ativadas neste aparelho ♥", false);
+      pushLastHint = "";
+      showLiveBanner("🔔 Avisos push ativados neste aparelho ♥", false);
     } catch (err) {
+      if ("Notification" in window && Notification.permission === "granted" && isLocalNotifyEnabled()) {
+        pushLastHint = "Avisos ativos com o site aberto · Push em 2º plano bloqueado neste navegador";
+        showLiveBanner("🔔 Avisos locais ativados neste navegador ♥", false);
+      } else {
+        pushLastHint = err?.message || "Não foi possível ativar as notificações agora";
+        showLiveBanner(pushLastHint, false);
+      }
+    } finally {
       await refreshPushUI();
-      showLiveBanner(err?.message || "Não foi possível ativar as notificações.", false);
     }
   }
 
   async function disablePushNotifications() {
     const profBtn = $("btn-profile-push-toggle");
     if (profBtn) profBtn.disabled = true;
+    pushLastHint = "";
+    setLocalNotifyEnabled(false);
+
     try {
       if (api.isDemoMode()) {
         await api.deletePushSubscription("");
-        await refreshPushUI();
         showLiveBanner("🔕 Notificações desativadas (modo demo)", false);
         return;
       }
@@ -553,11 +706,11 @@
         await sub.unsubscribe().catch(() => {});
         await api.deletePushSubscription(endpoint);
       }
-      await refreshPushUI();
       showLiveBanner("🔕 Notificações desativadas neste aparelho", false);
     } catch (err) {
-      await refreshPushUI();
       showLiveBanner(err?.message || "Erro ao desativar notificações.", false);
+    } finally {
+      await refreshPushUI();
     }
   }
 
@@ -572,19 +725,12 @@
         showLiveBanner("🔔 Notificação push enviada para este aparelho ♥", false);
         return;
       }
-      if ("Notification" in window && Notification.permission === "granted" && "serviceWorker" in navigator) {
-        const reg = await navigator.serviceWorker.ready;
-        await reg.showNotification("Meu Amor ♥", {
-          body: "Notificações ativas neste aparelho ♥",
-          icon: "./assets/icons/icon-192.png",
-          badge: "./assets/icons/icon-192.png",
-          tag: "meu-amor-saudade",
-          renotify: true
-        });
-        showLiveBanner("🔔 Notificação local testada ♥", false);
+      const shown = await showLocalOsNotification("Meu Amor ♥", "Notificações ativas neste aparelho ♥");
+      if (shown) {
+        showLiveBanner("🔔 Notificação de teste exibida ♥", false);
         return;
       }
-      showLiveBanner("Não foi possível enviar a notificação de teste agora.", false);
+      showLiveBanner("Não foi possível exibir a notificação de teste agora.", false);
     } catch (err) {
       showLiveBanner(err?.message || "Erro ao testar notificação.", false);
     }
@@ -1170,59 +1316,40 @@
     const isEla = m.id === "ela";
     const map = {
       ombros: {
-        title: isEla ? "Ombros & Busto" : "Ombros & Tórax",
+        title: "Ombros",
+        focusId: "med-shoulder-cm",
         lines: [
           `Ombros: ${val(m.shoulder_cm, " cm")}`,
-          `${isEla ? "Busto" : "Tórax / Peito"}: ${val(m.bust_chest_cm, " cm")}`
+          `Altura: ${val(m.height_cm, " cm")}`
         ]
       },
       topo: {
-        title: isEla ? "Blusas & Vestido" : "Camiseta & Camisa",
-        lines: isEla
-          ? [
-              `Blusas: ${val(m.top_size)}`,
-              `Vestido: ${val(m.dress_or_shirt_size)}`,
-              `Casaco: ${val(m.jacket_size)}`
-            ]
-          : [
-              `Camiseta: ${val(m.top_size)}`,
-              `Camisa: ${val(m.dress_or_shirt_size)}`,
-              `Casaco: ${val(m.jacket_size)}`
-            ]
+        title: isEla ? "Busto" : "Tórax / Peito",
+        focusId: "med-bust-cm",
+        lines: [`${isEla ? "Busto" : "Tórax / Peito"}: ${val(m.bust_chest_cm, " cm")}`]
       },
       cintura: {
         title: "Cintura",
+        focusId: "med-waist-cm",
         lines: [`Cintura: ${val(m.waist_cm, " cm")}`]
       },
-      quadril: {
-        title: isEla ? "Short & Calças" : "Calça / Bermuda & Quadril",
-        lines: isEla
-          ? [
-              `Short: ${val(m.shorts_size)}`,
-              `Calças: ${val(m.bottom_size)}`,
-              `Quadril: ${val(m.hip_cm, " cm")}`
-            ]
-          : [
-              `Calça / Bermuda: ${val(m.bottom_size)}`,
-              `Quadril: ${val(m.hip_cm, " cm")}`
-            ]
-      },
       pulso: {
-        title: "Anel & Pulso",
-        lines: [
-          `Anel / Aliança: ${val(m.ring_size)}`,
-          `Pulso: ${val(m.wrist_cm, " cm")}`
-        ]
+        title: "Pulso",
+        focusId: "med-wrist-cm",
+        lines: [`Pulso: ${val(m.wrist_cm, " cm")}`]
+      },
+      quadril: {
+        title: "Quadril",
+        focusId: "med-hip-cm",
+        lines: [`Quadril: ${val(m.hip_cm, " cm")}`]
       },
       calcado: {
-        title: "Sapato & Chinelo",
+        title: "Pé & Altura",
+        focusId: "med-foot-cm",
         lines: [
-          `Sapato: ${val(m.shoe_size)}`,
-          `Chinelo: ${val(m.flipflop_size)}`,
-          m.foot_cm ? `Pé: ${m.foot_cm} cm` : null,
-          m.height_cm ? `Altura: ${m.height_cm} cm` : null,
-          m.shoe_notes ? `Obs.: ${m.shoe_notes}` : null
-        ].filter(Boolean)
+          `Pé: ${val(m.foot_cm, " cm")}`,
+          `Altura: ${val(m.height_cm, " cm")}`
+        ]
       }
     };
     return map[pinKey] || map.topo;
@@ -1245,12 +1372,14 @@
     if (svgWrap) svgWrap.innerHTML = buildMannequinSvg(state.activeMeasureTab, state.activePin);
 
     const dynamicLabels = {
-      ombros: m.shoulder_cm ? `Ombros · ${m.shoulder_cm}cm` : "Ombros",
-      topo: m.top_size ? `${isEla ? "Blusa" : "Camiseta"} · ${m.top_size}` : isEla ? "Blusas" : "Camiseta",
-      cintura: m.waist_cm ? `Cintura · ${m.waist_cm}cm` : "Cintura",
-      pulso: m.ring_size ? `Anel · ${m.ring_size}` : "Pulso / Anel",
-      quadril: m.bottom_size ? `${isEla ? "Calças" : "Calça"} · ${m.bottom_size}` : isEla ? "Short / Calça" : "Calça",
-      calcado: m.shoe_size ? `Sapato · ${m.shoe_size}` : "Calçado"
+      ombros: m.shoulder_cm ? `Ombros · ${m.shoulder_cm}cm` : "Ombros · —",
+      topo: m.bust_chest_cm
+        ? `${isEla ? "Busto" : "Tórax"} · ${m.bust_chest_cm}cm`
+        : `${isEla ? "Busto" : "Tórax"} · —`,
+      cintura: m.waist_cm ? `Cintura · ${m.waist_cm}cm` : "Cintura · —",
+      pulso: m.wrist_cm ? `Pulso · ${m.wrist_cm}cm` : "Pulso · —",
+      quadril: m.hip_cm ? `Quadril · ${m.hip_cm}cm` : "Quadril · —",
+      calcado: m.foot_cm ? `Pé · ${m.foot_cm}cm` : "Pé · —"
     };
 
     document.querySelectorAll(".mannequin-pin").forEach((pin) => {
@@ -1271,7 +1400,7 @@
           ${info.lines.map((l) => `<div>${escapeHtml(l)}</div>`).join("")}
         </div>
       `;
-      $("btn-edit-pin-area")?.addEventListener("click", openMeasureModal);
+      $("btn-edit-pin-area")?.addEventListener("click", () => openMeasureModal(info.focusId));
     }
 
     const valOrDash = (v, suffix = "") =>
@@ -1322,7 +1451,7 @@
     }
   }
 
-  function openMeasureModal() {
+  function openMeasureModal(focusId = "") {
     const m = getActiveMeasurement();
     const isEla = m.id === "ela";
     $("measure-modal-title").textContent = `Medidas · ${isEla ? "Dela" : "Dele"}`;
@@ -1350,6 +1479,16 @@
     $("med-wrist-cm").value = m.wrist_cm ?? "";
     $("med-foot-cm").value = m.foot_cm ?? "";
     $("measure-modal").classList.add("open");
+
+    if (typeof focusId === "string" && focusId) {
+      const target = $(focusId);
+      if (target) {
+        setTimeout(() => {
+          target.scrollIntoView({ block: "center", behavior: "smooth" });
+          target.focus();
+        }, 60);
+      }
+    }
   }
 
   // =========================================================================
