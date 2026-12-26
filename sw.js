@@ -1,12 +1,12 @@
-const CACHE_NAME = "meu-amor-shell-v5";
+const CACHE_NAME = "meu-amor-shell-v6";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./css/hub.css",
+  "./css/hub.css?v=6",
   "./js/config.js",
   "./js/supabase-client.js",
-  "./js/app-hub.js",
+  "./js/app-hub.js?v=6",
   "./assets/icons/icon-192.png",
   "./assets/icons/icon-512.png"
 ];

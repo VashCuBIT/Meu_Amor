@@ -1606,7 +1606,128 @@
     });
   }
 
+  let azCameraStream = null;
+  let azCameraFacing = "environment";
+
+  function isMobileDevice() {
+    return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || "");
+  }
+
+  function stopAzCamera() {
+    if (azCameraStream) {
+      azCameraStream.getTracks().forEach((t) => {
+        try { t.stop(); } catch (_) {}
+      });
+      azCameraStream = null;
+    }
+    const video = $("az-camera-video");
+    if (video) video.srcObject = null;
+    const box = $("az-camera-box");
+    if (box) box.style.display = "none";
+  }
+
+  async function handleAzSelectedFile(file) {
+    if (!file) return;
+    stopAzCamera();
+    try {
+      const compressed = await compressImageFile(file, 1080, 0.82);
+      state.pendingAzBlob = compressed;
+      state.removeAzPhotoFlag = false;
+      const preview = $("az-photo-preview");
+      if (preview) {
+        preview.src = URL.createObjectURL(compressed);
+        preview.style.display = "block";
+      }
+      const removeBtn = $("az-remove-photo-btn");
+      if (removeBtn) removeBtn.style.display = "inline-flex";
+    } catch (err) {
+      showLiveBanner(err?.message || "Erro ao processar foto.", false);
+    }
+  }
+
+  async function startAzCamera(facingMode = azCameraFacing) {
+    if (isMobileDevice()) {
+      $("az-camera-input")?.click();
+      return;
+    }
+    if (!navigator.mediaDevices?.getUserMedia) {
+      showLiveBanner("Câmera indisponível — selecionando arquivo...", false);
+      $("az-camera-input")?.click();
+      return;
+    }
+    stopAzCamera();
+    try {
+      let stream = null;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: facingMode }, width: { ideal: 1280 } },
+          audio: false
+        });
+      } catch (_) {
+        stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+      }
+      azCameraStream = stream;
+      const video = $("az-camera-video");
+      const box = $("az-camera-box");
+      if (video) {
+        video.srcObject = stream;
+        await video.play().catch(() => {});
+      }
+      if (box) box.style.display = "block";
+    } catch (_) {
+      showLiveBanner("Câmera indisponível — selecionando arquivo...", false);
+      $("az-camera-input")?.click();
+    }
+  }
+
+  function captureAzCameraFrame() {
+    const video = $("az-camera-video");
+    if (!video || !video.videoWidth || !video.videoHeight) {
+      showLiveBanner("Aguarde a câmera carregar para capturar.", false);
+      return;
+    }
+    let w = video.videoWidth;
+    let h = video.videoHeight;
+    const maxDim = 1080;
+    if (w > maxDim || h > maxDim) {
+      if (w >= h) {
+        h = Math.round((h * maxDim) / w);
+        w = maxDim;
+      } else {
+        w = Math.round((w * maxDim) / h);
+        h = maxDim;
+      }
+    }
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(video, 0, 0, w, h);
+    canvas.toBlob(
+      (blob) => {
+        if (!blob) {
+          showLiveBanner("Não foi possível capturar a foto.", false);
+          return;
+        }
+        state.pendingAzBlob = blob;
+        state.removeAzPhotoFlag = false;
+        const preview = $("az-photo-preview");
+        if (preview) {
+          preview.src = URL.createObjectURL(blob);
+          preview.style.display = "block";
+        }
+        const removeBtn = $("az-remove-photo-btn");
+        if (removeBtn) removeBtn.style.display = "inline-flex";
+        stopAzCamera();
+        showLiveBanner("📸 Foto capturada!", false);
+      },
+      "image/jpeg",
+      0.82
+    );
+  }
+
   async function openAzModal(gift) {
+    stopAzCamera();
     const ownerKey = gift.owner_key || state.activeAzOwner;
     state.editingOwner = ownerKey;
     state.editingLetter = gift.letter;
@@ -1619,6 +1740,8 @@
     $("az-given-date").value = gift.given_date || new Date().toISOString().slice(0, 10);
     $("az-memory-note").value = gift.memory_note || "";
     $("az-photo-input").value = "";
+    const camIn = $("az-camera-input");
+    if (camIn) camIn.value = "";
 
     const preview = $("az-photo-preview");
     const clearPhotoBtn = $("az-remove-photo-btn");
@@ -2130,34 +2253,40 @@
       });
     });
 
-    $("az-photo-input")?.addEventListener("change", async (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      try {
-        const compressed = await compressImageFile(file, 1080, 0.82);
-        state.pendingAzBlob = compressed;
-        state.removeAzPhotoFlag = false;
-        const preview = $("az-photo-preview");
-        preview.src = URL.createObjectURL(compressed);
-        preview.style.display = "block";
-        $("az-remove-photo-btn").style.display = "inline-flex";
-      } catch (err) {
-        showLiveBanner(err?.message || "Erro ao processar foto.", false);
-      }
+    $("btn-az-camera")?.addEventListener("click", () => startAzCamera(azCameraFacing));
+    $("btn-az-gallery")?.addEventListener("click", () => {
+      stopAzCamera();
+      $("az-photo-input")?.click();
     });
+    $("btn-az-snap")?.addEventListener("click", captureAzCameraFrame);
+    $("btn-az-cam-flip")?.addEventListener("click", () => {
+      azCameraFacing = azCameraFacing === "environment" ? "user" : "environment";
+      startAzCamera(azCameraFacing);
+    });
+    $("btn-az-cam-cancel")?.addEventListener("click", stopAzCamera);
+
+    $("az-photo-input")?.addEventListener("change", (e) => handleAzSelectedFile(e.target.files?.[0]));
+    $("az-camera-input")?.addEventListener("change", (e) => handleAzSelectedFile(e.target.files?.[0]));
 
     $("az-remove-photo-btn")?.addEventListener("click", () => {
+      stopAzCamera();
       state.pendingAzBlob = null;
       state.removeAzPhotoFlag = true;
       $("az-photo-input").value = "";
+      const camIn = $("az-camera-input");
+      if (camIn) camIn.value = "";
       $("az-photo-preview").style.display = "none";
       $("az-photo-preview").src = "";
       $("az-remove-photo-btn").style.display = "none";
     });
 
-    $("az-close-btn")?.addEventListener("click", () => $("az-modal").classList.remove("open"));
+    $("az-close-btn")?.addEventListener("click", () => {
+      stopAzCamera();
+      $("az-modal").classList.remove("open");
+    });
 
     $("az-reset-letter-btn")?.addEventListener("click", async () => {
+      stopAzCamera();
       const ownerKey = state.editingOwner;
       const letter = state.editingLetter;
       if (!ownerKey || !letter) return;
@@ -2206,6 +2335,7 @@
           photo_path: photoPath,
           is_completed: Boolean(giftName || photoPath)
         });
+        stopAzCamera();
         $("az-modal").classList.remove("open");
         await loadAzOnly();
         showLiveBanner(`🎁 Letra ${letter} salva!`, true);
@@ -2221,7 +2351,10 @@
     ["saudade-sheet", "meetup-modal", "measure-modal", "az-modal", "account-modal"].forEach((id) => {
       const m = $(id);
       m?.addEventListener("click", (e) => {
-        if (e.target === m) m.classList.remove("open");
+        if (e.target === m) {
+          if (id === "az-modal") stopAzCamera();
+          m.classList.remove("open");
+        }
       });
     });
 

@@ -1511,3 +1511,65 @@ body.auth-locked #test-mode-pill {
   margin-top: 8px;
   display: none;
 }
+
+.az-photo-picker-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.az-photo-pick-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 11px 10px;
+  border-radius: 14px;
+  border: 1px solid rgba(241, 207, 150, 0.32);
+  background: rgba(232, 106, 146, 0.11);
+  color: #faf6f0;
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.14s ease, background 0.18s ease, border-color 0.18s ease;
+}
+
+.az-photo-pick-btn:hover {
+  background: rgba(232, 106, 146, 0.22);
+  border-color: rgba(241, 207, 150, 0.62);
+  transform: translateY(-1px);
+}
+
+@media (max-width: 380px) {
+  .az-photo-picker-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.az-camera-box {
+  margin-top: 10px;
+  padding: 10px;
+  border-radius: 16px;
+  background: rgba(5, 8, 20, 0.92);
+  border: 1px solid rgba(241, 207, 150, 0.34);
+}
+
+.az-camera-video {
+  width: 100%;
+  max-height: 280px;
+  object-fit: cover;
+  border-radius: 12px;
+  display: block;
+  background: #050814;
+}
+
+.az-camera-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 10px;
+}
